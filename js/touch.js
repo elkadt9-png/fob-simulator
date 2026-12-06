@@ -5,7 +5,8 @@
 //                Slide up = tip up, slide down = tip down. It stays where you leave it.
 //                Double-tap the lever to return the tip to neutral.
 //   RIGHT thumb: hold-down buttons — ▲ advance, ▼ withdraw, ⟲ / ⟳ rotate.
-//   Top right:   Reset.
+//                Suction (hold) sits above them (clears blood / secretions from the lens).
+//   Top right:   Reset (and the Menu button, from index.html).
 //
 // It produces the same kind of "command" as the keyboard (see input.js), plus
 // flexTarget: the tip angle the lever is set to while you are moving it.
@@ -17,6 +18,7 @@ window.FOB = window.FOB || {};
 
 FOB.Touch = {
   enabled: false,
+  fingerSets: {},       // which fingers are on each button
   buttons: {},          // 'advance' / 'withdraw' / 'rotL' / 'rotR' → number of fingers holding it
   leverActive: false,   // is a finger on the lever right now?
   leverValue: 0,        // -1 (full down) … +1 (full up)
@@ -36,7 +38,8 @@ FOB.Touch = {
 
     // Stop iPhone/iPad from zooming, scrolling or selecting text while you use the controls.
     document.addEventListener('gesturestart', (e) => e.preventDefault());
-    document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    // (The menu is allowed to scroll.)
+    document.addEventListener('touchmove', (e) => { if (!e.target.closest('#menu')) e.preventDefault(); }, { passive: false });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     // Keep receiving this finger's events even if it slides off the control.
@@ -47,6 +50,7 @@ FOB.Touch = {
       const name = el.dataset.btn;
       this.buttons[name] = 0;
       const fingers = new Set();
+      this.fingerSets[name] = { fingers, el };
       const press = (e) => {
         e.preventDefault();
         capture(el, e);
@@ -110,6 +114,17 @@ FOB.Touch = {
     track.addEventListener('pointercancel', leverUp);
   },
 
+  // Let go of every button and the lever (when the menu opens or a case starts).
+  releaseAll() {
+    for (const name in this.fingerSets) {
+      const { fingers, el } = this.fingerSets[name];
+      fingers.clear();
+      this.buttons[name] = 0;
+      el.classList.remove('down');
+    }
+    this.cancelLever();
+  },
+
   // Stop steering the tip from the lever (e.g. on Reset).
   cancelLever() {
     this.leverActive = false;
@@ -136,6 +151,7 @@ FOB.Touch = {
       flex: 0,
       rotate: (b.rotR > 0 ? 1 : 0) - (b.rotL > 0 ? 1 : 0),
       advance: (b.advance > 0 ? 1 : 0) - (b.withdraw > 0 ? 1 : 0),
+      suction: b.suction > 0,
       flexTarget: this.leverActive ? this.leverToDeg(this.leverValue) : undefined,
     };
   },

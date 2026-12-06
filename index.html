@@ -21,19 +21,32 @@
 
   <!-- On-screen readout (tip angle, rotation, depth) -->
   <div id="readout">
-    <div>Route: <span id="ro-route"></span></div>
+    <div id="ro-case-line"><span id="ro-route"></span></div>
     <div>Location: <span id="ro-loc"></span></div>
     <div>Tip flex: <span id="ro-flex">0°</span></div>
     <div>Rotation: <span id="ro-rot">0°</span></div>
     <div>Insertion depth: <span id="ro-depth">0.0 cm</span></div>
+    <div class="fluid-line">Lens: <span id="ro-lens">clear</span></div>
   </div>
 
   <!-- Key reminder at the bottom of the screen (computer keyboard) -->
   <div id="help">
     <b>Shift</b> tip up &nbsp;·&nbsp; <b>Ctrl</b> tip down &nbsp;·&nbsp;
     <b>&uarr;/&darr;</b> advance/withdraw &nbsp;·&nbsp;
-    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>R</b> reset
+    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu
+    &nbsp;·&nbsp; <b>S</b> (hold) suction
   </div>
+
+  <!-- Blood / secretions on the lens (effects.js): a blur layer and a smear layer -->
+  <div id="lens-blur"></div>
+  <canvas id="lens"></canvas>
+  <div id="suction-ind">Suction…</div>
+
+  <!-- Suction button for mouse users (computer); touch screens use the one in #touch -->
+  <button id="suction-btn" type="button">&#9673; Suction<small>hold, or hold S</small></button>
+
+  <!-- Menu button (top right) -->
+  <button id="menu-btn" type="button">&#9776; Menu</button>
 
   <!-- Touch controls (only shown on iPhone / iPad / touch screens) -->
   <div id="touch">
@@ -55,7 +68,42 @@
       <div class="t-btn" data-btn="withdraw" style="grid-area: down"><span>&#9660;</span><small>Withdraw</small></div>
     </div>
 
+    <!-- Suction (hold) — only in the blood / secretions scenarios -->
+    <div class="t-btn" id="t-suction" data-btn="suction"><span>&#9673;</span><small>Suction</small></div>
+
     <button id="t-reset" type="button">&#8634; Reset</button>
+  </div>
+
+  <!-- Start menu (menu.js) -->
+  <div id="menu">
+    <div class="m-box">
+      <div class="m-left">
+        <h1>Fiberoptic Intubation Simulator</h1>
+        <div class="m-label">Route</div>
+        <div class="m-choices" data-key="route">
+          <button data-value="oral">Oral</button><button data-value="nasal">Nasal</button>
+        </div>
+        <div id="m-side-row">
+          <div class="m-label">Nostril</div>
+          <div class="m-choices" data-key="side">
+            <button data-value="right">Right</button><button data-value="left">Left</button>
+          </div>
+        </div>
+        <div class="m-label">Patient</div>
+        <div class="m-choices" data-key="age">
+          <button data-value="adult">Adult</button><button data-value="child">Child (2 yr)</button>
+        </div>
+        <div id="m-desc"></div>
+        <div class="m-actions">
+          <button id="m-resume" type="button">Resume</button>
+          <button id="m-start" type="button">Start &#9654;</button>
+        </div>
+      </div>
+      <div class="m-right">
+        <div class="m-label">Airway</div>
+        <div id="m-scenarios"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Phones held upright: ask to turn sideways -->
@@ -70,10 +118,13 @@
   <script src="js/input.js"></script>
   <script src="js/touch.js"></script>
   <script src="js/shapes.js"></script>
+  <script src="js/scenarios.js"></script>
   <script src="js/anatomy.js"></script>
   <script src="js/airway.js"></script>
   <script src="js/scope.js"></script>
   <script src="js/hud.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
 
   <!-- When the simulator is on a website (not double-clicked), it can be installed as an

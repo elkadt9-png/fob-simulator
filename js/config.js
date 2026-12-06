@@ -24,7 +24,8 @@ FOB.config = {
     far: 1000,               // farthest distance drawn (mm)
   },
 
-  startRoute: 'oral',        // only 'oral' is offered for now ('nasal' data is kept for later)
+  // Route, patient and scenario are chosen in the start menu (menu.js). The child case uses its
+  // own smaller scope size (anatomy.js), overriding the scope numbers above.
 
   light: {
     intensity: 70,           // brightness of the light at the scope tip

@@ -1,0 +1,119 @@
+// effects.js — blood and secretions on the scope lens, and suction.
+//
+// Only active in the "Blood in the airway" and "Thick secretions" scenarios.
+//   - The lens gets smeared when the tip touches the wall, and now and then by a drip.
+//   - A smeared lens = blurred, coloured view (drawn as a see-through layer on top of the 3D view).
+//   - Holding SUCTION (S key, or the Suction button on touch screens) clears it.
+//   - Blood also tints the distance dark red ("fog"), as blood absorbs the light; suction
+//     clears that for a while too.
+//   - Suction always shows that it is working (in every case), like the real button.
+
+window.FOB = window.FOB || {};
+
+FOB.Effects = {
+  fluid: null,
+  level: 0,          // 0 = clean lens … 1 = fully smeared
+  nextDrip: 0,       // seconds until the next drip lands on the lens
+  fogClear: 0,       // 0 … 1: how much blood suction has cleared from the view ahead
+
+  // Tunable numbers (ASSUMPTIONS — game feel, not physiology).
+  SMEAR_PER_SEC_ON_WALL: 0.8,
+  DRIP_AMOUNT: 0.25,
+  DRIP_EVERY: [5, 12],      // seconds, random between
+  SUCTION_PER_SEC: 0.9,
+  FOG_CLEAR_PER_SEC: 0.6,   // suction clears the blood haze ahead…
+  FOG_RETURN_PER_SEC: 0.08, // …which slowly comes back
+
+  init() {
+    this.lens = document.getElementById('lens');
+    this.blur = document.getElementById('lens-blur');
+    this.suctionEl = document.getElementById('suction-ind');
+    this.canvas = this.lens;
+    window.addEventListener('resize', () => this.drawSmear());
+  },
+
+  setCase(c, scene) {
+    this.fluid = c.fluid;
+    this.level = 0;
+    this.fogClear = 0;
+    this.scheduleDrip();
+    if (c.fluid === 'blood') scene.fog = new THREE.Fog(0x2a0302, 25 * c.k, 140 * c.k);
+    else if (c.fluid === 'secretions') scene.fog = new THREE.Fog(0x1a1712, 35 * c.k, 180 * c.k);
+    else scene.fog = null;
+    this.fog = scene.fog;
+    this.fogBase = scene.fog ? [scene.fog.near, scene.fog.far] : null;
+    this.drawSmear();
+    this.render(false);
+  },
+
+  scheduleDrip() {
+    const [a, b] = this.DRIP_EVERY;
+    this.nextDrip = a + Math.random() * (b - a);
+  },
+
+  // Called every frame.
+  update(dt, scope, suction) {
+    if (!this.fluid) { this.render(suction); return; }
+    const before = this.level;
+    const inside = scope.insertionDepth !== null;
+    if (inside && scope.wallContact) this.level += this.SMEAR_PER_SEC_ON_WALL * dt;
+    if (inside) {
+      this.nextDrip -= dt;
+      if (this.nextDrip <= 0) { this.level += this.DRIP_AMOUNT; this.scheduleDrip(); }
+    }
+    if (suction) this.level -= this.SUCTION_PER_SEC * dt;
+    this.level = Math.max(0, Math.min(1, this.level));
+    this.fogClear += (suction ? this.FOG_CLEAR_PER_SEC : -this.FOG_RETURN_PER_SEC) * dt;
+    this.fogClear = Math.max(0, Math.min(1, this.fogClear));
+    if (this.fog) { // cleared haze = the fog starts further away
+      const f = 1 + 3 * this.fogClear;
+      this.fog.near = this.fogBase[0] * f;
+      this.fog.far = this.fogBase[1] * f;
+    }
+    if (before < 0.03 && this.level >= 0.03) this.drawSmear(); // a fresh smear looks different
+    this.render(suction);
+  },
+
+  render(suction) {
+    const l = this.fluid ? this.level : 0;
+    this.lens.style.opacity = Math.min(1, l * 1.3).toFixed(3);
+    const px = (l * 7).toFixed(1);
+    this.blur.style.backdropFilter = this.blur.style.webkitBackdropFilter = l > 0.01 ? `blur(${px}px)` : 'none';
+    this.suctionEl.style.display = suction ? 'block' : 'none';
+    if (suction) this.suctionEl.textContent = this.fluid
+      ? (l > 0.01 ? 'Suction — clearing the lens…' : 'Suction…')
+      : 'Suction… (nothing to clear in this case)';
+  },
+
+  // Draw a random pattern of smears on the lens layer.
+  drawSmear() {
+    const cv = this.canvas;
+    if (!cv) return;
+    const w = (cv.width = Math.round(window.innerWidth / 2));
+    const h = (cv.height = Math.round(window.innerHeight / 2));
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    if (!this.fluid) return;
+    const blood = this.fluid === 'blood';
+    const base = blood ? [110, 8, 6] : [235, 230, 205];
+    // A soft overall film, then blobs.
+    g.fillStyle = `rgba(${base.join(',')},${blood ? 0.35 : 0.25})`;
+    g.fillRect(0, 0, w, h);
+    for (let n = 0; n < 22; n++) {
+      const x = Math.random() * w, y = Math.random() * h, r = (0.08 + Math.random() * 0.25) * Math.min(w, h);
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, `rgba(${base.join(',')},${blood ? 0.85 : 0.6})`);
+      grad.addColorStop(0.7, `rgba(${base.join(',')},${blood ? 0.45 : 0.3})`);
+      grad.addColorStop(1, `rgba(${base.join(',')},0)`);
+      g.fillStyle = grad;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    if (!blood) {
+      // Bubbles in the mucus.
+      g.strokeStyle = 'rgba(255,255,255,0.5)';
+      for (let n = 0; n < 40; n++) {
+        g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 6, 0, Math.PI * 2); g.stroke();
+      }
+    }
+  },
+};

@@ -5,13 +5,14 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v1';
+const CACHE = 'fob-sim-v2';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
   './', './index.html', './css/style.css', './manifest.webmanifest',
-  './js/config.js', './js/input.js', './js/touch.js', './js/shapes.js', './js/anatomy.js',
-  './js/airway.js', './js/scope.js', './js/hud.js', './js/main.js',
+  './js/config.js', './js/input.js', './js/touch.js', './js/shapes.js', './js/scenarios.js',
+  './js/anatomy.js', './js/airway.js', './js/scope.js', './js/hud.js', './js/effects.js',
+  './js/menu.js', './js/main.js',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
 ];

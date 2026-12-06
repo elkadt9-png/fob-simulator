@@ -1,4 +1,4 @@
-// main.js — sets up the 3D scene and runs the animation loop.
+// main.js — sets up the 3D scene, the start menu, and runs the animation loop.
 //
 // Three.js basics in one breath:
 //   scene    = the 3D world (the airway lives here)
@@ -33,33 +33,51 @@ FOB.Main = {
     camera.add(tipLight);
     scene.add(new THREE.AmbientLight(0xffffff, 0.04)); // tiny fill light so nothing is pitch black
 
-    // Airway + scope. Only the oral route is offered for now (user's choice); the nasal
-    // route's data is kept in anatomy.js for later — loadRoute('nasal') would build it.
-    let airway = null, scope = null;
-    const loadRoute = (name) => {
-      if (airway) airway.dispose();
-      airway = FOB.Airway.create(scene, name);
-      scope = FOB.Scope.create(airway, cfg.scope);
-      FOB.Hud.setRoute(airway.name);
-      FOB.debug = { scene, camera, airway, scope, renderer, loadRoute }; // for the browser console (F12)
-    };
-    loadRoute(cfg.startRoute);
-
-    // Keyboard.
     FOB.Input.init();
-    FOB.Input.onPress('KeyR', () => { FOB.Touch.cancelLever(); scope.reset(); });
     FOB.Hud.init();
-
-    // Touch controls (iPhone / iPad).
     FOB.Touch.init(cfg.scope);
-    FOB.Touch.onReset = () => scope.reset();
+    FOB.Effects.init();
+
+    // ---- One "case" = route + nostril + patient + scenario, chosen in the menu ----
+    let airway = null, scope = null;
+    const loadCase = (choice) => {
+      if (airway) airway.dispose();
+      const c = FOB.Anatomy.build(choice);
+      airway = FOB.Airway.create(scene, c);
+      const scopeCfg = { ...cfg.scope, ...c.scope }; // child case → smaller scope
+      scope = FOB.Scope.create(airway, scopeCfg);
+      // A child's tip light doesn't need to reach as far; keep brightness similar up close.
+      tipLight.intensity = cfg.light.intensity * (c.k < 1 ? 0.6 : 1);
+      FOB.Hud.setRoute(c.label);
+      FOB.Effects.setCase(c, scene);
+      document.body.classList.toggle('fluid', !!c.fluid);
+      FOB.debug = { scene, camera, airway, scope, renderer, loadCase, kase: c }; // for the browser console (F12)
+    };
+
+    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.level = 0; } };
+    // Nothing may stay "pressed" across the menu: the operator starts every case hands-off.
+    const releaseAll = () => { FOB.Input.clear(); FOB.Touch.releaseAll(); FOB.Main.mouseSuction = false; };
+    const openMenu = () => { if (!FOB.Menu.visible) { releaseAll(); FOB.Menu.show(!!scope); } };
+
+    FOB.Menu.init((choice) => { releaseAll(); loadCase(choice); }, releaseAll);
+    FOB.Input.onPress('KeyR', () => { if (!FOB.Menu.visible) reset(); });
+    FOB.Input.onPress('KeyM', openMenu);
+    FOB.Touch.onReset = reset;
+    document.getElementById('menu-btn').addEventListener('click', openMenu);
+
+    // Suction button for the mouse: works while the button is held down.
+    const sBtn = document.getElementById('suction-btn');
+    const sOn = (e) => { e.preventDefault(); FOB.Main.mouseSuction = true; sBtn.classList.add('down'); };
+    const sOff = () => { FOB.Main.mouseSuction = false; sBtn.classList.remove('down'); };
+    sBtn.addEventListener('pointerdown', sOn);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => sBtn.addEventListener(t, sOff));
+    FOB.Menu.show(false);
 
     // Ctrl is the "tip down" key, and Ctrl+W closes the browser tab (the page can't block
     // that). So once the scope is in the airway, ask "Leave site?" before closing/reloading.
     window.addEventListener('beforeunload', (e) => {
-      if (scope.insertionDepth !== null) { e.preventDefault(); e.returnValue = ''; }
+      if (scope && scope.insertionDepth !== null) { e.preventDefault(); e.returnValue = ''; }
     });
-    FOB.Hud.setRoute(airway.name);
 
     // Keep the picture the right shape when the window is resized.
     window.addEventListener('resize', () => {
@@ -73,11 +91,16 @@ FOB.Main = {
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => {
       const dt = Math.min(clock.getDelta(), 0.1); // seconds since last frame (capped)
-      scope.update(dt, FOB.Main.combine(FOB.Input.getCommand(), FOB.Touch.getCommand()));
-      scope.applyToCamera(camera);
-      FOB.Hud.update(scope);
-      FOB.Touch.update(scope);
-      renderer.render(scene, camera);
+      if (scope && !FOB.Menu.visible) {
+        const cmd = FOB.Main.combine(FOB.Input.getCommand(), FOB.Touch.getCommand());
+        if (FOB.Main.mouseSuction) cmd.suction = true;
+        scope.update(dt, cmd);
+        FOB.Effects.update(dt, scope, cmd.suction);
+        FOB.Hud.update(scope);
+        FOB.Touch.update(scope);
+      }
+      if (scope) scope.applyToCamera(camera);
+      renderer.render(scene, camera); // (shows the case behind the menu, too)
     });
   },
 
@@ -90,6 +113,7 @@ FOB.Main = {
       rotate: lim(keys.rotate + touch.rotate),
       advance: lim(keys.advance + touch.advance),
       flexTarget: touch.flexTarget,
+      suction: keys.suction || touch.suction,
     };
   },
 };
