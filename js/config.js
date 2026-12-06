@@ -19,16 +19,29 @@ FOB.config = {
   },
 
   camera: {
-    fov: 90,                 // ASSUMPTION: field of view (deg, vertical); revisit in step 3
+    fov: 90,                 // (replaced at start-up by view.scopeFov below)
     near: 0.2,               // closest distance drawn (mm)
     far: 1000,               // farthest distance drawn (mm)
+  },
+
+  // The bronchoscope picture (scopeview.js).
+  view: {
+    scopeFov: 100,           // ASSUMPTION: field of view across the round image (deg); real scopes ~90–120°
+    circleFill: 0.97,        // round image diameter as a fraction of the screen height (or width if narrower)
+    distortion: 0.35,        // wide-angle lens bending: 0 = none; larger = centre more magnified
+    vignette: 0.45,          // how much darker the rim is (0 … 1)
+    exposure: 1.45,          // overall brightness
+    fiberPattern: 0.18,      // honeycomb of a fibreoptic bundle: 0 = off (looks like a video scope)
+    fiberCount: 120,         // fibres across the image radius (more = finer honeycomb)
   },
 
   // Route, patient and scenario are chosen in the start menu (menu.js). The child case uses its
   // own smaller scope size (anatomy.js), overriding the scope numbers above.
 
   light: {
-    intensity: 70,           // brightness of the light at the scope tip
-    decay: 1.2,              // how fast light fades with distance (higher = darker far away)
+    intensity: 260,          // brightness of the light at the scope tip
+    decay: 1.7,              // how fast light fades with distance (higher = darker far away;
+                             //   2 = real physics; a bit less keeps distant landmarks visible)
+    spread: 0.6,             // light cone: 0 = even all round, 1 = strongly brighter straight ahead
   },
 };

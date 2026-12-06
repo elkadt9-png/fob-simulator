@@ -28,15 +28,26 @@ FOB.Main = {
     );
     scene.add(camera);
 
-    // Light carried on the scope tip (it moves with the camera).
-    const tipLight = new THREE.PointLight(0xfff4e8, cfg.light.intensity, 0, cfg.light.decay);
-    camera.add(tipLight);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.04)); // tiny fill light so nothing is pitch black
+    // Light carried on the scope tip (it moves with the camera): a wide cone shining ahead
+    // (like the scope's light guides) plus a weaker glow all round for the walls beside the tip.
+    const L = cfg.light;
+    const tipSpot = new THREE.SpotLight(0xfff1e0, L.intensity * L.spread, 0, THREE.MathUtils.degToRad(70), 1, L.decay);
+    tipSpot.position.set(0, 0, 0);
+    tipSpot.target.position.set(0, 0, -1);           // points where the camera looks
+    camera.add(tipSpot, tipSpot.target);
+    const tipGlow = new THREE.PointLight(0xfff1e0, L.intensity * (1 - L.spread), 0, L.decay);
+    camera.add(tipGlow);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.02)); // tiny fill light so nothing is pitch black
+
+    // The round bronchoscope picture (step 3).
+    FOB.ScopeView.init(renderer, cfg.view);
+    FOB.ScopeView.resize(camera);
 
     FOB.Input.init();
     FOB.Hud.init();
     FOB.Touch.init(cfg.scope);
     FOB.Effects.init();
+    FOB.Awake.init();
 
     // ---- One "case" = route + nostril + patient + scenario, chosen in the menu ----
     let airway = null, scope = null;
@@ -47,9 +58,12 @@ FOB.Main = {
       const scopeCfg = { ...cfg.scope, ...c.scope }; // child case → smaller scope
       scope = FOB.Scope.create(airway, scopeCfg);
       // A child's tip light doesn't need to reach as far; keep brightness similar up close.
-      tipLight.intensity = cfg.light.intensity * (c.k < 1 ? 0.6 : 1);
+      const lk = c.k < 1 ? 0.6 : 1;
+      tipSpot.intensity = L.intensity * L.spread * lk;
+      tipGlow.intensity = L.intensity * (1 - L.spread) * lk;
       FOB.Hud.setRoute(c.label);
       FOB.Effects.setCase(c, scene);
+      FOB.Awake.setCase(c, airway);
       document.body.classList.toggle('fluid', !!c.fluid);
       FOB.debug = { scene, camera, airway, scope, renderer, loadCase, kase: c }; // for the browser console (F12)
     };
@@ -62,6 +76,16 @@ FOB.Main = {
     FOB.Menu.init((choice) => { releaseAll(); loadCase(choice); }, releaseAll);
     FOB.Input.onPress('KeyR', () => { if (!FOB.Menu.visible) reset(); });
     FOB.Input.onPress('KeyM', openMenu);
+    // A / Spray button: lidocaine spray (awake patient).
+    const spray = () => { if (scope && !FOB.Menu.visible) FOB.Awake.spray(scope); };
+    FOB.Input.onPress('KeyA', spray);
+    document.getElementById('spray-btn').addEventListener('click', spray);
+    document.getElementById('t-spray').addEventListener('pointerdown', (e) => { e.preventDefault(); spray(); });
+    // F: fibreoptic honeycomb on / off (off looks like a video scope).
+    FOB.Input.onPress('KeyF', () => {
+      const u = FOB.ScopeView.material.uniforms.fiber;
+      u.value = u.value > 0 ? 0 : cfg.view.fiberPattern || 0.18;
+    });
     FOB.Touch.onReset = reset;
     document.getElementById('menu-btn').addEventListener('click', openMenu);
 
@@ -81,9 +105,8 @@ FOB.Main = {
 
     // Keep the picture the right shape when the window is resized.
     window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      FOB.ScopeView.resize(camera);
       if (FOB.Touch.enabled) FOB.Touch.drawKnob();
     });
 
@@ -96,11 +119,12 @@ FOB.Main = {
         if (FOB.Main.mouseSuction) cmd.suction = true;
         scope.update(dt, cmd);
         FOB.Effects.update(dt, scope, cmd.suction);
+        FOB.Awake.update(dt, scope);
         FOB.Hud.update(scope);
         FOB.Touch.update(scope);
       }
-      if (scope) scope.applyToCamera(camera);
-      renderer.render(scene, camera); // (shows the case behind the menu, too)
+      if (scope) { scope.applyToCamera(camera); FOB.Awake.applyShake(camera); }
+      FOB.ScopeView.render(scene, camera); // (shows the case behind the menu, too)
     });
   },
 

@@ -27,14 +27,17 @@
     <div>Rotation: <span id="ro-rot">0°</span></div>
     <div>Insertion depth: <span id="ro-depth">0.0 cm</span></div>
     <div class="fluid-line">Lens: <span id="ro-lens">clear</span></div>
+    <div class="awake-line">Lidocaine: <span id="ro-lido">0 mg</span></div>
+    <div class="awake-line">Numb: <span id="ro-numb">nothing yet</span></div>
+    <div class="awake-line">Reflexes: <span id="ro-reflex">0</span></div>
   </div>
 
   <!-- Key reminder at the bottom of the screen (computer keyboard) -->
   <div id="help">
     <b>Shift</b> tip up &nbsp;·&nbsp; <b>Ctrl</b> tip down &nbsp;·&nbsp;
     <b>&uarr;/&darr;</b> advance/withdraw &nbsp;·&nbsp;
-    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu
-    &nbsp;·&nbsp; <b>S</b> (hold) suction
+    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu &nbsp;·&nbsp; <b>F</b> fibre look
+    &nbsp;·&nbsp; <b>S</b> (hold) suction<span class="awake-inline"> &nbsp;·&nbsp; <b>A</b> spray lidocaine</span>
   </div>
 
   <!-- Blood / secretions on the lens (effects.js): a blur layer and a smear layer -->
@@ -42,8 +45,13 @@
   <canvas id="lens"></canvas>
   <div id="suction-ind">Suction…</div>
 
+  <!-- Awake patient (awake.js): messages (cough, gag, numb…) and the lidocaine spray puff -->
+  <div id="spray-mist"></div>
+  <div id="event-msg"></div>
+
   <!-- Suction button for mouse users (computer); touch screens use the one in #touch -->
   <button id="suction-btn" type="button">&#9673; Suction<small>hold, or hold S</small></button>
+  <button id="spray-btn" type="button">&#128167; Spray lidocaine<small>or press A</small></button>
 
   <!-- Menu button (top right) -->
   <button id="menu-btn" type="button">&#9776; Menu</button>
@@ -70,6 +78,8 @@
 
     <!-- Suction (hold) — only in the blood / secretions scenarios -->
     <div class="t-btn" id="t-suction" data-btn="suction"><span>&#9673;</span><small>Suction</small></div>
+    <!-- Lidocaine spray — only for the awake patient -->
+    <div class="t-btn" id="t-spray"><span>&#128167;</span><small>Spray</small></div>
 
     <button id="t-reset" type="button">&#8634; Reset</button>
   </div>
@@ -92,6 +102,10 @@
         <div class="m-label">Patient</div>
         <div class="m-choices" data-key="age">
           <button data-value="adult">Adult</button><button data-value="child">Child (2 yr)</button>
+        </div>
+        <div class="m-label">Patient state</div>
+        <div class="m-choices" data-key="state">
+          <button data-value="asleep">Asleep</button><button data-value="awake">Awake</button>
         </div>
         <div id="m-desc"></div>
         <div class="m-actions">
@@ -123,7 +137,9 @@
   <script src="js/airway.js"></script>
   <script src="js/scope.js"></script>
   <script src="js/hud.js"></script>
+  <script src="js/scopeview.js"></script>
   <script src="js/effects.js"></script>
+  <script src="js/awake.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
 

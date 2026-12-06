@@ -53,11 +53,11 @@ FOB.Effects = {
 
   // Called every frame.
   update(dt, scope, suction) {
-    if (!this.fluid) { this.render(suction); return; }
+    if (!this.fluid && this.level <= 0) { this.render(suction); return; }
     const before = this.level;
     const inside = scope.insertionDepth !== null;
-    if (inside && scope.wallContact) this.level += this.SMEAR_PER_SEC_ON_WALL * dt;
-    if (inside) {
+    if (inside && scope.wallContact && this.fluid) this.level += this.SMEAR_PER_SEC_ON_WALL * dt;
+    if (inside && this.fluid) {
       this.nextDrip -= dt;
       if (this.nextDrip <= 0) { this.level += this.DRIP_AMOUNT; this.scheduleDrip(); }
     }
@@ -75,14 +75,20 @@ FOB.Effects = {
   },
 
   render(suction) {
-    const l = this.fluid ? this.level : 0;
+    const l = this.level;
     this.lens.style.opacity = Math.min(1, l * 1.3).toFixed(3);
     const px = (l * 7).toFixed(1);
     this.blur.style.backdropFilter = this.blur.style.webkitBackdropFilter = l > 0.01 ? `blur(${px}px)` : 'none';
     this.suctionEl.style.display = suction ? 'block' : 'none';
     if (suction) this.suctionEl.textContent = this.fluid
       ? (l > 0.01 ? 'Suction — clearing the lens…' : 'Suction…')
-      : 'Suction… (nothing to clear in this case)';
+      : (l > 0.01 ? 'Suction — clearing the lens…' : 'Suction… (nothing to clear)');
+  },
+
+  // Something lands on the lens (e.g. the awake patient coughs).
+  splash(amount) {
+    if (this.level < 0.03) { this.level += 0.001; this.drawSmear(); }
+    this.level = Math.min(1, this.level + amount);
   },
 
   // Draw a random pattern of smears on the lens layer.
@@ -93,8 +99,7 @@ FOB.Effects = {
     const h = (cv.height = Math.round(window.innerHeight / 2));
     const g = cv.getContext('2d');
     g.clearRect(0, 0, w, h);
-    if (!this.fluid) return;
-    const blood = this.fluid === 'blood';
+    const blood = this.fluid === 'blood'; // otherwise mucus (secretions, or a cough)
     const base = blood ? [110, 8, 6] : [235, 230, 205];
     // A soft overall film, then blobs.
     g.fillStyle = `rgba(${base.join(',')},${blood ? 0.35 : 0.25})`;

@@ -320,6 +320,10 @@ body.touch #menu-btn { right: calc(120px + env(safe-area-inset-right)); padding:
   pointer-events: none;
 }
 #lens { opacity: 0; }
+#lens, #lens-blur {               /* smear only inside the round scope image */
+  clip-path: circle(var(--scope-r, 50vh) at 50% 50%);
+  -webkit-clip-path: circle(var(--scope-r, 50vh) at 50% 50%);
+}
 #lens, #lens-blur { z-index: 1; }
 #readout, #help, #menu-btn, #touch, #suction-ind { z-index: 3; }  /* stay sharp above the smear */
 #touch > * { z-index: 3; }
@@ -336,8 +340,9 @@ body.touch #menu-btn { right: calc(120px + env(safe-area-inset-right)); padding:
   font-weight: 600;
   pointer-events: none;
 }
-.fluid-line { display: none; }
-body.fluid .fluid-line { display: block; }
+.fluid-line, .awake-line, .awake-inline { display: none; }
+body.fluid .fluid-line, body.awake .fluid-line, body.awake .awake-line { display: block; }
+body.awake .awake-inline { display: inline; }
 #t-suction { display: none; }
 body.touch #t-suction {   /* suction button is always there, like on a real scope */
   display: flex;
@@ -373,3 +378,67 @@ body.touch #t-suction {   /* suction button is always there, like on a real scop
 #suction-btn small { font-size: 11px; color: #ccc; margin-top: 2px; }
 #suction-btn.down { background: rgba(40, 90, 160, 0.85); border-color: #9cc4ff; }
 body.touch #suction-btn, body.menu-open #suction-btn { display: none; }
+
+/* ===================================================================
+   Awake patient (awake.js)
+   =================================================================== */
+#event-msg {
+  position: fixed;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  max-width: 80vw;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.7);
+}
+#event-msg.warn { color: #ffb0a0; border: 2px solid #e0604a; }
+#event-msg.ok   { color: #b6f0b6; border: 2px solid #5cb85c; }
+#event-msg.info { color: #cfe3ff; border: 2px solid #5b8ed6; }
+#spray-mist {                                  /* white puff inside the scope image */
+  position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.75), rgba(255,255,255,0.25) 40%, rgba(255,255,255,0) 70%);
+  clip-path: circle(var(--scope-r, 50vh) at 50% 50%);
+}
+#spray-mist.puff { animation: puff 1.4s ease-out; }
+@keyframes puff { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+#spray-btn {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 128px;
+  z-index: 3;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+#spray-btn small { font-size: 11px; color: #ccc; margin-top: 2px; }
+#spray-btn:active { background: rgba(80, 160, 220, 0.6); }
+body.awake #spray-btn { display: flex; }
+body.touch #spray-btn, body.menu-open #spray-btn { display: none; }
+#t-spray { display: none; }
+body.touch.awake #t-spray {
+  display: flex;
+  position: fixed;
+  right: calc(14px + 74px + 8px + env(safe-area-inset-right));
+  bottom: calc(14px + 3 * 74px + 2 * 4px + 12px + env(safe-area-inset-bottom));
+  width: 74px;
+  height: 64px;
+}
+@media (max-height: 430px) {
+  body.touch.awake #t-spray { right: calc(14px + 64px + 8px + env(safe-area-inset-right)); bottom: calc(14px + 3 * 64px + 8px + 10px + env(safe-area-inset-bottom)); width: 64px; height: 54px; }
+}

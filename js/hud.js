@@ -10,6 +10,9 @@ FOB.Hud = {
     this.rotEl = document.getElementById('ro-rot');
     this.depthEl = document.getElementById('ro-depth');
     this.lensEl = document.getElementById('ro-lens');
+    this.lidoEl = document.getElementById('ro-lido');
+    this.numbEl = document.getElementById('ro-numb');
+    this.reflexEl = document.getElementById('ro-reflex');
   },
 
   setRoute(name) {
@@ -29,5 +32,13 @@ FOB.Hud = {
     // Blood / secretions cases: how smeared the lens is.
     const l = Math.round(FOB.Effects.level * 100);
     this.lensEl.textContent = l < 2 ? 'clear' : `${l}% smeared`;
+    // Awake patient.
+    if (FOB.Awake.active) {
+      const st = FOB.Awake.status();
+      this.lidoEl.textContent = st.lido;
+      this.lidoEl.style.color = st.over ? '#ff8080' : '';
+      this.numbEl.textContent = st.numb;
+      this.reflexEl.textContent = st.reflexes;
+    }
   },
 };

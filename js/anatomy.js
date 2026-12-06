@@ -237,6 +237,7 @@ window.FOB = window.FOB || {};
 
       const c = {
         route, side, age: opts.age === 'child' ? 'child' : 'adult',
+        awake: opts.state === 'awake',   // awake patient: breathing cords, cough / gag (awake.js)
         nasal: route === 'nasal',
         k: base.k,
         stations,
@@ -273,7 +274,7 @@ window.FOB = window.FOB || {};
 
       c.routeLabel = route === 'nasal' ? `Nasal (${side})` : 'Oral';
       c.ageLabel = base.label;
-      c.label = `${c.routeLabel} · ${base.label} · ${scen.name}`;
+      c.label = `${c.routeLabel} · ${base.label}${c.awake ? ' · Awake' : ''} · ${scen.name}`;
       return c;
     },
   };

@@ -50,13 +50,17 @@ FOB.Airway = {
     const branches = [main];
     for (const b of c.bronchi) branches.push(this.buildBranch(this.bronchusSpec(main, b, c)));
 
+    let mainMesh = null;
     branches.forEach((br, idx) => {
       const others = branches.filter((o) => o !== br && !o.isMain && !br.isMain);
       // Where the two bronchi walls overlap exactly (just below the trachea), show only
       // the first bronchus's wall so the two don't flicker against each other.
       const hideAbove = idx === 1 ? 0.05 : 0.0;
-      group.add(this.makeTubeMesh(br, texture, others, hideAbove));
+      const mesh = this.makeTubeMesh(br, texture, others, hideAbove);
+      if (br.isMain) mainMesh = mesh;
+      group.add(mesh);
     });
+    const cords = this.setupCords(main, mainMesh, c);
     group.add(this.makeFace(main, c));
     group.add(this.makeEpiglottis(c.epiglottis, texture));
 
@@ -70,6 +74,8 @@ FOB.Airway = {
       startDirection: main.T[0].clone(),
       startUp: main.U[0].clone(),
       openingS: main.openingS,
+      // Awake patient: setCords(0 = open … 1 = shut) moves the vocal cords (awake.js).
+      setCords: cords,
 
       // Find the branch that best contains point p.
       query(p, tipRadius = 0) {
@@ -361,6 +367,7 @@ FOB.Airway = {
       }
     }
     const row = N + 1, rings = br.P.length - i0;
+    const firstRing = i0;
     for (let i = 0; i < rings - 1; i++) {
       for (let k = 0; k < N; k++) {
         const a = i * row + k, b = (i + 1) * row + k, c = (i + 1) * row + k + 1, d = i * row + k + 1;
@@ -373,9 +380,7 @@ FOB.Airway = {
     g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     g.setIndex(indices);
     g.computeVertexNormals();
-    const material = new THREE.MeshStandardMaterial({
-      map: texture, vertexColors: true, roughness: 0.45, metalness: 0, side: THREE.DoubleSide,
-    });
+    const material = this.wetMaterial(texture, { vertexColors: true });
     if (others.length) {
       // Hide the parts of this wall that lie inside the other bronchus. The "inside"
       // value is blended smoothly across each triangle, so the cut line is smooth.
@@ -389,7 +394,79 @@ FOB.Airway = {
           .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vInsideOther > ' + hideAbove.toFixed(2) + ') discard;');
       };
     }
-    return new THREE.Mesh(g, material);
+    const mesh = new THREE.Mesh(g, material);
+    mesh.userData.i0 = firstRing; // first ring drawn (the rings before the lips/nostril are not)
+    return mesh;
+  },
+
+  // Moving vocal cords for the awake patient. Works out, for every ring between the false
+  // cords and the subglottis, the wall shape with the cords OPEN (as built) and SHUT, and
+  // returns a function that blends between them and moves the wall there. The blended shape
+  // is also what keeps the scope inside, so closing cords squeeze the scope too.
+  setupCords(br, mesh, c) {
+    const ids = c.stations.map((st) => st.id);
+    const kc = ids.indexOf('cords'), kg = ids.indexOf('glottis');
+    if (kc < 1 || kg < 0 || kg + 1 >= ids.length || !mesh) return null;
+    const N = FOB.Shapes.N, kfs = br.keyframes;
+    const shut = (kf, sx) => {
+      const p = FOB.Shapes.profile(kf.poly.map(([a, b]) => [a * sx, b]));
+      this.applyLesions(p, kf, c.minLumen * 0.4, 99);
+      return p;
+    };
+    const alt = kfs.map((kf, i) => (i === kc ? shut(kf, 0.3) : i === kg ? shut(kf, 0.12) : kf.prof));
+    const s0 = kfs[kc - 1].s, s1 = kfs[kg + 1].s;
+    const rings = [];
+    for (let i = 0; i < br.s.length; i++) {
+      const s = br.s[i];
+      if (s < s0 || s > s1) continue;
+      let k = 0;
+      while (k < kfs.length - 2 && kfs[k + 1].s <= s) k++;
+      const k1 = Math.min(k + 1, kfs.length - 1);
+      let t = kfs[k1].s > kfs[k].s ? (s - kfs[k].s) / (kfs[k1].s - kfs[k].s) : 1;
+      t = Math.max(0, Math.min(1, t)); t = t * t * (3 - 2 * t);
+      const B = new Float32Array(N);
+      for (let j = 0; j < N; j++) B[j] = alt[k][j] + (alt[k1][j] - alt[k][j]) * t;
+      rings.push({ i, A: Float32Array.from(br.prof[i]), B });
+    }
+    const geo = mesh.geometry, pos = geo.attributes.position, nrm = geo.attributes.normal, i0 = mesh.userData.i0;
+    // Move the wall vertices to the blend x (0 = open … 1 = shut).
+    const place = (x) => {
+      for (const rg of rings) {
+        const prof = br.prof[rg.i], P = br.P[rg.i], U = br.U[rg.i], R = br.R[rg.i];
+        const row = (rg.i - i0) * (N + 1);
+        for (let j = 0; j < N; j++) prof[j] = rg.A[j] + (rg.B[j] - rg.A[j]) * x;
+        for (let k = 0; k <= N; k++) {
+          const r = prof[k % N], th = (k / N) * Math.PI * 2;
+          const a = r * Math.cos(th), b = r * Math.sin(th);
+          pos.setXYZ(row + k, P.x + R.x * a + U.x * b, P.y + R.y * a + U.y * b, P.z + R.z * a + U.z * b);
+        }
+      }
+    };
+    // The lighting needs each vertex's "normal" (which way the wall faces). When the wall
+    // moves, the normals must move too, or the tilted walls go dark/black. Work them out once
+    // for open and for shut (rows just outside the moving part included), then blend.
+    const rowA = Math.max(0, rings[0].i - i0 - 1), rowB = rings[rings.length - 1].i - i0 + 2;
+    const n0 = rowA * (N + 1) * 3, n1 = Math.min(nrm.count, rowB * (N + 1)) * 3;
+    place(1); geo.computeVertexNormals();
+    const nShut = Float32Array.from(nrm.array.subarray(n0, n1));
+    place(0); geo.computeVertexNormals();
+    const nOpen = Float32Array.from(nrm.array.subarray(n0, n1));
+    let last = 0;
+    return (x) => {
+      if (Math.abs(x - last) < 0.002) return;
+      last = x;
+      place(x);
+      const arr = nrm.array;
+      for (let q = 0; q < nOpen.length; q += 3) {
+        const nx = nOpen[q] + (nShut[q] - nOpen[q]) * x;
+        const ny = nOpen[q + 1] + (nShut[q + 1] - nOpen[q + 1]) * x;
+        const nz = nOpen[q + 2] + (nShut[q + 2] - nOpen[q + 2]) * x;
+        const l = Math.hypot(nx, ny, nz) || 1;
+        arr[n0 + q] = nx / l; arr[n0 + q + 1] = ny / l; arr[n0 + q + 2] = nz / l;
+      }
+      pos.needsUpdate = true;
+      nrm.needsUpdate = true;
+    };
   },
 
   // Wall colours. a, b = position of the vertex in the cross-section (b = screen up).
@@ -520,44 +597,107 @@ FOB.Airway = {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     g.setIndex(indices);
     g.computeVertexNormals();
-    return new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-      map: texture, color: e.color || this.PALETTE.epiglottis, roughness: 0.45, side: THREE.DoubleSide,
-    }));
+    return new THREE.Mesh(g, this.wetMaterial(texture, { color: e.color || this.PALETTE.epiglottis }));
+  },
+
+  // Moist mucosa: a soft surface under a thin glossy layer of mucus ("clearcoat"), so the tip
+  // light makes small bright reflections, with gentle bumps from the bump map.
+  wetMaterial(texture, extra = {}) {
+    return new THREE.MeshPhysicalMaterial({
+      map: texture.map,
+      bumpMap: texture.bump,
+      bumpScale: 1.2,
+      roughness: 0.55,
+      metalness: 0,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.18,
+      side: THREE.DoubleSide,
+      ...extra,
+    });
   },
 
   // ==========================================================================
-  // Wall texture: light grey with soft blotches and small vessels. The pink/white
-  // colours come from the vertex colours above; this only adds surface detail.
-  // Drawn in code because a page opened by double-click can't load image files as textures.
+  // Wall textures, drawn in code (a page opened by double-click can't load image files):
+  //   map  — colour detail: pale base with soft blotches, a fine capillary net and a few
+  //          larger branching vessels (the pink/white tissue colours come from airway colours)
+  //   bump — surface relief: gentle mucosal undulation, so the light shows the surface shape
+  // Everything is drawn 9 times (shifted by the tile size) so the tile repeats without seams.
   makeMucosaTexture() {
-    const size = 256;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    const g = canvas.getContext('2d');
+    const size = 512;
     let seed = 12345;
     const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const tiled = (g, draw) => { for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) { g.save(); g.translate(dx, dy); draw(); g.restore(); } };
+    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = size; return [c, c.getContext('2d')]; };
 
-    g.fillStyle = '#f2f2f2';
+    // ---- Colour ----
+    const [cm, g] = mk();
+    g.fillStyle = '#f3f0f0';
     g.fillRect(0, 0, size, size);
-    for (let n = 0; n < 260; n++) {
-      const x = rand() * size, y = rand() * size, r = 3 + rand() * 12;
-      g.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(150,120,120,0.05)';
-      for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
-        g.beginPath(); g.arc(x + dx, y + dy, r, 0, Math.PI * 2); g.fill();
+    for (let n = 0; n < 420; n++) {                          // soft blotches
+      const x = rand() * size, y = rand() * size, r = 6 + rand() * 26;
+      const light = rand() < 0.5;
+      tiled(g, () => {
+        const gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, light ? 'rgba(255,255,255,0.10)' : 'rgba(170,110,110,0.07)');
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      });
+    }
+    // One wavy, branching vessel from (x, y) heading at angle a.
+    const vessel = (x, y, a, width, length, alpha, depth) => {
+      let px = x, py = y;
+      const pts = [[px, py]];
+      const steps = Math.max(3, Math.round(length / 12));
+      for (let i = 0; i < steps; i++) {
+        a += (rand() - 0.5) * 0.7;
+        px += Math.cos(a) * length / steps; py += Math.sin(a) * length / steps;
+        pts.push([px, py]);
       }
+      tiled(g, () => {
+        g.strokeStyle = `rgba(150,25,40,${alpha})`;
+        g.lineCap = 'round';
+        for (let i = 1; i < pts.length; i++) {               // taper toward the end
+          g.lineWidth = width * (1 - (0.6 * i) / pts.length);
+          g.beginPath(); g.moveTo(...pts[i - 1]);
+          const [mx, my] = [(pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2];
+          g.quadraticCurveTo(mx + (rand() - 0.5) * 3, my + (rand() - 0.5) * 3, ...pts[i]);
+          g.stroke();
+        }
+      });
+      if (depth > 0) {                                       // side branches
+        for (let b = 0; b < 2; b++) {
+          const k = 1 + Math.floor(rand() * (pts.length - 2));
+          vessel(pts[k][0], pts[k][1], a + (rand() < 0.5 ? 1 : -1) * (0.6 + rand() * 0.6),
+                 width * 0.6, length * 0.5, alpha * 0.85, depth - 1);
+        }
+      }
+    };
+    for (let n = 0; n < 160; n++) vessel(rand() * size, rand() * size, rand() * 6.28, 0.7, 20 + rand() * 25, 0.13, 0); // capillaries
+    for (let n = 0; n < 7; n++) vessel(rand() * size, rand() * size, rand() * 6.28, 2.4, 120 + rand() * 120, 0.4, 2);   // vessels
+
+    // ---- Relief ----
+    const [cb, b] = mk();
+    b.fillStyle = 'rgb(128,128,128)';
+    b.fillRect(0, 0, size, size);
+    for (let n = 0; n < 600; n++) {
+      const x = rand() * size, y = rand() * size, r = 4 + rand() * 30;
+      const up = rand() < 0.5;
+      tiled(b, () => {
+        const gr = b.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, up ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)');
+        gr.addColorStop(1, 'rgba(128,128,128,0)');
+        b.fillStyle = gr; b.beginPath(); b.arc(x, y, r, 0, Math.PI * 2); b.fill();
+      });
     }
-    g.strokeStyle = 'rgba(140,30,40,0.30)';
-    g.lineWidth = 1.2;
-    for (let v = 0; v < 7; v++) {
-      let x = rand() * size, y = rand() * size;
-      g.beginPath(); g.moveTo(x, y);
-      for (let s = 0; s < 12; s++) { x += (rand() - 0.5) * 30; y += (rand() - 0.3) * 14; g.lineTo(x, y); }
-      g.stroke();
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    return tex;
+
+    const finish = (canvas, srgb) => {
+      const t = new THREE.CanvasTexture(canvas);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      return t;
+    };
+    const map = finish(cm, true), bump = finish(cb, false);
+    return { map, bump, dispose() { map.dispose(); bump.dispose(); } };
   },
 };

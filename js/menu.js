@@ -7,7 +7,7 @@ window.FOB = window.FOB || {};
 
 FOB.Menu = {
   visible: false,
-  choice: { route: 'oral', side: 'right', age: 'adult', scenario: 'normal' },
+  choice: { route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal' },
 
   // onStart(choice) is called when Start is pressed; onResume() when Resume is pressed.
   init(onStart, onResume) {

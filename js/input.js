@@ -16,6 +16,8 @@
 //   R              = reset to the start
 //   S (hold)       = suction (blood / secretions scenarios)
 //   M              = open the menu
+//   F              = fibreoptic honeycomb on / off
+//   A              = spray lidocaine (awake patient)
 
 window.FOB = window.FOB || {};
 
@@ -26,7 +28,7 @@ FOB.Input = {
   // Keys the simulator uses. We stop the browser's own reaction to them
   // (for example, the arrows would otherwise scroll the page, and Ctrl+R would reload it).
   GAME_KEYS: ['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight',
-              'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyR', 'KeyL', 'KeyS', 'KeyM'],
+              'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyR', 'KeyL', 'KeyS', 'KeyM', 'KeyF', 'KeyA'],
 
   MIN_HOLD_MS: 150,       // a quick tap counts as a 0.15 s hold, so taps make small steps
   downAt: {},             // when each key was pressed (milliseconds)
@@ -37,7 +39,7 @@ FOB.Input = {
   // fall back to the key's name in e.key (e.g. "Shift").
   KEY_NAMES: { Shift: 'ShiftLeft', Control: 'ControlLeft', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown',
                ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', r: 'KeyR', R: 'KeyR', l: 'KeyL', L: 'KeyL',
-               s: 'KeyS', S: 'KeyS', m: 'KeyM', M: 'KeyM' },
+               s: 'KeyS', S: 'KeyS', m: 'KeyM', M: 'KeyM', f: 'KeyF', F: 'KeyF', a: 'KeyA', A: 'KeyA' },
   codeOf(e) {
     return e.code || this.KEY_NAMES[e.key] || e.key || '';
   },
