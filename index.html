@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fiberoptic Intubation Simulator</title>
+  <!-- Phones/tablets: use the real screen width, no pinch-zoom, fill the notch area too -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- iPhone/iPad "Add to Home Screen": full-screen app with its own icon and name -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FOB Sim">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- The 3D view is drawn into this box -->
+  <div id="app"></div>
+
+  <!-- On-screen readout (tip angle, rotation, depth) -->
+  <div id="readout">
+    <div>Route: <span id="ro-route"></span></div>
+    <div>Location: <span id="ro-loc"></span></div>
+    <div>Tip flex: <span id="ro-flex">0°</span></div>
+    <div>Rotation: <span id="ro-rot">0°</span></div>
+    <div>Insertion depth: <span id="ro-depth">0.0 cm</span></div>
+  </div>
+
+  <!-- Key reminder at the bottom of the screen (computer keyboard) -->
+  <div id="help">
+    <b>Shift</b> tip up &nbsp;·&nbsp; <b>Ctrl</b> tip down &nbsp;·&nbsp;
+    <b>&uarr;/&darr;</b> advance/withdraw &nbsp;·&nbsp;
+    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>R</b> reset
+  </div>
+
+  <!-- Touch controls (only shown on iPhone / iPad / touch screens) -->
+  <div id="touch">
+    <!-- Left thumb: tip-flex lever -->
+    <div id="t-lever-wrap">
+      <div class="t-label">TIP UP</div>
+      <div id="t-lever">
+        <div class="t-zero"></div>
+        <div id="t-knob"></div>
+      </div>
+      <div class="t-label">TIP DOWN</div>
+    </div>
+
+    <!-- Right thumb: advance / withdraw / rotate (hold down) -->
+    <div id="t-pad">
+      <div class="t-btn" data-btn="advance" style="grid-area: up"><span>&#9650;</span><small>Advance</small></div>
+      <div class="t-btn" data-btn="rotL" style="grid-area: left"><span>&#10226;</span><small>Rotate</small></div>
+      <div class="t-btn" data-btn="rotR" style="grid-area: right"><span>&#10227;</span><small>Rotate</small></div>
+      <div class="t-btn" data-btn="withdraw" style="grid-area: down"><span>&#9660;</span><small>Withdraw</small></div>
+    </div>
+
+    <button id="t-reset" type="button">&#8634; Reset</button>
+  </div>
+
+  <!-- Phones held upright: ask to turn sideways -->
+  <div id="rotate-hint"><div>&#10227;</div>Turn your phone sideways</div>
+
+  <!-- Shown until the 3D engine has loaded (or if it fails to load) -->
+  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
+
+  <!-- Our own code. These are ordinary scripts (not "modules") so that
+       double-clicking index.html works. Order matters: config first, main last. -->
+  <script src="js/config.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/touch.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/anatomy.js"></script>
+  <script src="js/airway.js"></script>
+  <script src="js/scope.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- When the simulator is on a website (not double-clicked), it can be installed as an
+       app and work offline. Browsers only allow this on websites, so skip it for file://. -->
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'manifest.webmanifest';
+      document.head.appendChild(link);
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+
+  <!-- Load Three.js (the 3D library) from the internet, then start the simulator. -->
+  <script type="module">
+    const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+    import(THREE_URL)
+      .then((THREE) => {
+        window.THREE = THREE;   // make it available to our other scripts
+        FOB.Main.start();
+      })
+      .catch((err) => {
+        console.error(err);
+        document.getElementById('loading').innerHTML =
+          'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
+      });
+  </script>
+</body>
+</html>
