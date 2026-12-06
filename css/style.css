@@ -248,6 +248,12 @@ body.touch #readout {
   cursor: pointer;
 }
 #menu button:hover { border-color: #6a737c; }
+.m-links { display: flex; gap: 8px; margin-top: 12px; }
+.m-links a {
+  flex: 1; text-align: center; padding: 7px 10px; border-radius: 10px;
+  border: 1px solid #3a4046; color: #cfd8df; text-decoration: none; font-size: 14px;
+}
+.m-links a:hover { border-color: #9fe39f; color: #fff; }
 #menu button.on { background: #2f5a35; border-color: #9fe39f; color: #fff; }
 .m-choices button { flex: 1; }
 #m-scenarios {
@@ -441,4 +447,12 @@ body.touch.awake #t-spray {
 }
 @media (max-height: 430px) {
   body.touch.awake #t-spray { right: calc(14px + 64px + 8px + env(safe-area-inset-right)); bottom: calc(14px + 3 * 64px + 8px + 10px + env(safe-area-inset-bottom)); width: 64px; height: 54px; }
+}
+
+/* Short screens (phone held sideways): put the manual / anatomy links in the top-right
+   corner of the menu, so they don't push the Start button off the screen. */
+@media (max-height: 500px) {
+  .m-box { position: relative; }
+  .m-links { position: absolute; top: 12px; right: 18px; margin: 0; }
+  .m-links a { flex: none; white-space: nowrap; padding: 3px 10px; font-size: 13px; }
 }

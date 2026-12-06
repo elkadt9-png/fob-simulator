@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>User Manual — FOB Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    /* Numbered callouts on the screenshots */
+    .shot { position: relative; margin: 10px 0 6px; }
+    .shot img { width: 100%; display: block; border-radius: 12px; border: 1px solid var(--line); }
+    .shot .n {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--accent); color: #111; font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.6);
+    }
+    ol.legend { padding-left: 0; list-style: none; counter-reset: lg; margin: 6px 0; }
+    ol.legend li { counter-increment: lg; position: relative; padding: 3px 0 3px 36px; }
+    ol.legend li::before {
+      content: counter(lg); position: absolute; left: 0; top: 4px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent); color: #111; font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">User Manual</span>
+    <a class="btn" href="anatomy.html">Anatomy guide</a>
+    <a class="btn go" href="index.html">&#9654; Simulator</a>
+  </div>
+
+  <main>
+    <h1>Fiberoptic Intubation Simulator</h1>
+    <p class="lead">Practise steering a fibreoptic bronchoscope from the lips or nostril down to
+      the carina, in normal and difficult airways, asleep or awake.</p>
+
+    <div class="toc">
+      <a href="#quick">Quick start</a>
+      <a href="#open">Opening the app</a>
+      <a href="#menu">Start menu</a>
+      <a href="#screen">The screen</a>
+      <a href="#keys">Keyboard</a>
+      <a href="#touch">iPhone &amp; iPad</a>
+      <a href="#steer">How the scope moves</a>
+      <a href="#suction">Suction</a>
+      <a href="#awake">Awake patient</a>
+      <a href="#help">Tips &amp; problems</a>
+    </div>
+
+    <!-- ===== Quick start ===== -->
+    <h2 id="quick">Quick start</h2>
+    <ol class="steps">
+      <li>Open the simulator. The <b>start menu</b> appears.</li>
+      <li>Choose <b>Oral</b> or <b>Nasal</b>, <b>Adult</b> or <b>Child</b>, <b>Asleep</b> or
+        <b>Awake</b>, and an <b>airway</b> on the right (start with <i>Normal airway</i>).</li>
+      <li>Press <b>Start</b>. The scope waits just outside the mouth or nose. Nothing moves until you do.</li>
+      <li>Hold <kbd>&uarr;</kbd> to advance. Steer with <kbd>Shift</kbd> (tip up), <kbd>Ctrl</kbd> (tip down) and
+        <kbd>&larr;</kbd> <kbd>&rarr;</kbd> (rotate). On a phone, use the lever and buttons.</li>
+      <li>Find the epiglottis, pass under it, go through the vocal cords and down to the <b>carina</b>.</li>
+    </ol>
+    <div class="card tip">New to the anatomy on screen? Read the
+      <a href="anatomy.html">Airway Anatomy Guide</a>. It shows every landmark you pass, with labels.</div>
+
+    <!-- ===== Opening ===== -->
+    <h2 id="open">Opening the app</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">&#128187; On a computer</h3>
+        <ul>
+          <li>Open the website in Chrome, Edge or Safari, <b>or</b></li>
+          <li>double-click <b>index.html</b> in the simulator folder.</li>
+        </ul>
+        <p class="muted">The first time, it needs internet to load the 3D engine.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">&#128241; On iPhone or iPad</h3>
+        <ol>
+          <li>Open the website in <b>Safari</b>.</li>
+          <li>Tap the <b>Share</b> button (square with an arrow).</li>
+          <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        </ol>
+        <p class="muted">It then opens like an app, full screen, and works without internet.
+          Hold the phone <b>sideways</b>.</p>
+      </div>
+    </div>
+
+    <!-- ===== Menu ===== -->
+    <h2 id="menu">The start menu</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Route</b></td><td><b>Oral</b> (through the mouth) or <b>Nasal</b> (through the nose).</td></tr>
+      <tr><td><b>Nostril</b></td><td>Right or left (nasal route only).</td></tr>
+      <tr><td><b>Patient</b></td><td><b>Adult</b>, or <b>Child (2 years)</b>: smaller airway, floppy epiglottis, thinner scope.</td></tr>
+      <tr><td><b>Patient state</b></td><td><b>Asleep</b>: the airway stays still. <b>Awake</b>: the patient breathes, coughs and gags until numbed with lidocaine (see <a href="#awake">Awake patient</a>).</td></tr>
+      <tr><td><b>Airway</b></td><td>Normal, or a difficult airway:
+        <ul style="margin:6px 0 0; padding-left:18px">
+          <li><b>Swelling</b>: angioedema, epiglottitis, croup (child)</li>
+          <li><b>Distorted anatomy</b>: anterior larynx, obesity, large tonsils (child), tumour, abscesses, goitre, post-radiation neck</li>
+          <li><b>Nasal problems</b>: deviated septum, enlarged turbinates, polyps</li>
+          <li><b>Blood &amp; secretions</b>: these soil the lens; use suction</li>
+        </ul>
+        A short description of each appears when you select it.</td></tr>
+    </table>
+    <p>Press <b>Start</b> to begin a new case, or <b>Resume</b> to go back to the case you left.
+      Open the menu at any time with <kbd>M</kbd> or the <b>&#9776; Menu</b> button.</p>
+
+    <!-- ===== Screen ===== -->
+    <h2 id="screen">The screen</h2>
+    <div class="shot">
+      <img src="img/manual/screen-computer.jpg" alt="Simulator screen on a computer" width="1100" height="680">
+      <span class="n" style="left:27%;top:17%">1</span>
+      <span class="n" style="left:55%;top:3.5%">2</span>
+      <span class="n" style="left:88%;top:4.5%">3</span>
+      <span class="n" style="left:81%;top:76%">4</span>
+      <span class="n" style="left:86%;top:88%">5</span>
+      <span class="n" style="left:4.5%;top:96%">6</span>
+    </div>
+    <ol class="legend">
+      <li><b>Readout</b>: case, where the tip is (e.g. <i>Epiglottis</i>), tip angle, rotation,
+        insertion depth in cm. Awake cases add lidocaine dose, numb areas and reflexes.</li>
+      <li><b>Notch</b> at 12 o'clock: the direction the tip bends when you press <i>tip up</i>.</li>
+      <li><b>Menu</b>.</li>
+      <li><b>Spray lidocaine</b> (awake patient only).</li>
+      <li><b>Suction</b>: hold it down to clear the lens.</li>
+      <li><b>Key reminder</b>.</li>
+    </ol>
+
+    <!-- ===== Keys ===== -->
+    <h2 id="keys">Keyboard controls</h2>
+    <p class="muted" style="margin-top:0">Chosen to match the hands on a real scope: thumb on the lever, the other hand advancing and rotating.</p>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><kbd>&uarr;</kbd> / <kbd>&darr;</kbd></td><td><b>Advance / withdraw</b> (hold). A quick tap makes a small step.</td></tr>
+      <tr><td><kbd>Shift</kbd></td><td><b>Tip up</b> (hold). The tip bends toward the notch.</td></tr>
+      <tr><td><kbd>Ctrl</kbd></td><td><b>Tip down</b> (hold).</td></tr>
+      <tr><td><kbd>&larr;</kbd> / <kbd>&rarr;</kbd></td><td><b>Rotate</b> the whole scope anticlockwise / clockwise (hold).</td></tr>
+      <tr><td><kbd>S</kbd></td><td><b>Suction</b> (hold).</td></tr>
+      <tr><td><kbd>A</kbd></td><td><b>Spray lidocaine</b> (awake patient).</td></tr>
+      <tr><td><kbd>R</kbd></td><td><b>Reset</b>: back to the start of the same case.</td></tr>
+      <tr><td><kbd>M</kbd></td><td><b>Menu</b>.</td></tr>
+      <tr><td><kbd>F</kbd></td><td><b>Fibre look</b> on/off: the honeycomb pattern of a fibreoptic scope (off = video scope).</td></tr>
+    </table>
+
+    <!-- ===== Touch ===== -->
+    <h2 id="touch">iPhone &amp; iPad controls</h2>
+    <div class="shot">
+      <img src="img/manual/screen-phone.jpg" alt="Simulator on a phone held sideways" width="844" height="390">
+      <span class="n" style="left:15%;top:50%">1</span>
+      <span class="n" style="left:71%;top:73%">2</span>
+      <span class="n" style="left:79%;top:23%">3</span>
+      <span class="n" style="left:73%;top:8%">4</span>
+    </div>
+    <ol class="legend">
+      <li><b>Tip lever</b> (left thumb): slide <b>up</b> for tip up, <b>down</b> for tip down. It stays
+        where you leave it, like the real lever. <b>Double-tap</b> to return the tip to neutral.</li>
+      <li><b>Advance, withdraw, rotate</b> (right thumb): hold the buttons down.</li>
+      <li><b>Spray</b> (awake patient) and <b>Suction</b> (hold).</li>
+      <li><b>Menu</b> and <b>Reset</b>.</li>
+    </ol>
+    <p class="muted">You can use several fingers at once, e.g. hold Advance while moving the lever.</p>
+
+    <!-- ===== Steering ===== -->
+    <h2 id="steer">How the scope moves</h2>
+    <div class="card">
+      <ul style="margin:0">
+        <li><b>Advancing moves the tip in the direction it is pointing</b>, the centre of the picture.</li>
+        <li><b>Flex while advancing to steer in a curve.</b> Return the tip to neutral to go straight.</li>
+        <li>The <b>shaft follows the path of the tip</b>, like a real scope.</li>
+        <li><b>Withdrawing</b> retraces the path you came in on.</li>
+        <li><b>Rotation</b> rolls the whole scope, and the direction of tip-up rolls with it. To look
+          left or right: rotate first, then flex.</li>
+        <li>The walls stop the scope: it slides along them rather than passing through.</li>
+      </ul>
+    </div>
+    <div class="card tip"><b>The golden rule:</b> keep the dark lumen (the way ahead) in the
+      <b>centre</b> of the picture before you advance. If you can't see where to go, <b>withdraw</b>
+      a little until you can.</div>
+
+    <!-- ===== Suction ===== -->
+    <h2 id="suction">Suction and a dirty lens</h2>
+    <p>In the <i>Blood</i> and <i>Secretions</i> cases, and whenever an awake patient coughs, the lens
+      gets smeared and the picture blurs. The readout shows <b>Lens: % smeared</b>.</p>
+    <p><b>Hold</b> <kbd>S</kbd> (or the Suction button) for a second or two to clear it. Suction also
+      clears fog.</p>
+
+    <!-- ===== Awake ===== -->
+    <h2 id="awake">Awake patient</h2>
+    <p>Choose <b>Patient state &rarr; Awake</b> in the menu. Now:</p>
+    <ul>
+      <li>The patient <b>breathes</b>: the vocal cords open on breathing in and partly close on breathing out.</li>
+      <li>Touching an area that is not yet numb causes a <b>reflex</b>:
+        nose: wince; soft palate and pharynx: <b>gag</b>; epiglottis, larynx, cords, trachea: <b>cough</b>.</li>
+      <li>A cough shakes the picture, shuts the cords for a moment and splatters the lens.</li>
+    </ul>
+    <div class="card">
+      <h3 style="margin-top:0">Spray as you go</h3>
+      <ol style="margin-bottom:0">
+        <li>Stop before each new area and press <kbd>A</kbd> (or <b>Spray lidocaine</b>).</li>
+        <li>The spray numbs the area you are in <b>and the next one ahead</b>, after a few seconds.
+          The message <i>"Pharynx numb"</i> etc. tells you when.</li>
+        <li>Then advance. Pass through the cords as they open, when the patient breathes in.</li>
+      </ol>
+    </div>
+    <div class="card warn">Each spray is <b>20 mg</b> lidocaine. The readout adds up the total and shows
+      the maximum (9 mg/kg: 630 mg for the 70 kg adult, 108 mg for the 12 kg child). It turns
+      <b>red</b> if you go over.</div>
+
+    <!-- ===== Tips ===== -->
+    <h2 id="help">Tips &amp; problems</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>All pink, can't see anything</b></td><td>The tip is against the wall ("red-out"). Withdraw a little.</td></tr>
+      <tr><td><b>Lost</b></td><td>Withdraw until you recognise something, or press <kbd>R</kbd> to start again.</td></tr>
+      <tr><td><b>Can't get under the epiglottis</b></td><td>Tip up so the epiglottis sits at 12 o'clock, aim for the dark gap beneath it, then advance slowly.</td></tr>
+      <tr><td><b>"Leave site?" when pressing Ctrl</b></td><td>Ctrl + W closes a browser tab. The simulator asks first, so press <b>Cancel</b> to stay.</td></tr>
+      <tr><td><b>Keys stop working</b></td><td>Click on the picture once so the page has the keyboard focus.</td></tr>
+      <tr><td><b>"Could not load the 3D engine"</b></td><td>Connect to the internet once and reload; after that it works offline (website / home-screen app).</td></tr>
+      <tr><td><b>iPhone app shows an old version</b></td><td>Close the app fully (swipe it away) and open it again.</td></tr>
+    </table>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> The anatomy and patient responses are simplified. This is not a substitute
+      for clinical training or supervision.
+    </div>
+  </main>
+</body>
+</html>

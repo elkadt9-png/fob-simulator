@@ -5,7 +5,7 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v4';
+const CACHE = 'fob-sim-v5';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
@@ -13,6 +13,12 @@ const FILES = [
   './js/config.js', './js/input.js', './js/touch.js', './js/shapes.js', './js/scenarios.js',
   './js/anatomy.js', './js/airway.js', './js/scope.js', './js/hud.js', './js/scopeview.js', './js/effects.js', './js/awake.js',
   './js/menu.js', './js/main.js',
+  './manual.html', './anatomy.html', './css/pages.css',
+  './img/manual/screen-computer.jpg', './img/manual/screen-phone.jpg',
+  './img/anatomy/oral-1-mouth.jpg', './img/anatomy/oral-2-uvula.jpg', './img/anatomy/oral-3-epiglottis.jpg',
+  './img/anatomy/oral-4-larynx.jpg', './img/anatomy/oral-5-cords.jpg', './img/anatomy/oral-6-trachea.jpg',
+  './img/anatomy/oral-7-carina.jpg', './img/anatomy/nasal-1-nostril.jpg', './img/anatomy/nasal-2-turbinates.jpg',
+  './img/anatomy/nasal-3-choana.jpg', './img/anatomy/nasal-4-from-above.jpg',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
 ];
