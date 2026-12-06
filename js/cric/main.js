@@ -11,6 +11,7 @@ CRIC.Main = {
     front:   { pos: [0, 10, 330],   look: [0, -4, 0] },
     oblique: { pos: [190, 50, 250], look: [0, -4, -10] },
     side:    { pos: [330, 10, -14], look: [0, -4, -14] },
+    tube:    { pos: [520, 85, 120], look: [0, 40, 45] },   // step 3: side view pulled back (no button)
     // Scalpel step: from the patient's right and a little above, so the operator's hand (on the
     // patient's left) is seen holding the scalpel without hiding the neck.
     hand:    { pos: [-210, 120, 330], look: [12, -8, 30] },
@@ -58,9 +59,11 @@ CRIC.Main = {
     this.ray = new THREE.Raycaster();
     this.state = { neck: 'male', xray: false, cut: false, labels: false, view: 'front', mode: 'feel', felt: new Set() };
     try { Object.assign(this.state, JSON.parse(localStorage.getItem('cricPrefs') || '{}'), { felt: new Set(), mode: 'feel' }); } catch (e) { /* ignore */ }
+    if (!this.VIEWS[this.state.view] || this.state.view === 'tube') this.state.view = 'front';   // step-3 camera is not a saved choice
 
     this.ui();
     CRIC.Scalpel.init(this);
+    CRIC.Tube.init(this);
     this.loadNeck(this.state.neck);
     this.setPhase('find');
     this.setView(this.state.view, true);
@@ -88,6 +91,7 @@ CRIC.Main = {
     this.mark.visible = false;
     this.markPoint = null;
     CRIC.Scalpel.reset();
+    if (CRIC.Tube.meshes) CRIC.Tube.reset();
     this.applyLook();
     this.buildLabels();
     this.updatePanel(null);
@@ -139,6 +143,7 @@ CRIC.Main = {
     $('c-reveal').onclick = () => { this.state.xray = true; this.applyLook(); };
     document.querySelectorAll('#c-phase button').forEach((b) => b.onclick = () => this.setPhase(b.dataset.phase));
     $('c-tocut').onclick = () => this.setPhase('cut');
+    $('c-totube').onclick = () => this.setPhase('tube');
     $('c-panel-toggle').onclick = () => document.body.classList.toggle('panel-min');
     window.addEventListener('keydown', (e) => {
       if (e.key === 'x' || e.key === 'X') tog('xray')();
@@ -148,21 +153,24 @@ CRIC.Main = {
     // Finger on the neck: mouse (hover or drag) and touch.
     const el = this.renderer.domElement;
     const at = (e) => this.touchSkin(e.clientX, e.clientY);
-    // In the scalpel step, the pointer drives the scalpel instead (scalpel.js).
-    const cut = () => this.state.phase === 'cut';
-    el.addEventListener('pointermove', (e) => { if (cut()) return CRIC.Scalpel.pointer('move', e); if (e.pointerType === 'mouse' || e.buttons) at(e); });
+    // In the scalpel and tube steps, the pointer drives the instrument instead (scalpel.js / tube.js).
+    const tool = () => ({ cut: CRIC.Scalpel, tube: CRIC.Tube })[this.state.phase];
+    el.addEventListener('pointermove', (e) => { if (tool()) return tool().pointer('move', e); if (e.pointerType === 'mouse' || e.buttons) at(e); });
     el.addEventListener('pointerdown', (e) => { try { el.setPointerCapture(e.pointerId); } catch (err) { /* not a real pointer */ }
-      if (cut()) return CRIC.Scalpel.pointer('down', e);
+      if (tool()) return tool().pointer('down', e);
       at(e);
       if (this.state.mode === 'mark') this.placeMark();
     });
-    ['pointerup', 'pointercancel'].forEach((ev) => el.addEventListener(ev, (e) => { if (cut()) CRIC.Scalpel.pointer('up', e); }));
+    ['pointerup', 'pointercancel'].forEach((ev) => el.addEventListener(ev, (e) => { if (tool()) tool().pointer('up', e); }));
     el.addEventListener('pointerleave', () => { if (this.state.mode === 'feel' && this.state.phase === 'find') { this.finger.visible = false; this.updatePanel(null); } });
     el.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { this.finger.visible = false; } });
   },
 
-  // Part of the procedure: 'find' (palpate + mark) or 'cut' (scalpel).
+  // Part of the procedure: 'find' (palpate + mark), 'cut' (scalpel) or 'tube' (bougie, tube, cuff).
   setPhase(p) {
+    const was = this.state.phase;
+    if (was === 'cut' && p !== 'cut') CRIC.Scalpel.leave();
+    if (was === 'tube' && p !== 'tube') CRIC.Tube.leave();
     this.state.phase = p;
     const $ = (id) => document.getElementById(id);
     document.querySelectorAll('#c-phase button').forEach((b) => b.classList.toggle('on', b.dataset.phase === p));
@@ -170,16 +178,19 @@ CRIC.Main = {
     $('c-markbtn').hidden = p !== 'find';
     $('c-cutsec').hidden = p !== 'cut';
     $('c-cutbtns').hidden = p !== 'cut';
-    $('c-sub').textContent = p === 'find' ? 'step 1: find the membrane' : 'step 2: scalpel';
+    $('c-tubesec').hidden = p !== 'tube';
+    $('c-sub').textContent = { find: 'step 1: find the membrane', cut: 'step 2: scalpel', tube: 'step 3: bougie & tube' }[p];
     this.setMode('feel');
+    const sc = document.querySelector('#c-panel .c-scroll');
     if (p === 'cut') {
       CRIC.Scalpel.enter(); this.finger.visible = false;
       this.state.cut = false; this.applyLook(); this.setView('hand');
-      // Scroll the panel so "You feel" and the scalpel checklist are in view.
-      const sc = document.querySelector('#c-panel .c-scroll');
-      sc.scrollTop = document.getElementById('c-feel').offsetTop - sc.offsetTop - 28;
-    }
-    else { CRIC.Scalpel.leave(); this.updatePanel(null); if (this.state.view === 'hand') this.setView('front'); }
+    } else if (p === 'tube') {
+      this.finger.visible = false; this.mark.visible = false;
+      CRIC.Tube.enter();
+    } else { this.updatePanel(null); if (this.state.view === 'hand') this.setView('front'); }
+    // Scroll the panel so "You feel" and the checklist are in view.
+    if (p !== 'find') sc.scrollTop = document.getElementById('c-feel').offsetTop - sc.offsetTop - 28;
   },
 
   setMode(m) {
@@ -278,6 +289,7 @@ CRIC.Main = {
     const now = performance.now(), dt = Math.min(0.05, (now - (this.lastT || now)) / 1000);
     this.lastT = now;
     CRIC.Scalpel.update(dt);
+    CRIC.Tube.update(dt);
     // Glide the camera towards the chosen view.
     const k = 0.12;
     this.camAt.pos.lerp(this.camTo.pos, k);

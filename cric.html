@@ -43,6 +43,21 @@
     <div id="c-d-val" class="g-state">edge → you</div>
   </div>
 
+  <!-- Tube step instruments: one gauge (bougie depth / tube depth / cuff pressure) + capnography -->
+  <div id="c3-gauge" hidden>
+    <div id="c3-g-title" class="g-title">Bougie</div>
+    <div class="g-bar g3-bar">
+      <div id="c3-g-band"></div>
+      <div id="c3-g-fill"></div>
+    </div>
+    <div id="c3-g-val" class="g-val">0 cm</div>
+    <div id="c3-g-state" class="g-state"></div>
+  </div>
+  <div id="c3-capno" hidden>
+    <div class="cap-head"><b>CO&#8322;</b> <span id="c3-et">EtCO&#8322; -- mmHg</span></div>
+    <canvas id="c3-cv" width="300" height="90"></canvas>
+  </div>
+
   <!-- On-screen arrow pad: the same as the keyboard arrows (tap = small step, hold = keeps going) -->
   <div id="c-pad" hidden>
     <button id="c-pad-stab" data-key="Stab" tabindex="-1">Stab</button>
@@ -73,7 +88,7 @@
     <div class="c-scroll">
       <!-- Which part of the procedure -->
       <div id="c-phase" class="c-tabs">
-        <button data-phase="find">1 &middot; Find</button><button data-phase="cut">2 &middot; Scalpel</button>
+        <button data-phase="find">1 &middot; Find</button><button data-phase="cut">2 &middot; Scalpel</button><button data-phase="tube">3 &middot; Tube</button>
       </div>
 
       <div class="c-label">Neck</div>
@@ -106,7 +121,21 @@
         <div id="c-cut-result" class="c-card" hidden>
           <b id="c-cut-res-title"></b>
           <p id="c-cut-res-text"></p>
-          <div class="c-row"><button id="c-cut-again">&#8634; Try again</button></div>
+          <div class="c-row"><button id="c-cut-again">&#8634; Try again</button><button id="c-totube">Next: bougie &amp; tube &rarr;</button></div>
+        </div>
+      </div>
+
+      <!-- Step 3: bougie, tube, cuff, capnography -->
+      <div id="c-tubesec" hidden>
+        <div class="c-label">Bougie &rarr; tube</div>
+        <p id="c3-note" class="c-muted" hidden>Starting from a correct scalpel opening (do step 2 first to practise it).</p>
+        <ol id="c3-steps" class="c-steps"></ol>
+        <button id="c3-restart" hidden>&#8634; Start this step again</button>
+        <p class="c-muted">The view is the cut-away side view, so you can see the bougie and the tube inside the airway. Change it with the buttons at the top.</p>
+        <div id="c3-result" class="c-card" hidden>
+          <b id="c3-res-title"></b>
+          <p id="c3-res-text"></p>
+          <div class="c-row"><button id="c3-again">&#8634; Try again</button></div>
         </div>
       </div>
     </div>
@@ -128,6 +157,7 @@
   <script src="js/cric/neck.js"></script>
   <script src="js/cric/hand.js"></script>
   <script src="js/cric/scalpel.js"></script>
+  <script src="js/cric/tube.js"></script>
   <script src="js/cric/main.js"></script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {

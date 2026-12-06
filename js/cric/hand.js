@@ -44,3 +44,49 @@ CRIC.buildHand = () => {
   bone(V(70, 175, 9), V(95, 245, 14), 23, cuff);        // gown sleeve
   return hand;
 };
+
+// A gloved hand GRIPPING A ROD (the tube or the bougie) in its fist — used in step 3.
+// Built in the rod's own coordinates: the rod runs along local +Y through the origin (+Y = into the
+// patient), its radius is r. The palm sits on the +X side (toward the operator); the four fingers wrap
+// around the back (−Z) and the thumb closes over the front (+Z) at the end nearest the patient.
+// arm = direction of the forearm in these local coordinates (where the elbow is).
+CRIC.buildGrip = (r, arm) => {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const glove = new THREE.MeshStandardMaterial({ color: 0x6d8fe0, roughness: 0.55, metalness: 0 });
+  const cuff = new THREE.MeshStandardMaterial({ color: 0x2c5e8f, roughness: 0.8 });
+  const hand = new THREE.Group();
+  const up = V(0, 1, 0);
+  const bone = (a, b, rad, mat = glove) => {
+    const d = b.clone().sub(a), len = d.length();
+    const m = new THREE.Mesh(new THREE.CapsuleGeometry(rad, Math.max(0.1, len), 6, 12), mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(up, d.normalize());
+    hand.add(m);
+  };
+  const chain = (pts, r0, r1) => {
+    for (let i = 0; i < pts.length - 1; i++) bone(pts[i], pts[i + 1], r0 + (r1 - r0) * (i / Math.max(1, pts.length - 2)));
+  };
+  const fr = 4.4;                              // finger radius (mm)
+  const R = r + fr + 0.4;                      // fingers lie on this circle around the rod
+  const ring = (deg, y) => { const a = deg * Math.PI / 180; return V(R * Math.cos(a), y, R * Math.sin(a)); };
+
+  // Palm / back of the hand on the operator side of the rod.
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), glove);
+  palm.scale.set(10, 23, 15);
+  palm.position.set(r + 15, -2, -2);
+  hand.add(palm);
+
+  // Four fingers (index nearest the patient), curling round the back of the rod.
+  [10, 2, -6, -14].forEach((y, i) => {
+    const k = 1 - i * 0.07;                   // little finger a bit thinner
+    chain([V(r + 14, y, -6), ring(-50, y), ring(-110, y), ring(-170, y), ring(-205, y)], fr * k, fr * 0.85 * k);
+  });
+  // Thumb: from the base of the palm, over the front of the rod.
+  chain([V(r + 16, 4, 10), V(r + 9, 13, 10), ring(60, 18), ring(120, 18), ring(160, 17)], 5.2, 4.2);
+
+  // Forearm and gown sleeve.
+  const a = arm.clone().normalize(), w = V(r + 18, -4, -2);
+  bone(w, w.clone().addScaledVector(a, 70), 13);
+  bone(w.clone().addScaledVector(a, 60), w.clone().addScaledVector(a, 130), 17, cuff);
+  return hand;
+};

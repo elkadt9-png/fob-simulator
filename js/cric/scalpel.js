@@ -92,9 +92,10 @@ CRIC.Scalpel = {
         e.preventDefault();                                  // no focus, no text selection
         try { b.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
         b.classList.add('held');
-        if (k === 'Stab') this.stab(); else this.press(k);
+        const tool = CRIC.Tube && CRIC.Tube.active ? CRIC.Tube : this;   // the pad drives whichever step is open
+        if (k === 'Stab') { if (tool === this) this.stab(); else tool.action(); } else tool.press(k);
       });
-      const up = () => { b.classList.remove('held'); this.release(k); };
+      const up = () => { b.classList.remove('held'); this.release(k); if (CRIC.Tube) CRIC.Tube.release(k); };
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => b.addEventListener(ev, up));
       b.addEventListener('contextmenu', (e) => e.preventDefault());   // long-press on phones must not open a menu
     });
@@ -359,7 +360,14 @@ CRIC.Scalpel = {
       if (k.has('ArrowRight')) this.pull(dt * 0.9);
     }
 
-    // Place the scalpel, the dot and the slit.
+    this.placeKnife();
+    this.instruments();
+    if (this.warnUntil && performance.now() > this.warnUntil) { this.warnUntil = 0; document.getElementById('c-warn').hidden = true; }
+  },
+
+  // Place the scalpel, the dot and the slit (also used by the tube step, where the scalpel stays in).
+  placeKnife() {
+    const s = this.s;
     const skin = this.skinAt(), pullX = 5 * s.pulled;
     const z = s.stage === 'aim' ? skin + this.HOVER : skin - s.depth;
     this.knife.position.set(s.x + pullX, s.y, z);
@@ -378,8 +386,14 @@ CRIC.Scalpel = {
       this.slit.position.set(s.x + 3.5 + pullX * 0.5, s.y, skin + 0.6);
       this.slit.scale.set(10 + pullX, open, 1);
     }
-    this.instruments();
-    if (this.warnUntil && performance.now() > this.warnUntil) { this.warnUntil = 0; document.getElementById('c-warn').hidden = true; }
+  },
+
+  // Set up a correct, finished scalpel step (used when the tube step is opened directly).
+  idealOpening() {
+    this.reset();
+    const s = this.s;
+    Object.assign(s, { x: 0, y: 0, site: 'ctm', stabAt: { x: 0, y: 0 }, angle: -Math.PI / 2, pulled: 1, stage: 'done' });
+    s.depth = this.skinAt() - this.membraneZ() + 4;
   },
 
   // Skin normal at (x, y), from the skin height function.
