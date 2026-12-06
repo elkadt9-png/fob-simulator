@@ -34,6 +34,7 @@ FOB.Effects = {
 
   setCase(c, scene) {
     this.fluid = c.fluid;
+    this.kind = c.fluid;   // what is on the lens: 'blood' / 'secretions' / 'mucus'
     this.level = 0;
     this.fogClear = 0;
     this.scheduleDrip();
@@ -85,9 +86,11 @@ FOB.Effects = {
       : (l > 0.01 ? 'Suction — clearing the lens…' : 'Suction… (nothing to clear)');
   },
 
-  // Something lands on the lens (e.g. the awake patient coughs).
-  splash(amount) {
-    if (this.level < 0.03) { this.level += 0.001; this.drawSmear(); }
+  // Something lands on the lens: mucus when the awake patient coughs, or blood ('blood')
+  // from a mucosal injury (contact.js).
+  splash(amount, kind) {
+    const k = kind || this.fluid || 'mucus';
+    if (this.level < 0.03 || k !== this.kind) { this.kind = k; this.level += 0.001; this.drawSmear(); }
     this.level = Math.min(1, this.level + amount);
   },
 
@@ -99,7 +102,7 @@ FOB.Effects = {
     const h = (cv.height = Math.round(window.innerHeight / 2));
     const g = cv.getContext('2d');
     g.clearRect(0, 0, w, h);
-    const blood = this.fluid === 'blood'; // otherwise mucus (secretions, or a cough)
+    const blood = (this.kind || this.fluid) === 'blood'; // otherwise mucus (secretions, or a cough)
     const base = blood ? [110, 8, 6] : [235, 230, 205];
     // A soft overall film, then blobs.
     g.fillStyle = `rgba(${base.join(',')},${blood ? 0.35 : 0.25})`;

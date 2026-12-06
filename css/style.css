@@ -83,6 +83,20 @@ body.touch #readout {
   padding: 5px 10px;
   white-space: nowrap;
 }
+/* Wide phones held sideways: put the readout in the gap between the tip lever and the round
+   picture, so it doesn't cover the top of the view (the epiglottis!). */
+@media (min-aspect-ratio: 19/10) {
+  body.touch #readout {
+    left: calc(100px + env(safe-area-inset-left));
+    transform: none;
+    width: calc(50vw - var(--scope-r, 45vh) - 108px - env(safe-area-inset-left));
+    min-width: 118px;
+    white-space: normal;
+    font-size: 11px;
+    line-height: 1.3;
+    padding: 5px 7px;
+  }
+}
 
 /* ---- Left thumb: tip-flex lever ---- */
 #t-lever-wrap {
@@ -455,4 +469,17 @@ body.touch.awake #t-spray {
   .m-box { position: relative; }
   .m-links { position: absolute; top: 12px; right: 18px; margin: 0; }
   .m-links a { flex: none; white-space: nowrap; padding: 3px 10px; font-size: 13px; }
+}
+
+/* Amber glow around the round picture while the tip pushes against the wall (contact.js) */
+#contact-rim {
+  position: fixed;
+  left: 50%; top: 50%;
+  width: calc(2 * var(--scope-r, 45vh)); height: calc(2 * var(--scope-r, 45vh));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow: inset 0 0 calc(0.12 * var(--scope-r, 45vh)) calc(0.03 * var(--scope-r, 45vh)) rgba(255, 170, 40, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
 }

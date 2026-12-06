@@ -97,7 +97,9 @@ FOB.Awake = {
     }
 
     // Reflexes.
-    const z = this.zoneOf(scope.location);
+    // Touching the epiglottis itself counts as the larynx (cough), wherever the tip is.
+    const z = scope.wallContact && scope.contactWith === 'epiglottis'
+      ? this.ZONES.find((q) => q.zone === 'larynx') : this.zoneOf(scope.location);
     const inside = scope.insertionDepth !== null;
     if (inside && z && !this.isNumb(z.zone) && this.cooldown <= 0) {
       const passedCords = (z.zone === 'glottis' || z.zone === 'trachea') && this.lastZone !== z.zone;

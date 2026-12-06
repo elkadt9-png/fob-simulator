@@ -63,6 +63,7 @@ FOB.Airway = {
     const cords = this.setupCords(main, mainMesh, c);
     group.add(this.makeFace(main, c));
     group.add(this.makeEpiglottis(c.epiglottis, texture));
+    const epiCollider = this.makeEpiglottisCollider(c.epiglottis);
 
     // ---- The airway object other files use ----
     const airway = {
@@ -92,8 +93,27 @@ FOB.Airway = {
         return { region: q.branch.region[q.i], s: q.s, onMain: q.branch.isMain };
       },
 
-      // Keep point p inside the lumen (moves p if needed). Returns true if the wall was hit.
-      constrain(p, tipRadius) {
+      // What the tip touched in the last constrain(): 'wall', 'epiglottis' or null.
+      lastHit: null,
+
+      // Keep point p inside the airway (moves p if needed): inside the lumen AND not
+      // inside the epiglottis. Returns true if it touched something (see lastHit).
+      // prev (optional) = where the tip was before this move: if the tip is wedged between the
+      // epiglottis and the wall (no room for it), it simply stays there.
+      constrain(p, tipRadius, prev) {
+        const wall = this.constrainLumen(p, tipRadius);
+        const epi = epiCollider.push(p, tipRadius);
+        if (epi) {
+          // Pushed off the epiglottis toward a wall? Keep it inside the lumen too — and if
+          // that pushes it back into the epiglottis, there is no room: don't move.
+          this.constrainLumen(p, tipRadius);
+          if (prev && epiCollider.clearance(p, tipRadius) < -0.05) p.copy(prev);
+        }
+        this.lastHit = epi ? 'epiglottis' : wall ? 'wall' : null;
+        return !!this.lastHit;
+      },
+
+      constrainLumen(p, tipRadius) {
         const q = this.query(p, tipRadius);
         if (q.excess <= 0) return false;
         const br = q.branch;
@@ -104,6 +124,10 @@ FOB.Airway = {
         p.copy(q.center).addScaledVector(q.T, sC - q.s).add(q.perp);
         return true;
       },
+
+      // Start of a case / reset: forget which side of the epiglottis the tip was on.
+      resetCollision() { epiCollider.reset(); },
+      epiglottisClearance: (p, r) => epiCollider.clearance(p, r), // for tests
 
       dispose() {
         scene.remove(group);
@@ -558,11 +582,10 @@ FOB.Airway = {
   // Going round the leaf's edge: u runs across it (-1 … +1), and the front / back
   // surfaces are e.thickness apart in the middle, meeting at the side edges.
   // v runs from the base (0) to the tip (1).
-  makeEpiglottis(e, texture) {
+  // The epiglottis shape, shared by the drawing and the collision: a leaf along a curved
+  // midline ("spine"), widest ~3/4 up, side edges curled back (cup), lens-shaped in section.
+  epiglottisShape(e) {
     const spine = new THREE.CatmullRomCurve3(e.spine.map((p) => new THREE.Vector3(...p)));
-    const NU = 32, NV = 30;
-    const X = new THREE.Vector3(1, 0, 0);
-    const positions = [], uvs = [], indices = [];
     const thickness = e.thickness || 2;
     const halfWidth = (v) => {
       const s = Math.min(1, v / 0.75);
@@ -570,12 +593,22 @@ FOB.Airway = {
       if (v > 0.75) w *= Math.sqrt(Math.max(0, 1 - ((v - 0.75) / 0.25) ** 2)); // rounded tip
       return Math.max(w, 0.3);
     };
+    // Half the thickness along the middle of the leaf at height v.
+    const halfThick = (v, hw) => (thickness / 2) * Math.min(1, hw / 2 + 0.3) * (v > 0.9 ? 1 - (v - 0.9) * 5 : 1);
+    return { spine, halfWidth, halfThick };
+  },
+
+  makeEpiglottis(e, texture) {
+    const { spine, halfWidth, halfThick } = this.epiglottisShape(e);
+    const NU = 32, NV = 30;
+    const X = new THREE.Vector3(1, 0, 0);
+    const positions = [], uvs = [], indices = [];
     for (let j = 0; j <= NV; j++) {
       const v = j / NV;
       const c = spine.getPointAt(v);
       const anterior = new THREE.Vector3().crossVectors(X, spine.getTangentAt(v)).normalize();
       const hw = halfWidth(v);
-      const half = (thickness / 2) * Math.min(1, hw / 2 + 0.3) * (v > 0.9 ? 1 - (v - 0.9) * 5 : 1);
+      const half = halfThick(v, hw);
       for (let k = 0; k <= NU; k++) {
         const phi = (k / NU) * Math.PI * 2;
         const u = Math.cos(phi);
@@ -598,6 +631,81 @@ FOB.Airway = {
     g.setIndex(indices);
     g.computeVertexNormals();
     return new THREE.Mesh(g, this.wetMaterial(texture, { color: e.color || this.PALETTE.epiglottis }));
+  },
+
+  // Step 4: the epiglottis is SOLID. The scope can pass behind it (into the larynx) or in
+  // front of it (into the vallecula — a dead end), but not through it.
+  // How: the middle surface of the leaf is sampled as a grid of points, each with the
+  // direction the surface faces ("normal") and the leaf's half-thickness there. A tip that
+  // comes closer than (tip radius + half-thickness) is pushed back out on the side it came
+  // from. The side is remembered while the tip is clear of the leaf, so it can't pop through.
+  makeEpiglottisCollider(e) {
+    const { spine, halfWidth, halfThick } = this.epiglottisShape(e);
+    const X = new THREE.Vector3(1, 0, 0);
+    const NV = 40, NU = 24;
+    const surf = (v, u, out) => {
+      const c = spine.getPointAt(v);
+      const anterior = new THREE.Vector3().crossVectors(X, spine.getTangentAt(v)).normalize();
+      const hw = halfWidth(v);
+      return out.copy(c).addScaledVector(X, u * hw).addScaledVector(anterior, -e.cup * u * u * (hw / e.maxHalfWidth));
+    };
+    const pts = [];
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), cc = new THREE.Vector3(), dd = new THREE.Vector3();
+    for (let j = 0; j <= NV; j++) {
+      const v = j / NV;
+      const hw = halfWidth(v), ht = halfThick(v, hw);
+      for (let k = 0; k <= NU; k++) {
+        const u = -1 + (2 * k) / NU;
+        const P = surf(v, u, new THREE.Vector3());
+        const du = 0.02, dv = 0.01;
+        surf(v, Math.min(1, u + du), a); surf(v, Math.max(-1, u - du), b);
+        surf(Math.min(1, v + dv), u, cc); surf(Math.max(0, v - dv), u, dd);
+        const n = new THREE.Vector3().crossVectors(a.sub(b), cc.sub(dd)).normalize(); // ≈ anterior
+        const rim = k === 0 || k === NU || j === 0 || j === NV;
+        pts.push({ P, n, half: Math.max(0.15, ht * Math.sqrt(Math.max(0, 1 - u * u))), rim });
+      }
+    }
+    // Bounding sphere for a quick "nowhere near" check.
+    const centre = new THREE.Vector3();
+    pts.forEach((q) => centre.add(q.P));
+    centre.divideScalar(pts.length);
+    const bound = Math.max(...pts.map((q) => q.P.distanceTo(centre))) + 6;
+
+    let side = 0;                    // +1 = in front (vallecula side), -1 = behind (larynx side), 0 = unknown
+    const w = new THREE.Vector3();
+    const nearest = (p) => {
+      let best = null, bd = Infinity;
+      for (const q of pts) { const d = q.P.distanceToSquared(p); if (d < bd) { bd = d; best = q; } }
+      return best;
+    };
+    return {
+      reset() { side = 0; },
+      // Push p out of the epiglottis; true if it touched.
+      push(p, tipR) {
+        if (p.distanceTo(centre) > bound + tipR) return false;
+        const q = nearest(p);
+        const R = tipR + q.half;
+        w.subVectors(p, q.P);
+        if (q.rim) {                                  // round edge: push straight away from it
+          const d = w.length();
+          if (d >= R) return false;
+          if (d < 1e-6) w.copy(q.n).multiplyScalar(side || -1); else w.divideScalar(d);
+          p.copy(q.P).addScaledVector(w, R);
+          return true;
+        }
+        const d = w.dot(q.n);                         // distance in front (+) / behind (−) the leaf
+        if (Math.abs(d) >= R) { side = Math.sign(d); return false; }
+        if (!side) side = Math.sign(d) || -1;
+        p.addScaledVector(q.n, side * R - d);
+        return true;
+      },
+      // How far the tip is from touching (negative = would overlap). For tests.
+      clearance(p, tipR) {
+        const q = nearest(p);
+        w.subVectors(p, q.P);
+        return (q.rim ? w.length() : Math.abs(w.dot(q.n))) - (tipR + q.half);
+      },
+    };
   },
 
   // Moist mucosa: a soft surface under a thin glossy layer of mucus ("clearcoat"), so the tip

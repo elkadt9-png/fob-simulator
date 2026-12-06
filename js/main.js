@@ -48,6 +48,7 @@ FOB.Main = {
     FOB.Touch.init(cfg.scope);
     FOB.Effects.init();
     FOB.Awake.init();
+    FOB.Contact.init(cfg.contact);
 
     // ---- One "case" = route + nostril + patient + scenario, chosen in the menu ----
     let airway = null, scope = null;
@@ -64,11 +65,12 @@ FOB.Main = {
       FOB.Hud.setRoute(c.label);
       FOB.Effects.setCase(c, scene);
       FOB.Awake.setCase(c, airway);
+      FOB.Contact.reset(c);
       document.body.classList.toggle('fluid', !!c.fluid);
       FOB.debug = { scene, camera, airway, scope, renderer, loadCase, kase: c }; // for the browser console (F12)
     };
 
-    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.level = 0; } };
+    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.level = 0; FOB.Contact.reset(); } };
     // Nothing may stay "pressed" across the menu: the operator starts every case hands-off.
     const releaseAll = () => { FOB.Input.clear(); FOB.Touch.releaseAll(); FOB.Main.mouseSuction = false; };
     const openMenu = () => { if (!FOB.Menu.visible) { releaseAll(); FOB.Menu.show(!!scope); } };
@@ -120,6 +122,7 @@ FOB.Main = {
         scope.update(dt, cmd);
         FOB.Effects.update(dt, scope, cmd.suction);
         FOB.Awake.update(dt, scope);
+        FOB.Contact.update(dt, scope);
         FOB.Hud.update(scope);
         FOB.Touch.update(scope);
       }

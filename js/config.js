@@ -38,6 +38,16 @@ FOB.config = {
   // Route, patient and scenario are chosen in the start menu (menu.js). The child case uses its
   // own smaller scope size (anatomy.js), overriding the scope numbers above.
 
+  // Wall / epiglottis contact feedback (contact.js, step 4). All ASSUMPTIONS (game feel).
+  contact: {
+    pushThreshold: 0.3,      // how much of a push must be blocked to count as "pushing into" (0 … 1)
+    redoutBuild: 3,          // how fast the red-out appears while pushing (per second)
+    redoutClear: 2.5,        // how fast it clears when you stop
+    traumaSeconds: 1.5,      // seconds of hard pushing in one place before the mucosa bleeds
+    traumaSecondsNose: 0.7,  // …in the nose (turbinates bleed easily)
+    bleedAmount: 0.2,        // how much blood lands on the lens (0 … 1)
+  },
+
   light: {
     intensity: 260,          // brightness of the light at the scope tip
     decay: 1.7,              // how fast light fades with distance (higher = darker far away;

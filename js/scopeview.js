@@ -32,6 +32,7 @@ FOB.ScopeView = {
         fiberCell:{ value: 3 },
         vig:      { value: cfg.vignette },
         exposure: { value: cfg.exposure },
+        redout:   { value: 0 },                         // 0 … 1: lens pressed on the mucosa (contact.js)
       },
       vertexShader: /* glsl */ `
         void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
@@ -39,7 +40,7 @@ FOB.ScopeView = {
       fragmentShader: /* glsl */ `
         uniform sampler2D tScene;
         uniform vec2 res;
-        uniform float radius, k, fiber, fiberCell, vig, exposure;
+        uniform float radius, k, fiber, fiberCell, vig, exposure, redout;
 
         // ACES filmic tone mapping (approximation): bright stays bright without turning flat white.
         vec3 aces(vec3 x) {
@@ -74,6 +75,22 @@ FOB.ScopeView = {
           float rs = r * (1.0 + k * r * r) / (1.0 + k);
           vec2 src = r > 0.0 ? p * (rs / r) : p;
           vec3 c = texture2D(tScene, (src + 0.5 * res) / res).rgb;
+
+          // Red-out: lens pressed against the mucosa → blurred, glowing red-orange.
+          if (redout > 0.0) {
+            // Soft blur: 16 samples on two rings; very bright glints are capped so they smear out.
+            vec3 b = min(c, vec3(0.8));
+            float rad = redout * 0.16 * radius;
+            for (int i = 0; i < 16; i++) {
+              float a = float(i) * 0.392699 + (i < 8 ? 0.0 : 0.2);
+              float rr = rad * (i < 8 ? 0.5 : 1.0);
+              b += min(texture2D(tScene, (src + rr * vec2(cos(a), sin(a)) + 0.5 * res) / res).rgb, vec3(0.8));
+            }
+            b /= 17.0;
+            float lum = clamp(dot(b, vec3(0.3, 0.5, 0.2)), 0.0, 1.5);
+            vec3 glow = vec3(0.62, 0.11, 0.06) * (0.6 + 0.35 * lum);   // deep red-orange
+            c = mix(c, mix(b, glow, 0.85), redout);
+          }
 
           c = aces(c * exposure);
           c *= mix(1.0, 1.0 - vig, smoothstep(0.45, 1.0, r));         // darker toward the rim

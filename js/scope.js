@@ -13,8 +13,9 @@
 //   * The shaft follows the tip's path ("follow the leader"), using the tip
 //     position one bending-section length back.
 //   * Withdraw retraces the trail.
-//   * For now the tip is simply kept inside the lumen; step 4 adds wall-contact feedback.
-//     (The epiglottis does not block the scope yet — that comes with step 4.)
+//   * The tip is kept inside the lumen and cannot pass through the epiglottis (step 4).
+//     pressure (0 … 1) says how much of the push was blocked — 0 = gliding freely or
+//     sliding along a wall, 1 = pushing straight into it. contact.js turns it into feedback.
 
 window.FOB = window.FOB || {};
 
@@ -33,7 +34,9 @@ FOB.Scope = {
       flexDeg: 0,
       rotDeg: 0,
       depth: 0,
-      wallContact: false,   // true while the tip is pressed against the wall (used in step 4)
+      wallContact: false,   // true while the tip touches the wall or the epiglottis
+      contactWith: null,    // 'wall' or 'epiglottis' (what it touched)
+      pressure: 0,          // 0 … 1: how hard the tip is pushing into it (see top of file)
       location: '',         // anatomical region the tip is in (e.g. "Oropharynx")
       insertionDepth: null, // mm past the lips/nostril (null = still outside)
       entryDepth: null,     // trail depth at the moment the tip passed the lips/nostril
@@ -50,7 +53,10 @@ FOB.Scope = {
       scope.rotDeg = 0;
       scope.depth = 0;
       scope.wallContact = false;
+      scope.contactWith = null;
+      scope.pressure = 0;
       scope.entryDepth = null;
+      if (airway.resetCollision) airway.resetCollision();
       scope.trail = [{ p: airway.startPoint.clone(), d: 0 }];
       // Point the shaft down the airway with "up" toward startUp.
       const m = new THREE.Matrix4().lookAt(
@@ -77,6 +83,8 @@ FOB.Scope = {
 
       // 2. Advance or withdraw.
       scope.wallContact = false;
+      scope.contactWith = null;
+      scope.pressure = 0;
       if (cmd.advance > 0) advance(cfg.advanceSpeed * cmd.advance * dt);
       if (cmd.advance < 0) withdraw(cfg.advanceSpeed * -cmd.advance * dt);
 
@@ -109,6 +117,12 @@ FOB.Scope = {
       const dir = FORWARD.clone().applyQuaternion(scope.viewQuat);
       const target = scope.tip.clone().addScaledVector(dir, distance);
       scope.wallContact = keepInsideAirway(target);
+      if (scope.wallContact) {
+        scope.contactWith = airway.lastHit || 'wall';
+        // How much of the forward push actually happened?
+        const moved = target.clone().sub(scope.tip).dot(dir);
+        scope.pressure = clamp(1 - moved / distance, 0, 1);
+      }
 
       // Add to the trail. Points closer than 0.5 mm are merged to keep the list short.
       const trail = scope.trail;
@@ -173,7 +187,7 @@ FOB.Scope = {
 
     // Move point p back inside the airway if needed. Returns true if it touched the wall.
     function keepInsideAirway(p) {
-      return airway.constrain(p, cfg.tipRadius);
+      return airway.constrain(p, cfg.tipRadius, scope.tip);
     }
 
     // Region name, and insertion depth measured from the lips / nostril.

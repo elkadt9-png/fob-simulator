@@ -26,6 +26,7 @@
     <div>Tip flex: <span id="ro-flex">0°</span></div>
     <div>Rotation: <span id="ro-rot">0°</span></div>
     <div>Insertion depth: <span id="ro-depth">0.0 cm</span></div>
+    <div>Wall: <span id="ro-contact">0 hits</span></div>
     <div class="fluid-line">Lens: <span id="ro-lens">clear</span></div>
     <div class="awake-line">Lidocaine: <span id="ro-lido">0 mg</span></div>
     <div class="awake-line">Numb: <span id="ro-numb">nothing yet</span></div>
@@ -45,6 +46,8 @@
   <canvas id="lens"></canvas>
   <div id="suction-ind">Suction…</div>
 
+  <!-- Amber glow around the picture while the tip pushes against something (contact.js) -->
+  <div id="contact-rim"></div>
   <!-- Awake patient (awake.js): messages (cough, gag, numb…) and the lidocaine spray puff -->
   <div id="spray-mist"></div>
   <div id="event-msg"></div>
@@ -145,6 +148,7 @@
   <script src="js/scopeview.js"></script>
   <script src="js/effects.js"></script>
   <script src="js/awake.js"></script>
+  <script src="js/contact.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
 
