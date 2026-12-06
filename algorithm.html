@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Difficult Airway Algorithm — FOB Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    /* ---- Colours of the box types (shared by the flowchart, the cards and the legend) ---- */
+    :root {
+      --k-info: #6aa8ff;  --k-action: #3fd0b0; --k-question: #f5c542;
+      --k-caution: #ff9f5a; --k-danger: #ff6068; --k-success: #63dd84;
+    }
+    .hero {
+      border-radius: 18px; padding: 18px 20px; margin: 6px 0 14px;
+      background: linear-gradient(120deg, #13283f 0%, #1d1838 55%, #321624 100%);
+      border: 1px solid #2f3a48;
+    }
+    .hero h1 { margin: 0 0 4px; }
+    .hero p { margin: 0; color: #c9d2da; }
+
+    /* Algorithm switch: ASA / DAS / Compare */
+    .switch { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
+    .switch button {
+      flex: 1 1 150px; cursor: pointer; text-align: left;
+      padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line);
+      background: var(--card); color: var(--text); font: inherit;
+    }
+    .switch button b { display: block; font-size: 17px; }
+    .switch button small { color: var(--muted); font-size: 13px; }
+    .switch .flag { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: #2c3640; color: #cfe0ef; vertical-align: 2px; margin-right: 4px; }
+    .switch button.on { border-color: var(--accent); background: #1d2a22; }
+
+    /* "Always" strip: the four things that apply at every step */
+    .always { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 14px; }
+    .always div {
+      border-radius: 12px; padding: 9px 10px; font-size: 14px; line-height: 1.35;
+      background: var(--card); border: 1px solid var(--line);
+    }
+    .always b { display: block; font-size: 15px; }
+    .always .i { font-size: 22px; float: left; margin: 0 8px 0 0; line-height: 1.1; }
+    @media (max-width: 700px) { .always { grid-template-columns: 1fr 1fr; } }
+
+    .howto { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+    .howto b { color: var(--text); }
+    .go-btn {
+      cursor: pointer; font: 600 15px/1 inherit; color: #111; background: var(--accent);
+      border: 0; border-radius: 10px; padding: 9px 14px; margin-left: 6px;
+    }
+
+    /* Flowchart (SVG drawn by js/algo.js) */
+    .chart { background: #0b0e11; border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
+    .chart svg { display: block; width: 100%; height: auto; }
+    .node { cursor: pointer; }
+    .node rect { stroke-width: 2; transition: filter 0.15s, stroke-width 0.15s; }
+    .node:hover rect { filter: brightness(1.35); }
+    .node.sel rect { stroke-width: 4; filter: brightness(1.4); }
+    .node.trail rect { stroke-width: 3.5; }
+    .node .t { font: 700 14.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: #fff; }
+    .node .l { font: 12.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: #d5dde4; }
+    .node .badge { font: 800 12px -apple-system, "Segoe UI", Arial, sans-serif; }
+    .edge { fill: none; stroke: #6b7682; stroke-width: 2; }
+    .edge.trail { stroke: var(--accent); stroke-width: 3.5; }
+    .elabel { font: 700 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: #c8d0d8; }
+    .elabel-bg { fill: #0b0e11; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin: 8px 4px 0; }
+    .legend span::before {
+      content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+      margin-right: 5px; vertical-align: -1px; background: var(--c);
+    }
+
+    /* Detail card (bottom sheet) shown when a box is tapped, and in "Guide me" mode */
+    #sheet {
+      position: fixed; left: 50%; bottom: 0; z-index: 20;
+      width: min(760px, 100%); max-height: 72vh; overflow-y: auto;
+      transform: translate(-50%, 105%); transition: transform 0.25s ease;
+      background: #161b20; border: 1px solid #34404b; border-bottom: 0;
+      border-radius: 18px 18px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.6);
+      padding: 0 18px calc(16px + env(safe-area-inset-bottom));
+    }
+    #sheet.open { transform: translate(-50%, 0); }
+    #sheet .bar {
+      position: sticky; top: 0; display: flex; align-items: center; gap: 10px;
+      padding: 12px 0 8px; background: #161b20;
+    }
+    #sheet .kind {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 99px; color: #111; background: var(--c);
+    }
+    #sheet .step { color: var(--muted); font-size: 13px; }
+    #sheet .x {
+      margin-left: auto; cursor: pointer; font-size: 18px; color: var(--text);
+      background: #262b30; border: 2px solid #3a4046; border-radius: 10px; padding: 2px 12px;
+    }
+    #sheet h3 { margin: 2px 0 6px; font-size: 21px; }
+    #sheet ul { margin: 6px 0; padding-left: 20px; }
+    #sheet li { margin: 3px 0; }
+    #sheet .why { border-left: 4px solid var(--k-info); background: #121a24; border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-size: 15px; }
+    #sheet .src { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+    #sheet .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    #sheet .choices button {
+      flex: 1 1 140px; cursor: pointer; font: 700 16px inherit; padding: 11px 14px; border-radius: 12px;
+      border: 2px solid var(--c, #3a4046); background: #20262c; color: #fff;
+    }
+    #sheet .choices button:hover { filter: brightness(1.25); }
+    #sheet .choices .back { flex: 0 0 auto; font-weight: 400; color: var(--muted); border-color: #3a4046; }
+    /* Awake-or-asleep checker inside the card */
+    .checker label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px; cursor: pointer; }
+    .checker input { width: 20px; height: 20px; margin-top: 3px; accent-color: #f5c542; flex: none; }
+    .verdict { margin-top: 8px; padding: 10px 12px; border-radius: 10px; font-weight: 700; }
+    .verdict.awake { background: #3a2f12; border: 2px solid var(--k-question); }
+    .verdict.asleep { background: #12302c; border: 2px solid var(--k-action); }
+    #dim { position: fixed; inset: 0; z-index: 19; background: transparent; display: none; } /* tap outside the card closes it */
+    @media (max-height: 500px) { #sheet { max-height: 62vh; } #sheet h3 { font-size: 18px; } }
+    #dim.open { display: block; }
+
+    /* Compare table */
+    table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+    table.cmp th, table.cmp td { padding: 9px 10px; vertical-align: top; border-bottom: 1px solid var(--line); text-align: left; }
+    table.cmp thead th { position: sticky; top: 0; background: #12161a; font-size: 14px; }
+    table.cmp th.asa { color: #8cc2ff; } table.cmp th.das { color: #ffb070; }
+    table.cmp tbody th { color: var(--muted); font-weight: 600; width: 22%; }
+    .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pick .card { margin: 0; }
+    @media (max-width: 640px) { .pick { grid-template-columns: 1fr; } table.cmp { font-size: 14px; } }
+    .srcs li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Difficult Airway Algorithm</span>
+    <a class="btn" href="manual.html">User manual</a>
+    <a class="btn go" href="index.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <div class="hero">
+      <h1>Difficult airway: what to do, step by step</h1>
+      <p>Two leading guidelines, redrawn as simple interactive maps. Tap any box for details, or press
+        <b>Guide me</b> to walk through a case one decision at a time.</p>
+    </div>
+
+    <div class="switch" id="switch">
+      <button data-view="asa" class="on"><b><span class="flag">USA</span> ASA 2022</b><small>Whole picture: planning, awake or asleep, adults &amp; children</small></button>
+      <button data-view="das"><b><span class="flag">UK</span> DAS 2025</b><small>Unexpected difficulty after induction: Plans A &rarr; D</small></button>
+      <button data-view="cmp"><b>&#9878;&#65039; Compare</b><small>Key differences, side by side</small></button>
+    </div>
+
+    <!-- At every step, in both guidelines -->
+    <div class="always">
+      <div><span class="i">&#128168;</span><b>Oxygen, always</b>Nasal O&#8322; during attempts, mask between them</div>
+      <div><span class="i">&#128226;</span><b>Call for help early</b>Say the problem out loud</div>
+      <div><span class="i">&#9201;&#65039;</span><b>Count &amp; watch</b>Attempts, time, SpO&#8322;</div>
+      <div><span class="i">&#128200;</span><b>Prove it</b>Waveform capnography</div>
+    </div>
+
+    <section id="view-asa">
+      <p class="howto"><b>American Society of Anesthesiologists, 2022 (adult algorithm).</b> Start at the top.
+        <button class="go-btn" data-guide="asa">&#9654; Guide me</button></p>
+      <div class="chart" id="chart-asa"></div>
+      <div class="legend" id="legend-asa"></div>
+      <div class="card tip" style="margin-top:14px"><b>Children (ASA paediatric algorithm):</b> same shape, with a few differences.
+        Awake intubation is often not possible, so induction of anaesthesia may be the usual route. Needle cricothyroidotomy only
+        if appropriate for age. Use airway exchange catheters sparingly.</div>
+    </section>
+
+    <section id="view-das" hidden>
+      <p class="howto"><b>Difficult Airway Society (UK), 2025.</b> Unexpected difficult intubation in adults. Go down the plans in order.
+        <button class="go-btn" data-guide="das">&#9654; Guide me</button></p>
+      <div class="chart" id="chart-das"></div>
+      <div class="legend" id="legend-das"></div>
+    </section>
+
+    <section id="view-cmp" hidden>
+      <h2 style="margin-top:10px">ASA 2022 vs DAS 2025</h2>
+      <div class="pick">
+        <div class="card" style="border-left:4px solid #8cc2ff"><b>Most comprehensive: ASA 2022.</b> One algorithm covers
+          planning, the awake-or-asleep decision, expected and unexpected difficulty, children, and extubation.</div>
+        <div class="card" style="border-left:4px solid #ffb070"><b>Simplest in a crisis: DAS 2025.</b> Four numbered plans, exact
+          attempt limits, and one front-of-neck technique. It assumes the patient is already asleep.</div>
+      </div>
+      <div style="overflow-x:auto; margin-top:14px">
+        <table class="cmp">
+          <thead><tr><th></th><th class="asa">ASA 2022</th><th class="das">DAS 2025</th></tr></thead>
+          <tbody>
+            <tr><th>Covers</th><td>Anticipated and unanticipated difficulty; awake and asleep; adult and paediatric algorithms; extubation</td><td>Unanticipated difficult intubation in adults (DAS has separate guidelines for awake intubation, extubation, obstetrics, children and ICU)</td></tr>
+            <tr><th>Shape</th><td>Decision tree: awake or induce? then non-emergency vs emergency pathway</td><td>Straight line: Plan A &rarr; B &rarr; C &rarr; D</td></tr>
+            <tr><th>First laryngoscope</th><td>Videolaryngoscopy is an option for first or rescue attempts</td><td>Use a videolaryngoscope</td></tr>
+            <tr><th>Attempt limits</th><td>"Reasonable": 3 per technique (mask, SGA, tube) + 1 by a more skilled clinician</td><td>Intubation 3 + 1; SGA 3; then one final facemask attempt</td></tr>
+            <tr><th>Oxygen</th><td>Low- or high-flow nasal oxygen, head up; non-invasive ventilation during pre-oxygenation</td><td>Oxygen throughout (they call it <i>peroxygenation</i>): facemask &plusmn; nasal oxygen</td></tr>
+            <tr><th>Waking up</th><td>Consider waking / restoring spontaneous breathing as soon as difficulty starts</td><td>Once oxygenation is rescued: <i>stop, think, communicate</i>, then choose (wake, intubate via SGA, carry on, FONA)</td></tr>
+            <tr><th>Front of neck</th><td>A menu: surgical cric (e.g. scalpel-bougie), needle cric with pressure-regulated ventilation, large-bore cannula, surgical tracheostomy; consider ECMO</td><td>One technique: scalpel (size 10), bougie, 6.0 mm tube</td></tr>
+            <tr><th>Confirm</th><td>Capnography / end-tidal CO&#8322;</td><td>Two-point check: waveform capnography + seeing the tube go through the cords</td></tr>
+            <tr><th>Teamwork</th><td>Call for help; use an algorithm or cognitive aid</td><td>Named airway-assistant tasks at each plan; declare each failure out loud</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <h2>Official sources</h2>
+    <div class="card">
+      <ul class="srcs" style="margin:0; padding-left:20px">
+        <li>Apfelbaum JL et al. <i>2022 American Society of Anesthesiologists Practice Guidelines for Management of the Difficult Airway.</i>
+          Anesthesiology 2022;136:31&ndash;81. <a href="https://doi.org/10.1097/ALN.0000000000004002" target="_blank" rel="noopener">Read it (doi.org)</a></li>
+        <li>Ahmad I et al. <i>Difficult Airway Society 2025 guidelines for management of unanticipated difficult tracheal intubation in adults.</i>
+          British Journal of Anaesthesia 2026. <a href="https://doi.org/10.1016/j.bja.2025.10.006" target="_blank" rel="noopener">Read it (doi.org)</a>
+          &middot; <a href="https://das.uk.com/new-das-2025-intubation-guidelines/" target="_blank" rel="noopener">DAS algorithms &amp; education package</a></li>
+      </ul>
+    </div>
+    <div class="card warn"><b>For learning only.</b> This page is our own simplified summary in our own words and design. It is not
+      the official algorithm. Read the full guidelines and follow your local policy.</div>
+  </main>
+
+  <div id="dim"></div>
+  <div id="sheet" role="dialog" aria-live="polite"></div>
+
+  <script src="js/algo.js"></script>
+</body>
+</html>

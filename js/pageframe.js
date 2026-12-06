@@ -7,7 +7,7 @@
 (function () {
   if (window.parent === window) return;            // not in a frame
   document.documentElement.classList.add('in-panel');
-  const page = /anatomy/.test(location.pathname) ? 'anatomy' : 'manual';
+  const page = /anatomy/.test(location.pathname) ? 'anatomy' : /algorithm/.test(location.pathname) ? 'algorithm' : 'manual';
   window.parent.postMessage({ fob: 'page', page }, '*');
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') window.parent.postMessage({ fob: 'close' }, '*');

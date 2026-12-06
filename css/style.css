@@ -603,7 +603,9 @@ body.touch #side-docs button {
   width: auto; flex-direction: row; gap: 4px; padding: 6px 10px; font-size: 13px;
   border-radius: 10px; border-width: 2px; border-color: rgba(255, 255, 255, 0.35);
 }
-body.touch #side-docs button span { font-size: 15px; }
+body.touch #side-docs button span { font-size: 18px; }
+/* Phones: icons only, so the row stays clear of the round picture (📖 manual, 🫁 anatomy, 🧭 algorithm) */
+body.touch #side-docs button { font-size: 0; padding: 5px 9px; }
 body.menu-open #side-docs, body.end-open #side-docs, body.docs-open #side-docs { display: none; }
 
 /* The panel: slides in from the right; the dimmed picture stays visible on the left */
@@ -614,7 +616,7 @@ body.menu-open #side-docs, body.end-open #side-docs, body.docs-open #side-docs {
 }
 #docs-panel {
   position: absolute; top: 0; right: 0; bottom: 0;
-  width: min(820px, 94vw);
+  width: min(100vw, max(50vw, 560px));   /* "half screen": half the window, at least 560 px */
   display: flex; flex-direction: column;
   background: #0f1215; border-left: 1px solid #2c3238;
   box-shadow: -10px 0 30px rgba(0, 0, 0, 0.6);
@@ -634,6 +636,11 @@ body.docs-open #docs-panel { transform: none; }
 }
 #docs-head .docs-tab.on { background: #2f5a35; border-color: #9fe39f; color: #fff; }
 #docs-paused { margin-left: auto; font-size: 12px; color: #8a949c; white-space: nowrap; }
+/* Full-screen option (⤢ button): the panel covers the whole screen */
+#docs-panel { transition: transform 0.28s ease, width 0.25s ease; }
+body.docs-full #docs-panel { width: 100vw; border-left: 0; }
+#docs-size { white-space: nowrap; }
+#docs-size:hover { border-color: #9fe39f; color: #fff; }
 #docs-close { font-size: 18px !important; padding: 4px 14px !important; }
 #docs-close:hover { border-color: #9fe39f; color: #fff; }
 #docs-frame { flex: 1; width: 100%; border: 0; background: #0f1215; }
@@ -642,6 +649,10 @@ body.docs-open #docs-panel { transform: none; }
   #docs-head button { font-size: 13px; padding: 4px 10px; }
 }
 @media (max-width: 520px) { #docs-paused { display: none; } }
+body:not(.docs-full) #docs-paused { display: none; }   /* half screen: no room; the dimmed picture shows it's paused */
+#docs-head button { white-space: nowrap; }
+#docs-head #docs-size { margin-left: auto; }
+body.docs-full #docs-head #docs-size { margin-left: 0; }
 
 /* Start menu: the two reading pages as proper buttons */
 .m-links a {

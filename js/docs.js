@@ -1,5 +1,6 @@
 // docs.js — the reading pages (user manual, anatomy guide) inside the simulator.
 //
+// Pages: user manual, anatomy guide, difficult airway algorithm (ASA / DAS).
 // Side icons (computer: a strip on the right edge; phone: small buttons under Menu/Reset) and
 // the two big buttons in the start menu open a panel that slides in from the right and shows
 // the page. The simulator is PAUSED while the panel is open (main.js checks Docs.visible),
@@ -15,6 +16,7 @@ FOB.Docs = {
   PAGES: {
     manual:  { file: 'manual.html',  title: '&#128214; User manual' },
     anatomy: { file: 'anatomy.html', title: '&#129729; Anatomy guide' },
+    algorithm: { file: 'algorithm.html', title: '&#129517; Airway algorithm' },
   },
   visible: false,
   page: null,
@@ -27,6 +29,15 @@ FOB.Docs = {
     document.querySelectorAll('[data-doc]').forEach((b) =>
       b.addEventListener('click', (e) => { e.preventDefault(); this.open(b.dataset.doc); }));
     document.getElementById('docs-close').addEventListener('click', () => this.close());
+    // Half screen (simulator visible beside it) or full screen. The choice is remembered.
+    this.sizeBtn = document.getElementById('docs-size');
+    try { this.full = localStorage.getItem('fobDocsFull') === '1'; } catch (e) { this.full = false; }
+    this.applySize();
+    this.sizeBtn.addEventListener('click', () => {
+      this.full = !this.full;
+      try { localStorage.setItem('fobDocsFull', this.full ? '1' : '0'); } catch (e) { /* ignore */ }
+      this.applySize();
+    });
     document.getElementById('docs-dim').addEventListener('click', () => this.close());
     window.addEventListener('keydown', (e) => { if (this.visible && e.key === 'Escape') this.close(); });
     // Messages from the page in the frame.
@@ -55,6 +66,11 @@ FOB.Docs = {
     document.body.classList.remove('docs-open');
     if (this.onOpen) this.onOpen();
     window.focus();
+  },
+
+  applySize() {
+    document.body.classList.toggle('docs-full', this.full);
+    this.sizeBtn.innerHTML = this.full ? '&#10529; Half screen' : '&#10530; Full screen';
   },
 
   // Highlight the tab of the page now showing.

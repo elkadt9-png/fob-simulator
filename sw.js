@@ -5,13 +5,13 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v8';
+const CACHE = 'fob-sim-v10';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
   './', './index.html', './css/style.css', './manifest.webmanifest',
   './js/config.js', './js/input.js', './js/touch.js', './js/shapes.js', './js/scenarios.js',
-  './js/anatomy.js', './js/airway.js', './js/scope.js', './js/hud.js', './js/scopeview.js', './js/effects.js', './js/awake.js', './js/contact.js', './js/labels.js', './js/session.js', './js/docs.js', './js/pageframe.js',
+  './js/anatomy.js', './js/airway.js', './js/scope.js', './js/hud.js', './js/scopeview.js', './js/effects.js', './js/awake.js', './js/contact.js', './js/labels.js', './js/session.js', './js/docs.js', './js/pageframe.js', './js/algo.js', './algorithm.html',
   './js/menu.js', './js/main.js',
   './manual.html', './anatomy.html', './css/pages.css',
   './img/manual/screen-computer.jpg', './img/manual/screen-phone.jpg',
