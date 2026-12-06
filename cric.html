@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cricothyrotomy Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#101418">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/cric.css">
+</head>
+<body>
+  <!-- 3D neck -->
+  <div id="app"></div>
+  <div id="c-lbls"></div>
+  <!-- Scalpel step: which keys / gestures work right now -->
+  <div id="c-hud" hidden></div>
+  <div id="c-warn" hidden></div>
+
+  <!-- Scalpel instruments: depth gauge + which way the sharp edge points -->
+  <div id="c-gauge" hidden>
+    <div class="g-title">Depth</div>
+    <div class="g-bar">
+      <div class="g-skin">skin</div>
+      <div id="c-g-fill"></div>
+      <div id="c-g-memb" class="g-mark"><span>membrane</span></div>
+      <div id="c-g-back" class="g-mark back"><span>back wall</span></div>
+    </div>
+    <div id="c-g-val" class="g-val">0 mm</div>
+    <div id="c-g-state" class="g-state"></div>
+    <div class="g-title">Sharp edge</div>
+    <svg class="g-dial" viewBox="0 0 60 60" aria-label="Which way the sharp edge points">
+      <circle cx="30" cy="30" r="26" fill="#1d242b" stroke="#46525d" stroke-width="2"/>
+      <text x="30" y="11" text-anchor="middle">head</text>
+      <text x="30" y="55" text-anchor="middle" class="feet">feet</text>
+      <text x="54" y="33" text-anchor="end">you</text>
+      <line id="c-d-blade" x1="17" y1="30" x2="51" y2="30" stroke="#d9e2ea" stroke-width="4" stroke-linecap="round"/>
+      <circle id="c-d-edge" cx="51" cy="30" r="4" fill="#ff5a5a"/>
+    </svg>
+    <div id="c-d-val" class="g-state">edge → you</div>
+  </div>
+
+  <!-- On-screen arrow pad: the same as the keyboard arrows (tap = small step, hold = keeps going) -->
+  <div id="c-pad" hidden>
+    <button id="c-pad-stab" data-key="Stab" tabindex="-1">Stab</button>
+    <button data-key="ArrowUp" tabindex="-1" aria-label="Up">&#9650;</button>
+    <span></span>
+    <button data-key="ArrowLeft" tabindex="-1" aria-label="Left">&#9664;</button>
+    <button data-key="ArrowDown" tabindex="-1" aria-label="Down">&#9660;</button>
+    <button data-key="ArrowRight" tabindex="-1" aria-label="Right">&#9654;</button>
+  </div>
+
+  <!-- Top bar -->
+  <div id="c-top">
+    <a class="c-btn" href="index.html" title="Back to the fiberoptic simulator">&larr; FOB</a>
+    <span class="c-title">&#9986;&#65039; Cricothyrotomy <small id="c-sub">step 1: find the membrane</small></span>
+    <div id="c-views" class="c-group">
+      <button data-view="front">Front</button><button data-view="oblique">Angle</button><button data-view="side">Side</button>
+    </div>
+    <div class="c-group">
+      <button id="c-xray" title="See through the skin (X)">&#129659; X-ray</button>
+      <button id="c-cut" title="Cut the neck in half to see the midline from the side">&#9984;&#65039; Cut-away</button>
+      <button id="c-labels" title="Names of the structures (L)">&#127991; Labels</button>
+    </div>
+  </div>
+
+  <!-- Side panel: the task, what you feel, the checklist -->
+  <div id="c-panel">
+    <button id="c-panel-toggle" title="Hide / show this panel">&#9776;</button>
+    <div class="c-scroll">
+      <!-- Which part of the procedure -->
+      <div id="c-phase" class="c-tabs">
+        <button data-phase="find">1 &middot; Find</button><button data-phase="cut">2 &middot; Scalpel</button>
+      </div>
+
+      <div class="c-label">Neck</div>
+      <div id="c-necks" class="c-chips"></div>
+      <p id="c-neck-note" class="c-muted"></p>
+
+      <div class="c-label">You feel</div>
+      <div id="c-feel" class="c-feel"><b id="c-feel-name">—</b><span id="c-feel-text">Put your finger on the neck.</span></div>
+
+      <!-- Step 1: find the membrane -->
+      <div id="c-find">
+        <div class="c-label">Laryngeal handshake</div>
+        <ol id="c-steps"></ol>
+        <p id="c-hint" class="c-muted">Move your finger over the neck (mouse, or drag with a finger). Do the laryngeal handshake: top &rarr; bottom &rarr; back up.</p>
+
+        <div id="c-result" class="c-card" hidden>
+          <b id="c-res-title"></b>
+          <p id="c-res-text"></p>
+          <div class="c-row"><button id="c-reveal">&#129659; Show anatomy</button><button id="c-again">&#8634; Try again</button><button id="c-tocut">Next: scalpel &rarr;</button></div>
+        </div>
+      </div>
+
+      <!-- Step 2: scalpel (DAS scalpel–bougie–tube, first part) -->
+      <div id="c-cutsec" hidden>
+        <div class="c-label">Scalpel technique</div>
+        <ol id="c-cut-steps" class="c-steps"></ol>
+        <p id="c-depth" class="c-muted"></p>
+        <button id="c-cut-restart" hidden>&#8634; Take the blade out, start over</button>
+        <p class="c-muted">You stand on the patient's <b>left</b>; your left hand holds the larynx. Tip: press <b>Cut-away</b> or <b>Side</b> to watch the blade go in.</p>
+        <div id="c-cut-result" class="c-card" hidden>
+          <b id="c-cut-res-title"></b>
+          <p id="c-cut-res-text"></p>
+          <div class="c-row"><button id="c-cut-again">&#8634; Try again</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main buttons at the bottom of the panel. The panel grows UPWARD from the bottom edge, so new
+         buttons appear ABOVE the Push button and Push never jumps away from under your finger. -->
+    <div id="c-actions">
+      <button id="c-markbtn" class="c-primary">&#10010; Mark incision site</button>
+      <div id="c-cutbtns" hidden>
+        <button id="c-stab" class="c-primary" title="Stab here (Space or Enter, or double-tap the neck)">&#128298; Stab here <small>(Space)</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-hint"><div>&#10227;</div>Turn your phone sideways</div>
+  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
+
+  <!-- Ordinary scripts (double-clicking cric.html works) -->
+  <script src="js/cric/neck.js"></script>
+  <script src="js/cric/hand.js"></script>
+  <script src="js/cric/scalpel.js"></script>
+  <script src="js/cric/main.js"></script>
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+  <script type="module">
+    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
+      .then((THREE) => { window.THREE = THREE; CRIC.Main.start(); })
+      .catch((err) => {
+        console.error(err);
+        document.getElementById('loading').innerHTML = 'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
+      });
+  </script>
+</body>
+</html>
