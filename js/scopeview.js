@@ -118,6 +118,7 @@ FOB.ScopeView = {
   resize(camera) {
     const w = window.innerWidth, h = window.innerHeight;
     const rCss = (Math.min(w, h) / 2) * this.cfg.circleFill;  // circle radius in CSS pixels
+    this.rCss = rCss;                                          // (labels.js needs it)
     const dpr = this.renderer.getPixelRatio();
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
     this.target.setSize(size.x, size.y);

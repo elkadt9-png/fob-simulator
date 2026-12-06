@@ -25,6 +25,9 @@ body {
 }
 a { color: var(--accent); }
 
+/* Inside the simulator's slide-in panel (pageframe.js) the panel has its own tabs and close button */
+.in-panel .topbar { display: none; }
+
 /* Top bar with the way back to the simulator */
 .topbar {
   position: sticky; top: 0; z-index: 5;

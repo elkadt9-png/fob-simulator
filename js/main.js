@@ -49,6 +49,7 @@ FOB.Main = {
     FOB.Effects.init();
     FOB.Awake.init();
     FOB.Contact.init(cfg.contact);
+    FOB.Labels.init();
 
     // ---- One "case" = route + nostril + patient + scenario, chosen in the menu ----
     let airway = null, scope = null;
@@ -66,18 +67,29 @@ FOB.Main = {
       FOB.Effects.setCase(c, scene);
       FOB.Awake.setCase(c, airway);
       FOB.Contact.reset(c);
+      FOB.Labels.setCase(airway, c);
+      FOB.Session.setCase(c);
       document.body.classList.toggle('fluid', !!c.fluid);
       FOB.debug = { scene, camera, airway, scope, renderer, loadCase, kase: c }; // for the browser console (F12)
     };
 
-    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.level = 0; FOB.Contact.reset(); } };
+    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.level = 0; FOB.Contact.reset(); FOB.Session.reset(); } };
     // Nothing may stay "pressed" across the menu: the operator starts every case hands-off.
     const releaseAll = () => { FOB.Input.clear(); FOB.Touch.releaseAll(); FOB.Main.mouseSuction = false; };
-    const openMenu = () => { if (!FOB.Menu.visible) { releaseAll(); FOB.Menu.show(!!scope); } };
+    FOB.Main.releaseAll = releaseAll;   // (the end screen uses it too)
+    const openMenu = () => { if (!FOB.Menu.visible) { releaseAll(); FOB.Session.hide(); FOB.Menu.show(!!scope); } };
+    // End screen buttons: Try again = reset the same case; New case = menu.
+    FOB.Session.init(() => { releaseAll(); reset(); }, openMenu);
 
     FOB.Menu.init((choice) => { releaseAll(); loadCase(choice); }, releaseAll);
+    // Manual / anatomy panel: nothing stays pressed while reading; the loop below pauses.
+    FOB.Docs.init(releaseAll);
     FOB.Input.onPress('KeyR', () => { if (!FOB.Menu.visible) reset(); });
     FOB.Input.onPress('KeyM', openMenu);
+    // L / Labels button: anatomical labels on / off.
+    const toggleLabels = () => { if (!FOB.Menu.visible) FOB.Labels.toggle(); };
+    FOB.Input.onPress('KeyL', toggleLabels);
+    document.getElementById('labels-btn').addEventListener('click', toggleLabels);
     // A / Spray button: lidocaine spray (awake patient).
     const spray = () => { if (scope && !FOB.Menu.visible) FOB.Awake.spray(scope); };
     FOB.Input.onPress('KeyA', spray);
@@ -116,17 +128,18 @@ FOB.Main = {
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => {
       const dt = Math.min(clock.getDelta(), 0.1); // seconds since last frame (capped)
-      if (scope && !FOB.Menu.visible) {
+      if (scope && !FOB.Menu.visible && !FOB.Session.visible && !FOB.Docs.visible) {
         const cmd = FOB.Main.combine(FOB.Input.getCommand(), FOB.Touch.getCommand());
         if (FOB.Main.mouseSuction) cmd.suction = true;
         scope.update(dt, cmd);
         FOB.Effects.update(dt, scope, cmd.suction);
         FOB.Awake.update(dt, scope);
         FOB.Contact.update(dt, scope);
+        FOB.Session.update(dt, scope);
         FOB.Hud.update(scope);
         FOB.Touch.update(scope);
       }
-      if (scope) { scope.applyToCamera(camera); FOB.Awake.applyShake(camera); }
+      if (scope) { scope.applyToCamera(camera); FOB.Awake.applyShake(camera); FOB.Labels.update(dt, camera); }
       FOB.ScopeView.render(scene, camera); // (shows the case behind the menu, too)
     });
   },

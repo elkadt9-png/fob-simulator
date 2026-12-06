@@ -204,6 +204,48 @@ window.FOB = window.FOB || {};
     scope: { tipRadius: 1.4, bendingSectionLength: 15, advanceSpeed: 12 }, // 2.8 mm paediatric scope
   };
 
+  // ===========================================================================
+  // LANDMARK LABELS (L key, labels.js). Where each label sits:
+  //   at:    station id; angle = direction around the cross-section (degrees, as seen on
+  //          screen: 0 = screen right, 90 = screen up, 180 = screen left, 270 = screen down);
+  //          r = fraction of the way from the centre to the wall (1 = on the wall).
+  //          Nose angles are for the RIGHT nostril (mirrored automatically for the left).
+  //   epi:   a point on the epiglottis midline (0 = base … 1 = tip); front: mm in front of it.
+  //   carina / bronchus: the end of the trachea / the start of a main bronchus.
+  // Same list for adult and child (child sizes come from the stations).
+  const LANDMARKS = {
+    oral: [
+      { name: 'Tongue',                at: 'mouth',     angle: 90,  r: 1 },
+      { name: 'Hard palate',           at: 'mouth',     angle: 270, r: 1 },
+      { name: 'Uvula',                 at: 'uvula',     angle: 270, r: 1 },
+      { name: 'Tongue base',           at: 'oro1',      angle: 90,  r: 1 },
+      { name: 'Posterior pharyngeal wall', at: 'oro2',  angle: 270, r: 1 },
+    ],
+    nasal: [
+      { name: 'Septum',                at: 'nasalAnt',  angle: 0,   r: 1 },
+      { name: 'Inferior turbinate',    at: 'nasalAnt',  angle: 200, r: 1 },
+      { name: 'Floor of nose',         at: 'nasalAnt',  angle: 270, r: 1 },
+      { name: 'Middle turbinate',      at: 'nasalMid',  angle: 150, r: 1 },
+      { name: 'Choana',                at: 'choana',    angle: 90,  r: 1 },
+      { name: 'Posterior pharyngeal wall', at: 'oroN',  angle: 270, r: 1 },
+    ],
+    lower: [
+      { name: 'Epiglottis',            epi: 0.93 },
+      { name: 'Vallecula',             epi: 0.3, front: 4 },
+      { name: 'Aryepiglottic fold',    at: 'inlet',     angle: 200, r: 1 },
+      { name: 'Arytenoids',            at: 'falseCords', angle: 270, r: 1 },
+      { name: 'Anterior commissure',   at: 'glottis',   angle: 90,  r: 1 },
+      { name: 'Right vocal cord',      at: 'glottis',   angle: 175, r: 1 },
+      { name: 'Left vocal cord',       at: 'glottis',   angle: 5,   r: 1 },
+      { name: 'Cricoid ring',          at: 'sub2',      angle: 90,  r: 1 },
+      { name: 'Tracheal rings',        at: 'tr1',       angle: 90,  r: 1 },
+      { name: 'Membranous wall',       at: 'tr1',       angle: 270, r: 1 },
+      { name: 'Carina',                carina: true },
+      { name: 'Right main bronchus',   bronchus: 'right' },
+      { name: 'Left main bronchus',    bronchus: 'left' },
+    ],
+  };
+
   // ---- Helpers ----------------------------------------------------------------
   const cloneStation = (st) => ({
     ...st,
@@ -269,6 +311,15 @@ window.FOB = window.FOB || {};
           st.at[0] = -st.at[0];
           st.mirror = true;
           st.bulges.forEach((b) => { b.angle = 180 - b.angle; });
+        });
+      }
+
+      // 5. Landmark labels for this route (nose angles mirrored for the left nostril).
+      c.landmarks = LANDMARKS[route].concat(LANDMARKS.lower).map((l) => ({ ...l }));
+      if (side === 'left') {
+        c.landmarks.forEach((l) => {
+          const st = l.at && c.get(l.at);
+          if (st && st.nose) l.angle = 180 - l.angle;
         });
       }
 

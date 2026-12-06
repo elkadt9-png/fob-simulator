@@ -14,6 +14,7 @@ FOB.Hud = {
     this.numbEl = document.getElementById('ro-numb');
     this.reflexEl = document.getElementById('ro-reflex');
     this.contactEl = document.getElementById('ro-contact');
+    this.timeEl = document.getElementById('ro-time');
   },
 
   setRoute(name) {
@@ -33,6 +34,7 @@ FOB.Hud = {
     // Blood / secretions cases: how smeared the lens is.
     const l = Math.round(FOB.Effects.level * 100);
     this.lensEl.textContent = l < 2 ? 'clear' : `${l}% smeared`;
+    if (this.timeEl) this.timeEl.textContent = FOB.Session.status();
     // Wall hits and injuries (contact.js).
     if (this.contactEl) this.contactEl.textContent = FOB.Contact.status();
     // Awake patient.

@@ -7,6 +7,7 @@
   <title>User Manual — FOB Simulator</title>
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
   <style>
     /* Numbered callouts on the screenshots */
     .shot { position: relative; margin: 10px 0 6px; }
@@ -32,7 +33,7 @@
   <div class="topbar">
     <span class="title">User Manual</span>
     <a class="btn" href="anatomy.html">Anatomy guide</a>
-    <a class="btn go" href="index.html">&#9654; Simulator</a>
+    <a class="btn go" href="index.html">&larr; Back to simulator</a>
   </div>
 
   <main>
@@ -50,6 +51,8 @@
       <a href="#steer">How the scope moves</a>
       <a href="#suction">Suction</a>
       <a href="#awake">Awake patient</a>
+      <a href="#labels">Labels</a>
+      <a href="#score">Timer &amp; score</a>
       <a href="#help">Tips &amp; problems</a>
     </div>
 
@@ -62,7 +65,8 @@
       <li>Press <b>Start</b>. The scope waits just outside the mouth or nose. Nothing moves until you do.</li>
       <li>Hold <kbd>&uarr;</kbd> to advance. Steer with <kbd>Shift</kbd> (tip up), <kbd>Ctrl</kbd> (tip down) and
         <kbd>&larr;</kbd> <kbd>&rarr;</kbd> (rotate). On a phone, use the lever and buttons.</li>
-      <li>Find the epiglottis, pass under it, go through the vocal cords and down to the <b>carina</b>.</li>
+      <li>Find the epiglottis, pass under it, go through the vocal cords and down to the <b>carina</b>.
+        The clock starts at the lips (or nostril); reaching the carina ends the attempt and shows your <b>score</b>.</li>
     </ol>
     <div class="card tip">New to the anatomy on screen? Read the
       <a href="anatomy.html">Airway Anatomy Guide</a>. It shows every landmark you pass, with labels.</div>
@@ -122,13 +126,17 @@
     </div>
     <ol class="legend">
       <li><b>Readout</b>: case, where the tip is (e.g. <i>Epiglottis</i>), tip angle, rotation,
-        insertion depth in cm, wall hits. Awake cases add lidocaine dose, numb areas and reflexes.</li>
+        insertion depth in cm, time, wall hits. Awake cases add lidocaine dose, numb areas and reflexes.</li>
       <li><b>Notch</b> at 12 o'clock: the direction the tip bends when you press <i>tip up</i>.</li>
       <li><b>Menu</b>.</li>
       <li><b>Spray lidocaine</b> (awake patient only).</li>
       <li><b>Suction</b>: hold it down to clear the lens.</li>
       <li><b>Key reminder</b>.</li>
     </ol>
+    <div class="card tip"><b>Manual and anatomy without leaving the case:</b> the <b>&#128214; Manual</b> and
+      <b>&#129729; Anatomy</b> tabs on the right edge of the screen (on a phone: the small buttons under Menu)
+      slide this page in over the simulator. The simulator <b>pauses</b> &mdash; scope, timer and case wait
+      where you left them. Close it with <b>&#10005;</b>, <kbd>Esc</kbd>, or by tapping the dark picture beside it.</div>
 
     <!-- ===== Keys ===== -->
     <h2 id="keys">Keyboard controls</h2>
@@ -142,6 +150,7 @@
       <tr><td><kbd>A</kbd></td><td><b>Spray lidocaine</b> (awake patient).</td></tr>
       <tr><td><kbd>R</kbd></td><td><b>Reset</b>: back to the start of the same case.</td></tr>
       <tr><td><kbd>M</kbd></td><td><b>Menu</b>.</td></tr>
+      <tr><td><kbd>L</kbd></td><td><b>Labels</b> on/off: names the structures in view (see <a href="#labels">Labels</a>).</td></tr>
       <tr><td><kbd>F</kbd></td><td><b>Fibre look</b> on/off: the honeycomb pattern of a fibreoptic scope (off = video scope).</td></tr>
     </table>
 
@@ -159,7 +168,8 @@
         where you leave it, like the real lever. <b>Double-tap</b> to return the tip to neutral.</li>
       <li><b>Advance, withdraw, rotate</b> (right thumb): hold the buttons down.</li>
       <li><b>Spray</b> (awake patient) and <b>Suction</b> (hold).</li>
-      <li><b>Menu</b> and <b>Reset</b>.</li>
+      <li><b>Menu</b> and <b>Reset</b>. Below them, <b>&#128214; Manual</b> and <b>&#129729; Anatomy</b> open the reading
+        pages (the simulator pauses), and <b>&#127991; Labels</b> turns the labels on and off.</li>
     </ol>
     <p class="muted">You can use several fingers at once, e.g. hold Advance while moving the lever.</p>
 
@@ -220,6 +230,38 @@
     <div class="card warn">Each spray is <b>20 mg</b> lidocaine. The readout adds up the total and shows
       the maximum (9 mg/kg: 630 mg for the 70 kg adult, 108 mg for the 12 kg child). It turns
       <b>red</b> if you go over.</div>
+
+    <!-- ===== Labels ===== -->
+    <h2 id="labels">Labels</h2>
+    <p>Press <kbd>L</kbd> (or the <b>&#127991; Labels</b> button) to name the structures on the picture:
+      tongue, uvula, epiglottis, vallecula, arytenoids, vocal cords, tracheal rings, carina, main bronchi,
+      and in the nose the septum, turbinates and choana.</p>
+    <ul>
+      <li>A label appears only when the structure is <b>in view and close</b> (about 7 cm in the adult).
+        Anything hidden behind a wall or the epiglottis is not labelled.</li>
+      <li>A small line joins each label to its dot on the structure.</li>
+      <li>The app remembers your choice. Turn labels off to test yourself.</li>
+    </ul>
+
+    <!-- ===== Score ===== -->
+    <h2 id="score">Timer, goal and score</h2>
+    <ul>
+      <li>The <b>Time</b> line in the readout starts when the tip passes the lips or nostril.</li>
+      <li>The goal is the <b>carina</b>, where you would railroad the tube. When you get there the
+        message <i>"Carina reached &#10004;"</i> appears and the clock stops.</li>
+      <li>A moment later the <b>end screen</b> shows your score out of 100, what lost points,
+        a few tips, and your best score for that exact case (saved on this device).</li>
+    </ul>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Time over par</b></td><td>&minus;1 per 5 s over par (oral 1:30, nasal 2:00, +1:00 if awake), at most &minus;20</td></tr>
+      <tr><td><b>Wall hits</b></td><td>&minus;2 each, at most &minus;30</td></tr>
+      <tr><td><b>Mucosal injuries</b></td><td>&minus;8 each, at most &minus;24</td></tr>
+      <tr><td><b>Coughs / gags</b> (awake)</td><td>&minus;4 / &minus;3 each, at most &minus;20</td></tr>
+      <tr><td><b>Lidocaine over the maximum</b></td><td>&minus;25</td></tr>
+      <tr><td><b>Grade</b></td><td>90+ Excellent &middot; 75+ Good &middot; 60+ Satisfactory &middot; below 60 Keep practising</td></tr>
+    </table>
+    <p>Then choose <b>Keep exploring</b> (stay in the airway, clock stopped), <b>Try again</b>
+      (same case from the start) or <b>New case</b> (back to the menu).</p>
 
     <!-- ===== Tips ===== -->
     <h2 id="help">Tips &amp; problems</h2>

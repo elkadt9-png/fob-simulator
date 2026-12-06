@@ -26,6 +26,7 @@
     <div>Tip flex: <span id="ro-flex">0°</span></div>
     <div>Rotation: <span id="ro-rot">0°</span></div>
     <div>Insertion depth: <span id="ro-depth">0.0 cm</span></div>
+    <div>Time: <span id="ro-time">starts at the lips</span></div>
     <div>Wall: <span id="ro-contact">0 hits</span></div>
     <div class="fluid-line">Lens: <span id="ro-lens">clear</span></div>
     <div class="awake-line">Lidocaine: <span id="ro-lido">0 mg</span></div>
@@ -37,7 +38,7 @@
   <div id="help">
     <b>Shift</b> tip up &nbsp;·&nbsp; <b>Ctrl</b> tip down &nbsp;·&nbsp;
     <b>&uarr;/&darr;</b> advance/withdraw &nbsp;·&nbsp;
-    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu &nbsp;·&nbsp; <b>F</b> fibre look
+    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>L</b> labels &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu &nbsp;·&nbsp; <b>F</b> fibre look
     &nbsp;·&nbsp; <b>S</b> (hold) suction<span class="awake-inline"> &nbsp;·&nbsp; <b>A</b> spray lidocaine</span>
   </div>
 
@@ -58,6 +59,32 @@
 
   <!-- Menu button (top right) -->
   <button id="menu-btn" type="button">&#9776; Menu</button>
+  <!-- Labels on / off (also the L key) -->
+  <button id="labels-btn" type="button">&#127991; Labels</button>
+
+  <!-- Reading pages (docs.js). Computer: strip of side tabs on the right edge.
+       Touch screens: a small row under Menu / Reset. Each opens the slide-in panel below. -->
+  <nav id="side-docs">
+    <button type="button" data-doc="manual"><span>&#128214;</span>Manual</button>
+    <button type="button" data-doc="anatomy"><span>&#129729;</span>Anatomy</button>
+  </nav>
+
+  <!-- Slide-in panel that shows a reading page while the simulator waits (paused) -->
+  <div id="docs">
+    <div id="docs-dim"></div>
+    <div id="docs-panel">
+      <div id="docs-head">
+        <button type="button" class="docs-tab" data-doc="manual">&#128214; Manual</button>
+        <button type="button" class="docs-tab" data-doc="anatomy">&#129729; Anatomy</button>
+        <span id="docs-paused">Simulator paused</span>
+        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
+      </div>
+      <iframe id="docs-frame" title="Reading page"></iframe>
+    </div>
+  </div>
+
+  <!-- Anatomical labels drawn over the scope picture (labels.js) -->
+  <div id="labels"></div>
 
   <!-- Touch controls (only shown on iPhone / iPad / touch screens) -->
   <div id="touch">
@@ -85,6 +112,23 @@
     <div class="t-btn" id="t-spray"><span>&#128167;</span><small>Spray</small></div>
 
     <button id="t-reset" type="button">&#8634; Reset</button>
+  </div>
+
+  <!-- End screen: shown when the carina is reached (session.js) -->
+  <div id="end">
+    <div class="e-box">
+      <div class="e-head">Carina reached &#10004;</div>
+      <div id="e-case"></div>
+      <div class="e-scoreline"><span id="e-score">0</span><span class="e-of">/ 100</span><span id="e-grade"></span></div>
+      <div id="e-best"></div>
+      <table id="e-rows"></table>
+      <ul id="e-tips"></ul>
+      <div class="e-actions">
+        <button id="e-explore" type="button">Keep exploring</button>
+        <button id="e-retry" type="button">&#8634; Try again</button>
+        <button id="e-menu" type="button">&#9776; New case</button>
+      </div>
+    </div>
   </div>
 
   <!-- Start menu (menu.js) -->
@@ -117,8 +161,8 @@
         </div>
         <!-- Reading pages: how to use the app, and the anatomy you will see -->
         <div class="m-links">
-          <a href="manual.html">&#128214; User manual</a>
-          <a href="anatomy.html">&#129729; Anatomy guide</a>
+          <a href="manual.html" data-doc="manual"><span>&#128214;</span> User manual</a>
+          <a href="anatomy.html" data-doc="anatomy"><span>&#129729;</span> Anatomy guide</a>
         </div>
       </div>
       <div class="m-right">
@@ -149,7 +193,10 @@
   <script src="js/effects.js"></script>
   <script src="js/awake.js"></script>
   <script src="js/contact.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/session.js"></script>
   <script src="js/menu.js"></script>
+  <script src="js/docs.js"></script>
   <script src="js/main.js"></script>
 
   <!-- When the simulator is on a website (not double-clicked), it can be installed as an

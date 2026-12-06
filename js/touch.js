@@ -38,8 +38,8 @@ FOB.Touch = {
 
     // Stop iPhone/iPad from zooming, scrolling or selecting text while you use the controls.
     document.addEventListener('gesturestart', (e) => e.preventDefault());
-    // (The menu is allowed to scroll.)
-    document.addEventListener('touchmove', (e) => { if (!e.target.closest('#menu')) e.preventDefault(); }, { passive: false });
+    // (The menu and the end screen are allowed to scroll.)
+    document.addEventListener('touchmove', (e) => { if (!e.target.closest('#menu, #end, #docs')) e.preventDefault(); }, { passive: false });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     // Keep receiving this finger's events even if it slides off the control.

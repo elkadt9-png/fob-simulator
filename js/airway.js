@@ -64,6 +64,7 @@ FOB.Airway = {
     group.add(this.makeFace(main, c));
     group.add(this.makeEpiglottis(c.epiglottis, texture));
     const epiCollider = this.makeEpiglottisCollider(c.epiglottis);
+    const landmarks = this.landmarkPoints(c, main, branches);
 
     // ---- The airway object other files use ----
     const airway = {
@@ -127,6 +128,31 @@ FOB.Airway = {
 
       // Start of a case / reset: forget which side of the epiglottis the tip was on.
       resetCollision() { epiCollider.reset(); },
+
+      // Landmark labels (labels.js): [{ name, p }] — 3D points on the walls.
+      landmarks,
+
+      // Can the camera at 'from' see point 'to'? True if the straight line between them stays
+      // inside the airway and doesn't pass through the epiglottis.
+      canSee(from, to) {
+        const dist = from.distanceTo(to);
+        const n = Math.max(2, Math.ceil(dist / 2.5));
+        const p = new THREE.Vector3();
+        let prevSide = null;
+        for (let k = 1; k < n; k++) {
+          const f = k / n;
+          if (dist * (1 - f) < 2.5) break;              // the label itself sits on the wall
+          p.lerpVectors(from, to, f);
+          if (this.query(p, 0).excess > 0.3) return false;   // through the wall
+          const side = epiCollider.side(p);
+          if (side !== null) {
+            if (side.inside) return false;                  // through the epiglottis
+            if (prevSide !== null && Math.sign(side.d) !== Math.sign(prevSide)) return false;
+            prevSide = side.d;
+          }
+        }
+        return true;
+      },
       epiglottisClearance: (p, r) => epiCollider.clearance(p, r), // for tests
 
       dispose() {
@@ -139,6 +165,40 @@ FOB.Airway = {
       },
     };
     return airway;
+  },
+
+  // 3D positions of the landmark labels listed in anatomy.js (c.landmarks).
+  landmarkPoints(c, main, branches) {
+    const out = [];
+    const ids = c.stations.map((st) => st.id);
+    const ringAt = (br, s) => { let i = 0; while (i < br.s.length - 1 && br.s[i] < s) i++; return i; };
+    const shape = this.epiglottisShape(c.epiglottis);
+    const X = new THREE.Vector3(1, 0, 0);
+    for (const l of c.landmarks || []) {
+      let p = null;
+      if (l.at) {
+        const ki = ids.indexOf(l.at);
+        if (ki < 0) continue;
+        const i = ringAt(main, main.keyframes[ki].s);
+        const th = (l.angle * Math.PI) / 180;
+        const r = this.profileAt(main, i, 0, th) * (l.r ?? 1) * 0.95;   // just inside the wall
+        p = main.P[i].clone().addScaledVector(main.R[i], r * Math.cos(th)).addScaledVector(main.U[i], r * Math.sin(th));
+      } else if (l.epi !== undefined) {
+        p = shape.spine.getPointAt(l.epi);
+        const anterior = new THREE.Vector3().crossVectors(X, shape.spine.getTangentAt(l.epi)).normalize();
+        // On the back (laryngeal) surface for the epiglottis itself; in front for the vallecula.
+        const half = (c.epiglottis.thickness || 2) / 2;
+        p.addScaledVector(anterior, l.front ? (half + l.front * c.k) : -(half + 0.6));
+      } else if (l.carina) {
+        p = main.P[main.P.length - 1].clone().addScaledVector(main.T[main.T.length - 1], -1);
+      } else if (l.bronchus) {
+        const br = branches.find((b) => !b.isMain && b.name.toLowerCase().startsWith(l.bronchus));
+        if (!br) continue;
+        p = br.P[ringAt(br, 10 * c.k)].clone();
+      }
+      if (p) out.push({ name: l.name, p });
+    }
+    return out;
   },
 
   // Turn an anatomy "section" description into an outline (list of [a, b]).
@@ -680,6 +740,17 @@ FOB.Airway = {
     };
     return {
       reset() { side = 0; },
+      // Which side of the leaf is p on? null if not over the leaf; else { d: + front / − behind,
+      // inside: true if p is within the leaf's thickness }.
+      side(p) {
+        if (p.distanceTo(centre) > bound) return null;
+        const q = nearest(p);
+        if (q.rim) return null;
+        w.subVectors(p, q.P);
+        const d = w.dot(q.n);
+        if (w.addScaledVector(q.n, -d).length() > 2) return null;   // beside the leaf, not over it
+        return { d, inside: Math.abs(d) < q.half };
+      },
       // Push p out of the epiglottis; true if it touched.
       push(p, tipR) {
         if (p.distanceTo(centre) > bound + tipR) return false;

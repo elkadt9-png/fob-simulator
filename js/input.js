@@ -46,6 +46,7 @@ FOB.Input = {
 
   init() {
     window.addEventListener('keydown', (e) => {
+      if (FOB.Docs && FOB.Docs.visible) return;   // reading the manual / anatomy: keys are for the page
       const code = this.codeOf(e);
       if (this.GAME_KEYS.includes(code)) e.preventDefault();
       // Run one-shot actions only on the first press, not on auto-repeat.
