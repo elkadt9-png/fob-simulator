@@ -72,6 +72,14 @@
   <div id="c-top">
     <a class="c-btn" href="index.html" title="Back to the fiberoptic simulator">&larr; FOB</a>
     <span class="c-title">&#9986;&#65039; Cricothyrotomy <small id="c-sub">step 1: find the membrane</small></span>
+    <!-- CICO emergency monitor (only while the scenario runs) -->
+    <div id="c-mon" class="ok">
+      <span class="m-t">&#9201; <b id="c-mon-t">0:00</b></span>
+      <span class="m-s">SpO&#8322; <b id="c-mon-s">--</b>%</span>
+      <span class="m-h">HR <b id="c-mon-h">--</b></span>
+      <span id="c-mon-msg"></span>
+      <button id="c-mon-snd" title="Pulse tone on / off">&#128266;</button>
+    </div>
     <div id="c-views" class="c-group">
       <button data-view="front">Front</button><button data-view="oblique">Angle</button><button data-view="side">Side</button>
     </div>
@@ -88,14 +96,19 @@
     <div class="c-scroll">
       <!-- Which part of the procedure -->
       <div id="c-phase" class="c-tabs">
-        <button data-phase="find">1 &middot; Find</button><button data-phase="cut">2 &middot; Scalpel</button><button data-phase="tube">3 &middot; Tube</button>
+        <button data-phase="find">1 &middot; Find</button><button data-phase="cut">2 &middot; Scalpel</button><button data-phase="tube">3 &middot; Tube</button><button data-phase="cico" class="c-cico-tab">4 &middot; CICO</button>
       </div>
 
-      <div class="c-label">Neck</div>
-      <div id="c-necks" class="c-chips"></div>
-      <p id="c-neck-note" class="c-muted"></p>
+      <!-- While the emergency runs: a banner instead of the tabs and the neck choice -->
+      <div id="c-cicobar">&#128680; <b>CICO</b> — the clock is running <button id="c-cico-stop">Abandon</button></div>
 
-      <div class="c-label">You feel</div>
+      <div id="c-neckbox">
+        <div class="c-label">Neck</div>
+        <div id="c-necks" class="c-chips"></div>
+        <p id="c-neck-note" class="c-muted"></p>
+      </div>
+
+      <div id="c-feel-label" class="c-label">You feel</div>
       <div id="c-feel" class="c-feel"><b id="c-feel-name">—</b><span id="c-feel-text">Put your finger on the neck.</span></div>
 
       <!-- Step 1: find the membrane -->
@@ -103,11 +116,26 @@
         <div class="c-label">Laryngeal handshake</div>
         <ol id="c-steps"></ol>
         <p id="c-hint" class="c-muted">Move your finger over the neck (mouse, or drag with a finger). Do the laryngeal handshake: top &rarr; bottom &rarr; back up.</p>
+        <button id="c-tovert" hidden>&#9986;&#65039; Can't feel the membrane? Vertical incision</button>
 
         <div id="c-result" class="c-card" hidden>
           <b id="c-res-title"></b>
           <p id="c-res-text"></p>
           <div class="c-row"><button id="c-reveal">&#129659; Show anatomy</button><button id="c-again">&#8634; Try again</button><button id="c-tocut">Next: scalpel &rarr;</button></div>
+        </div>
+      </div>
+
+      <!-- Impalpable membrane: vertical incision + finger dissection (then on to the scalpel step) -->
+      <div id="c-dissec" hidden>
+        <div class="c-label">Vertical incision &amp; finger dissection</div>
+        <ol id="c4-steps" class="c-steps"></ol>
+        <button id="c4-restart" hidden>&#8634; Start this step again</button>
+        <p class="c-muted">DAS, impalpable membrane: 8–10 cm vertical midline skin incision, caudal to cranial; blunt dissection with the
+          fingers of both hands; identify and hold the larynx; then the usual transverse stab through the membrane.</p>
+        <div id="c4-result" class="c-card" hidden>
+          <b id="c4-res-title"></b>
+          <p id="c4-res-text"></p>
+          <div class="c-row"><button id="c4-again">&#8634; Try again</button><button id="c4-next">Next: scalpel &rarr;</button></div>
         </div>
       </div>
 
@@ -123,6 +151,25 @@
           <p id="c-cut-res-text"></p>
           <div class="c-row"><button id="c-cut-again">&#8634; Try again</button><button id="c-totube">Next: bougie &amp; tube &rarr;</button></div>
         </div>
+      </div>
+
+      <!-- Step 4: CICO emergency — start page -->
+      <div id="c-cicosec" hidden>
+        <div class="c-label">CICO emergency</div>
+        <div class="c-card c-brief">
+          <b>Can't intubate, can't oxygenate</b>
+          <p>Adult patient. Tracheal intubation, a supraglottic airway and face-mask ventilation have all failed.
+            SpO&#8322; is <b>82% and falling</b>. You declare CICO: front-of-neck access, scalpel&ndash;bougie&ndash;tube.</p>
+          <p class="c-muted">Already done: 100% oxygen continues through the upper airway, full neuromuscular block, neck extended.</p>
+        </div>
+        <div class="c-label">Patient</div>
+        <div id="c-cico-necks" class="c-chips">
+          <button data-n="random" class="on">Surprise me</button><button data-n="normal">Palpable membrane</button><button data-n="obese">Obese neck</button>
+        </div>
+        <p class="c-muted">Everything runs against the clock, one step after the other: feel and mark (or, if you can't feel the membrane,
+          vertical incision + finger dissection) &rarr; scalpel &rarr; bougie &rarr; tube &rarr; cuff &rarr; ventilate.
+          No X-ray or labels. The monitor at the top shows time, SpO&#8322; and heart rate (&#128266; = pulse tone).</p>
+        <p id="c-cico-best" class="c-muted"></p>
       </div>
 
       <!-- Step 3: bougie, tube, cuff, capnography -->
@@ -144,9 +191,19 @@
          buttons appear ABOVE the Push button and Push never jumps away from under your finger. -->
     <div id="c-actions">
       <button id="c-markbtn" class="c-primary">&#10010; Mark incision site</button>
+      <button id="c-cico-start" class="c-primary c-danger" hidden>&#128680; Declare CICO &mdash; start</button>
       <div id="c-cutbtns" hidden>
         <button id="c-stab" class="c-primary" title="Stab here (Space or Enter, or double-tap the neck)">&#128298; Stab here <small>(Space)</small></button>
       </div>
+    </div>
+  </div>
+
+  <!-- End of the CICO scenario -->
+  <div id="c-cico-end" hidden>
+    <div id="c-cico-end-card" class="c-card">
+      <b id="c-cico-res-title"></b>
+      <div id="c-cico-res-text"></div>
+      <div class="c-row"><button id="c-cico-again">&#8634; Run it again</button><button id="c-cico-close">Close</button></div>
     </div>
   </div>
 
@@ -158,6 +215,8 @@
   <script src="js/cric/hand.js"></script>
   <script src="js/cric/scalpel.js"></script>
   <script src="js/cric/tube.js"></script>
+  <script src="js/cric/dissect.js"></script>
+  <script src="js/cric/cico.js"></script>
   <script src="js/cric/main.js"></script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {

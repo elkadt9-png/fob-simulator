@@ -250,3 +250,57 @@ body.panel-min #c-hud { max-width: calc(100vw - 170px); }
   #c3-cv { width: 220px; height: 64px; }
   .c-tabs button { padding: 4px 2px; }   /* three tabs must fit the narrow phone panel */
 }
+
+/* ---- C4: CICO emergency ---- */
+.c-tabs { flex-wrap: wrap; }
+.c-tabs button { flex: 1 1 40%; }
+.c-tabs .c-cico-tab { border-color: #a34848; color: #ffb3b3; }
+.c-tabs .c-cico-tab.on { background: #5a2f2f; border-color: #ff8a8a; color: #fff; }
+.c-danger, .c-primary.c-danger { background: #7a2626; border-color: #ff8a8a; color: #fff; }
+#c-tovert { width: 100%; margin-top: 8px; white-space: normal; text-align: left; border-color: #a38a48; }
+.c-brief { margin-top: 4px; }
+.c-brief p { margin: 6px 0; font-size: 13.5px; line-height: 1.4; }
+#c-cico-necks button { white-space: normal; }
+
+/* Monitor in the top bar: time, SpO₂, heart rate */
+#c-mon { display: none; align-items: center; gap: 12px; padding: 3px 10px; border-radius: 10px;
+  background: #05080a; border: 2px solid #2a3a2a; font-variant-numeric: tabular-nums; font-size: 14px; }
+body.cico-run #c-mon, body.cico-after #c-mon { display: flex; }
+#c-mon b { font-size: 20px; }
+#c-mon .m-s b { color: #9fe39f; font-size: 24px; }
+#c-mon .m-h b { color: #7fd0ff; }
+#c-mon.warn .m-s b { color: #f2d27a; }
+#c-mon.bad .m-s b, #c-mon.arrest .m-s b { color: #ff5a5a; }
+#c-mon.crit { animation: c-mon-blink 0.8s steps(2) infinite; }
+#c-mon.arrest { border-color: #ff5a5a; }
+#c-mon-msg { color: #ff5a5a; font-weight: 800; }
+#c-mon-msg:empty { display: none; }
+#c-mon-snd { padding: 1px 6px; font-size: 15px; }
+@keyframes c-mon-blink { 50% { border-color: #ff5a5a; } }
+
+/* While the scenario runs: no tabs, no neck choice, no X-ray / labels, no "next" buttons (it moves on by itself) */
+#c-cicobar { display: none; margin: 0 34px 8px 0; padding: 6px 8px; line-height: 1.6; border-radius: 10px; background: #4a1f1f; border: 1px solid #ff8a8a; font-size: 13.5px; }
+#c-cicobar button { padding: 1px 8px; font-size: 12.5px; margin-left: 4px; }
+body.cico-run #c-cicobar { display: block; }
+body.cico-run #c-phase, body.cico-run #c-neckbox, body.cico-run #c-xray, body.cico-run #c-labels,
+body.cico-run #c-reveal, body.cico-run #c-tocut, body.cico-run #c-totube, body.cico-run #c4-next,
+body.cico-run.ph-find #c-cut, body.cico-run.ph-dissect #c-cut { display: none; }
+
+/* End screen */
+#c-cico-end { position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 8, 10, 0.55); padding: 12px; }
+#c-cico-end[hidden] { display: none; }
+#c-cico-end .c-card { margin: 0; max-width: 470px; width: 100%; max-height: calc(100dvh - 24px); overflow-y: auto; }
+#c-cico-end .c-card > b { font-size: 19px; }
+#c-cico-res-text p { font-size: 13.5px; line-height: 1.4; margin: 6px 0; }
+ol.c-time { margin: 4px 0 6px; padding-left: 0; list-style: none; font-size: 13px; }
+ol.c-time li { padding: 1px 0; }
+ol.c-time b { display: inline-block; min-width: 40px; color: #f2d27a; font-variant-numeric: tabular-nums; }
+
+@media (max-height: 500px) {
+  #c-mon { gap: 7px; padding: 1px 7px; font-size: 12px; }
+  #c-mon b { font-size: 15px; }
+  #c-mon .m-s b { font-size: 18px; }
+  body.cico-run .c-title { display: none; }
+}
+body.ph-cico #c-neckbox, body.ph-cico #c-feel, body.ph-cico #c-feel-label { display: none; }

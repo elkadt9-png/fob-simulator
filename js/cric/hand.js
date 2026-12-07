@@ -90,3 +90,30 @@ CRIC.buildGrip = (r, arm) => {
   bone(w.clone().addScaledVector(a, 60), w.clone().addScaledVector(a, 130), 17, cuff);
   return hand;
 };
+
+// A gloved hand POINTING its index finger (blunt finger dissection in the vertical incision).
+// Local coordinates: the fingertip is at the origin and the finger runs up local +Y; the other
+// fingers are curled into a loose fist above it, then the wrist and the gown sleeve.
+CRIC.buildFinger = () => {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const glove = new THREE.MeshStandardMaterial({ color: 0x6d8fe0, roughness: 0.55, metalness: 0 });
+  const cuff = new THREE.MeshStandardMaterial({ color: 0x2c5e8f, roughness: 0.8 });
+  const hand = new THREE.Group();
+  const up = V(0, 1, 0);
+  const bone = (a, b, rad, mat = glove) => {
+    const d = b.clone().sub(a), len = d.length();
+    const m = new THREE.Mesh(new THREE.CapsuleGeometry(rad, Math.max(0.1, len), 6, 12), mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(up, d.normalize());
+    hand.add(m);
+  };
+  bone(V(0, 3.5, 0), V(0, 30, 1), 4.6);                 // index finger, straight
+  bone(V(0, 30, 1), V(1, 50, 4), 5.2);                  // its base
+  const fist = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), glove);
+  fist.scale.set(13, 20, 14); fist.position.set(4, 62, 9);   // curled fingers + palm
+  hand.add(fist);
+  bone(V(-9, 52, 10), V(-11, 38, 15), 5);               // thumb resting on the side
+  bone(V(4, 70, 10), V(8, 130, 18), 14);                // wrist / forearm
+  bone(V(7, 115, 17), V(11, 185, 24), 18, cuff);        // gown sleeve
+  return hand;
+};

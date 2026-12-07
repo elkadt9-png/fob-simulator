@@ -92,10 +92,10 @@ CRIC.Scalpel = {
         e.preventDefault();                                  // no focus, no text selection
         try { b.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
         b.classList.add('held');
-        const tool = CRIC.Tube && CRIC.Tube.active ? CRIC.Tube : this;   // the pad drives whichever step is open
-        if (k === 'Stab') { if (tool === this) this.stab(); else tool.action(); } else tool.press(k);
+        const tool = this.main.activeTool() || this;      // the pad drives whichever step is open
+        if (k === 'Stab') tool.action(); else tool.press(k);
       });
-      const up = () => { b.classList.remove('held'); this.release(k); if (CRIC.Tube) CRIC.Tube.release(k); };
+      const up = () => { b.classList.remove('held'); [this, CRIC.Tube, CRIC.Dissect].forEach((t) => t && t.release && t.release(k)); };
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => b.addEventListener(ev, up));
       b.addEventListener('contextmenu', (e) => e.preventDefault());   // long-press on phones must not open a menu
     });
@@ -189,9 +189,12 @@ CRIC.Scalpel = {
     this.say('Aiming at: ' + f.name.replace(' ✔', ''), f.ok ? 'Good spot. Press Space (or "Stab") to stab.' : f.text, f.ok);
   },
 
+  action() { this.stab(); },    // the pad's action button
+
   stab() {
     const s = this.s;
     if (!this.active || s.stage !== 'aim') return;
+    CRIC.Cico && CRIC.Cico.ev('Stab incision');
     s.site = CRIC.feel({ ...this.main.N, tissue: 0 }, s.x, s.y).id;   // the real structure here
     s.stabAt = { x: s.x, y: s.y };
     s.stage = 'push';
@@ -222,7 +225,7 @@ CRIC.Scalpel = {
         this.say('Scraping the back wall!', 'TOO DEEP: the tip is on the posterior wall (the oesophagus is behind it). Pull back a little (↑).');
         if (d > 0) this.warn('Too deep — back wall! Pull back (↑)');
       } else if (this.inAirway()) {
-        if (!before) { this.flash(); this.clearWarn(); }
+        if (!before) { this.flash(); this.clearWarn(); CRIC.Cico && CRIC.Cico.ev('Through the membrane (pop)'); }
         this.say(tipZ < zm - 12 ? 'Deep — careful!' : 'Pop! — through the membrane ✔',
           tipZ < zm - 12 ? 'Well into the airway; any deeper hits the back wall. Now turn the blade clockwise: hold →.'
             : 'You feel the give: the tip is in the airway. Stop pushing. Now turn the blade clockwise: hold →.', true);
@@ -371,7 +374,7 @@ CRIC.Scalpel = {
     const skin = this.skinAt(), pullX = 5 * s.pulled;
     const z = s.stage === 'aim' ? skin + this.HOVER : skin - s.depth;
     this.knife.position.set(s.x + pullX, s.y, z);
-    this.knife.rotation.z = s.angle;
+    this.knife.rotation.set(0, 0, s.angle);
     const cut = this.main.state.cut;
     this.dot.visible = !cut && s.stage === 'aim';
     if (this.dot.visible) {
@@ -463,13 +466,14 @@ CRIC.Scalpel = {
     if (!s.errors.size) add(true, 'No wrong structures hit, back wall safe');
     add(s.rotErrors === 0, s.rotErrors === 0 ? 'Turned the blade the right way (clockwise, edge to the feet)' : `Turned the blade the wrong way ${s.rotErrors}×`, 15);
     add(true, 'Widened the opening with traction toward you');
-    if (N.tissue > 15) checks.push({ ok: null, text: 'Impalpable membrane: DAS advises a vertical midline incision + finger dissection first (later step).' });
+    if (N.tissue > 15 && !N.wound) checks.push({ ok: null, text: 'Impalpable membrane: DAS advises a vertical midline incision + finger dissection first (button in step 1).' });
     score = Math.max(0, score);
-    this.say('Opening ready ✔', 'Ready for the bougie (next step, coming soon).', true);
+    this.say('Opening ready ✔', 'Ready for the bougie (step 3).', true);
     this.showResult(score >= 70, `Scalpel step done — ${score}/100`, 'Keep the scalpel here, under traction: the bougie slides down the side of the blade into the trachea (step C3).', checks);
     if (!this.main.state.cut) { this.main.state.cut = true; this.main.applyLook(); }
     this.main.setView('side');
     this.render();
+    CRIC.Cico && CRIC.Cico.stepDone('scalpel', score, checks);
   },
 
   showResult(good, title, text, checks) {

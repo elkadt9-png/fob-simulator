@@ -340,15 +340,18 @@ CRIC.Tube = {
       if (s.L < this.BOUGIE_MIN) { this.warn('Advance the bougie to 10–15 cm first (↓).'); return; }
       s.stage = 'tube';
       CRIC.Scalpel.knife.visible = false;     // DAS: remove the scalpel once the bougie is in
+      CRIC.Cico && CRIC.Cico.ev('Bougie in the trachea, scalpel out');
       this.say('Scalpel out ✔ — bougie in place', 'Railroad the lubricated 6.0 cuffed tube over the bougie: hold ↓.', true);
     } else if (s.stage === 'tube') {
       if (s.u < this.TUBE_MIN) { this.warn('Not deep enough — the cuff is not fully in the trachea. ↓'); return; }
       if (s.u > this.TUBE_MAX) { this.warn('Too deep (bronchus). Pull the tube back (↑) to 5–8.5 cm.'); return; }
       s.stage = 'unbougie';
+      CRIC.Cico && CRIC.Cico.ev('Tube railroaded into the trachea');
       s.pullK = s.L - (s.u - 185);            // the pulling hand grips the bougie just outside the tube connector
       this.say('Tube in place ✔', 'Hold the tube and pull the bougie out: hold ↑.', true);
     } else if (s.stage === 'cuff') {
       s.stage = 'capno'; s.capT = 0;
+      CRIC.Cico && CRIC.Cico.ventilated();
       if (s.cuff < this.CUFF_MIN) s.errors.set('cuffLow', { text: `Cuff pressure too low (${s.cuff.toFixed(0)} cmH₂O): air leak`, minus: 10 });
       if (s.cuff > this.CUFF_MAX) s.errors.set('cuffHigh', { text: `Cuff pressure too high (${s.cuff.toFixed(0)} cmH₂O)`, minus: 10 });
       this.say('Ventilating…', 'Watch the capnography: a square wave means the tube is in the trachea.', true);
@@ -484,6 +487,7 @@ CRIC.Tube = {
     $('c3-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     this.say('Tube confirmed ✔', 'EtCO₂ trace present. Cricothyroidotomy complete.', true);
     this.render();
+    CRIC.Cico && CRIC.Cico.stepDone('tube', score, checks);
   },
 
   // ---------------------------------------------------------------------------------------------

@@ -31,7 +31,7 @@ CRIC.NECKS = {
   },
   obese: {
     label: 'Obese neck',
-    note: 'Thick soft tissue (about 2.5 cm). You may not feel the membrane at all — DAS then advises an 8–10 cm vertical midline incision and finger dissection (coming in a later step).',
+    note: 'Thick soft tissue (about 2.5 cm). You may not feel the membrane at all — DAS then advises an 8–10 cm vertical midline incision and finger dissection (button below the checklist).',
     ctm: { top: 5, bottom: -5, half: 9 },
     thyroid: { apexZ: 3, wingX: 21, wingZ: -16, top: 33, notchDepth: 7, notchHalf: 7 },
     tissue: 24,
@@ -78,15 +78,37 @@ CRIC.skinZ = (N, x, y) => {
   z += N.bump * Math.exp(-(x * x) / 140 - ((y - 24) ** 2) / 160);              // laryngeal prominence
   z -= 6 * Math.exp(-(x * x) / 200 - ((y - CRIC.A.neckBottom - 4) ** 2) / 60);  // sternal notch
   if (y > 50) z += 0.02 * (y - 50) ** 2;                                         // towards the chin
+  // An opened vertical incision (impalpable membrane, finger dissection): a trench down to the larynx.
+  const g = CRIC.woundAt(N, x, y);
+  if (g > 0) z -= g * CRIC.woundDepth(N);
   return z;
 };
+
+// The vertical incision (N.wound, set by dissect.js): { x, y0, y1, spread 0–1, depth 0–1 }.
+// woundAt → 0 outside the wound, 1 in the middle of its floor. The wound is spindle-shaped: widest in the
+// middle of its length, its width set by how far the fingers have spread the tissues.
+CRIC.woundHalf = (N) => 1.2 + 13 * N.wound.spread;                 // half-width (mm) at the middle
+CRIC.woundAt = (N, x, y) => {
+  const W = N.wound;
+  if (!W || W.y1 - W.y0 < 4) return 0;
+  const v = (2 * y - W.y0 - W.y1) / (W.y1 - W.y0);                  // −1 … 1 along the incision
+  if (Math.abs(v) >= 1) return 0;
+  const hw = CRIC.woundHalf(N) * Math.sqrt(1 - v * v);
+  const u = (x - W.x) / Math.max(0.5, hw);
+  return Math.abs(u) >= 1 ? 0 : 1 - u ** 4;
+};
+// How deep the floor of the wound is under the skin (mm): skin cut through, then the fat parted down to
+// about 3 mm over the larynx when fully dissected.
+CRIC.woundDepth = (N) => 1.5 + Math.max(0, N.tissue - 4.5) * N.wound.depth;
 
 // ---------------------------------------------------------------------------------------
 // What does a finger on the skin at (x, y) feel?  → { id, name, text, ok }
 // ---------------------------------------------------------------------------------------
 CRIC.feel = (N, x, y) => {
   const T = N.thyroid, C = N.ctm, A = CRIC.A, ax = Math.abs(x);
-  const deep = N.tissue > 15;                 // obese: landmarks blurred
+  // Obese: landmarks blurred — except on the floor of a fully dissected vertical incision.
+  const opened = N.wound && N.wound.depth >= 0.95 && CRIC.woundAt(N, x, y) > 0.2;
+  const deep = N.tissue > 15 && !opened;
   const r = (id, name, text, ok = false) => ({ id, name, text, ok });
   if (ax > 30) return r('lateral', 'Side of the neck', ax > 36 ? 'Sternocleidomastoid muscle. Too far to the side — come back to the midline.' : 'Soft tissue beside the larynx. Come back to the midline.');
   if (y > A.hyoidY + 4) return r('above', 'Above the hyoid', 'Floor of the mouth. Far too high.');
@@ -221,22 +243,26 @@ CRIC.buildNeck = (scene, N) => {
   group.add(parts.scm);
 
   // Skin: the front half of the neck, slightly translucent so X-ray mode can fade it.
+  // Colours per vertex, so an opened incision can show red (CRIC.updateSkin).
   const W = N.neckHalfWidth;
   parts.skin = surface((u, v) => {
     const x = (u - 0.5) * 2 * W * 0.999;
     const y = A.neckBottom + (A.neckTop - A.neckBottom) * v;
     return V(x, y, CRIC.skinZ(N, x, y));
-  }, 64, 70, new THREE.MeshStandardMaterial({ color: 0xe0ac8f, roughness: 0.6, transparent: true, opacity: 1, side: THREE.FrontSide }), true);
+  }, 96, 110, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.6, transparent: true, opacity: 1, side: THREE.FrontSide }), true);
   parts.skin.renderOrder = 10;
+  CRIC.paint(parts.skin.geometry, CRIC.SKIN);
 
   // Chin / jaw above, collarbones below — so it reads as a neck at a glance.
   const skinMat = parts.skin.material;
   const jaw = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), skinMat);
   jaw.scale.set(W * 1.05, 26, 60); jaw.position.set(0, A.neckTop + 14, CRIC.skinZ(N, 0, A.neckTop) - 52);
+  CRIC.paint(jaw.geometry, CRIC.SKIN);
   group.add(jaw); parts.jaw = jaw;
   for (const s of [-1, 1]) {
     const c = new THREE.CatmullRomCurve3([V(s * 10, A.neckBottom + 2, N.tissue - 6), V(s * 45, A.neckBottom + 6, N.tissue - 14), V(s * 85, A.neckBottom + 2, N.tissue - 30)]);
     const m = new THREE.Mesh(new THREE.TubeGeometry(c, 24, 7, 12), skinMat);
+    CRIC.paint(m.geometry, CRIC.SKIN);
     group.add(m);
   }
 
@@ -245,6 +271,32 @@ CRIC.buildNeck = (scene, N) => {
     group, parts,
     dispose() { scene.remove(group); group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); },
   };
+};
+
+CRIC.SKIN = 0xe0ac8f;
+// Give every vertex of a geometry one colour (the skin material uses vertex colours).
+CRIC.paint = (geo, hex) => {
+  const c = new THREE.Color(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
+};
+
+// Re-shape the skin after the wound changed (N.wound): heights from CRIC.skinZ, wound floor coloured red.
+CRIC.updateSkin = (neck, N) => {
+  const g = neck.parts.skin.geometry, P = g.attributes.position, C = g.attributes.color;
+  const skin = new THREE.Color(CRIC.SKIN), cut = new THREE.Color(0xb3333a), fat = new THREE.Color(0xe8c96a), q = new THREE.Color();
+  const deepFrac = N.wound ? Math.min(1, N.wound.depth * 1.4) : 0;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i);
+    P.setZ(i, CRIC.skinZ(N, x, y));
+    const w = N.wound ? CRIC.woundAt(N, x, y) : 0;
+    // Edge of the wound: yellow fat; floor: red (dark when only the skin is cut).
+    if (w > 0) q.copy(fat).lerp(cut, Math.min(1, w * 1.6) * (0.35 + 0.65 * deepFrac)).lerp(skin, w < 0.08 ? 0.6 : 0);
+    else q.copy(skin);
+    C.setXYZ(i, q.r, q.g, q.b);
+  }
+  P.needsUpdate = true; C.needsUpdate = true;
+  g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
 };
 
 // Landmark positions for labels (3D points).

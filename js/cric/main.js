@@ -3,6 +3,8 @@
 //   X-ray (see-through skin) and labels; palpation with your finger (mouse / touch):
 //   the "laryngeal handshake"; then mark where you would cut, and get feedback.
 // Step C2 (tab "2 - Scalpel"): the stab / rotate / pull, in scalpel.js.
+// Step C3 (tab "3 - Tube"): bougie, tube, cuff, capnography, in tube.js.
+// Step C4 (tab "4 - CICO"): the timed emergency (cico.js); impalpable membrane → dissect.js.
 
 window.CRIC = window.CRIC || {};
 
@@ -64,6 +66,8 @@ CRIC.Main = {
     this.ui();
     CRIC.Scalpel.init(this);
     CRIC.Tube.init(this);
+    CRIC.Dissect.init(this);
+    CRIC.Cico.init(this);
     this.loadNeck(this.state.neck);
     this.setPhase('find');
     this.setView(this.state.view, true);
@@ -85,13 +89,15 @@ CRIC.Main = {
   loadNeck(id) {
     if (this.neck) this.neck.dispose();
     this.state.neck = id;
-    this.N = CRIC.NECKS[id];
+    this.N = { ...CRIC.NECKS[id], id };     // a copy: the vertical incision (N.wound) is stored on it
     this.neck = CRIC.buildNeck(this.scene, this.N);
     this.state.felt = new Set();
     this.mark.visible = false;
     this.markPoint = null;
     CRIC.Scalpel.reset();
     if (CRIC.Tube.meshes) CRIC.Tube.reset();
+    if (CRIC.Dissect.line) CRIC.Dissect.reset();
+    this.showVertical();
     this.applyLook();
     this.buildLabels();
     this.updatePanel(null);
@@ -144,8 +150,10 @@ CRIC.Main = {
     document.querySelectorAll('#c-phase button').forEach((b) => b.onclick = () => this.setPhase(b.dataset.phase));
     $('c-tocut').onclick = () => this.setPhase('cut');
     $('c-totube').onclick = () => this.setPhase('tube');
+    $('c-tovert').onclick = () => { CRIC.Cico.toDissect(); this.setPhase('dissect'); };
     $('c-panel-toggle').onclick = () => document.body.classList.toggle('panel-min');
     window.addEventListener('keydown', (e) => {
+      if (CRIC.Cico.running) return;            // no X-ray / labels in the emergency
       if (e.key === 'x' || e.key === 'X') tog('xray')();
       if (e.key === 'l' || e.key === 'L') tog('labels')();
     });
@@ -154,7 +162,7 @@ CRIC.Main = {
     const el = this.renderer.domElement;
     const at = (e) => this.touchSkin(e.clientX, e.clientY);
     // In the scalpel and tube steps, the pointer drives the instrument instead (scalpel.js / tube.js).
-    const tool = () => ({ cut: CRIC.Scalpel, tube: CRIC.Tube })[this.state.phase];
+    const tool = () => this.activeTool();
     el.addEventListener('pointermove', (e) => { if (tool()) return tool().pointer('move', e); if (e.pointerType === 'mouse' || e.buttons) at(e); });
     el.addEventListener('pointerdown', (e) => { try { el.setPointerCapture(e.pointerId); } catch (err) { /* not a real pointer */ }
       if (tool()) return tool().pointer('down', e);
@@ -166,21 +174,41 @@ CRIC.Main = {
     el.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { this.finger.visible = false; } });
   },
 
-  // Part of the procedure: 'find' (palpate + mark), 'cut' (scalpel) or 'tube' (bougie, tube, cuff).
+  // The tool that the arrows / pad / dragging drive in the current part (none while palpating).
+  activeTool() { return ({ cut: CRIC.Scalpel, tube: CRIC.Tube, dissect: CRIC.Dissect })[this.state.phase] || null; },
+
+  // "Can't feel the membrane? Vertical incision" — for the obese neck, and always in the emergency
+  // (deciding whether you can feel it is part of the test).
+  showVertical() {
+    const b = document.getElementById('c-tovert');
+    if (b && this.N) b.hidden = !(this.N.tissue > 15 || CRIC.Cico.running);
+  },
+
+  // Part of the procedure: 'find' (palpate + mark), 'dissect' (vertical incision, impalpable membrane),
+  // 'cut' (scalpel), 'tube' (bougie, tube, cuff) or 'cico' (the emergency scenario's start page).
   setPhase(p) {
     const was = this.state.phase;
+    if (CRIC.Cico.after) CRIC.Cico.afterOff();
     if (was === 'cut' && p !== 'cut') CRIC.Scalpel.leave();
     if (was === 'tube' && p !== 'tube') CRIC.Tube.leave();
+    if (was === 'dissect' && p !== 'dissect') CRIC.Dissect.leave();
     this.state.phase = p;
     const $ = (id) => document.getElementById(id);
-    document.querySelectorAll('#c-phase button').forEach((b) => b.classList.toggle('on', b.dataset.phase === p));
+    [...document.body.classList].filter((c) => c.startsWith('ph-')).forEach((c) => document.body.classList.remove(c));
+    document.body.classList.add('ph-' + p);
+    document.querySelectorAll('#c-phase button').forEach((b) => b.classList.toggle('on', b.dataset.phase === p || (p === 'dissect' && b.dataset.phase === 'find')));
     $('c-find').hidden = p !== 'find';
     $('c-markbtn').hidden = p !== 'find';
+    $('c-dissec').hidden = p !== 'dissect';
     $('c-cutsec').hidden = p !== 'cut';
     $('c-cutbtns').hidden = p !== 'cut';
     $('c-tubesec').hidden = p !== 'tube';
-    $('c-sub').textContent = { find: 'step 1: find the membrane', cut: 'step 2: scalpel', tube: 'step 3: bougie & tube' }[p];
+    $('c-cicosec').hidden = p !== 'cico';
+    $('c-cico-start').hidden = p !== 'cico';
+    $('c-sub').textContent = { find: 'step 1: find the membrane', dissect: 'impalpable membrane: vertical incision', cut: 'step 2: scalpel',
+      tube: 'step 3: bougie & tube', cico: 'CICO emergency' }[p];
     this.setMode('feel');
+    this.showVertical();
     const sc = document.querySelector('#c-panel .c-scroll');
     if (p === 'cut') {
       CRIC.Scalpel.enter(); this.finger.visible = false;
@@ -188,9 +216,16 @@ CRIC.Main = {
     } else if (p === 'tube') {
       this.finger.visible = false; this.mark.visible = false;
       CRIC.Tube.enter();
-    } else { this.updatePanel(null); if (this.state.view === 'hand') this.setView('front'); }
+    } else if (p === 'dissect') {
+      this.finger.visible = false; this.mark.visible = false;
+      CRIC.Dissect.enter();
+    } else if (p === 'cico') {
+      this.finger.visible = false; this.mark.visible = false;
+      this.state.cut = false; this.applyLook(); this.setView('front');
+      sc.scrollTop = 0;
+    } else { this.updatePanel(null); if (this.state.view === 'hand' || this.state.view === 'tube') this.setView('front'); }
     // Scroll the panel so "You feel" and the checklist are in view.
-    if (p !== 'find') sc.scrollTop = document.getElementById('c-feel').offsetTop - sc.offsetTop - 28;
+    if (p !== 'find' && p !== 'cico') sc.scrollTop = document.getElementById('c-feel').offsetTop - sc.offsetTop - 28;
   },
 
   setMode(m) {
@@ -246,6 +281,7 @@ CRIC.Main = {
     const mm = (v) => `${Math.abs(v).toFixed(0)} mm`;
     $('c-res-text').innerHTML = `${j.verdict}<br><small>${mm(j.dy)} ${j.dy >= 0 ? 'above' : 'below'} and ${mm(j.dx)} to the ${j.dx >= 0 ? "patient's left" : "patient's right"} of the membrane centre.</small>`;
     this.setMode('feel');
+    CRIC.Cico.marked(j);
   },
 
   updatePanel(f) {
@@ -290,6 +326,8 @@ CRIC.Main = {
     this.lastT = now;
     CRIC.Scalpel.update(dt);
     CRIC.Tube.update(dt);
+    CRIC.Dissect.update(dt);
+    CRIC.Cico.update();
     // Glide the camera towards the chosen view.
     const k = 0.12;
     this.camAt.pos.lerp(this.camTo.pos, k);
