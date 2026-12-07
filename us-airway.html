@@ -33,7 +33,7 @@
     <div id="u-panel">
       <button id="u-panel-toggle" title="Hide / show this panel">&#9776;</button>
       <div class="u-scroll">
-        <div id="u-modes" class="u-tabs"><button data-mode="free">Free scan</button><button data-mode="find">Find the membrane</button></div>
+        <div id="u-modes" class="u-tabs"><button data-mode="free">Free scan</button><button data-mode="find">Find the membrane</button><button data-mode="tube">Tube check</button></div>
         <div id="u-freesec">
           <p class="u-muted">Move the probe and learn the pictures. The buttons under the screen jump to the classic views;
             <b>Labels</b> names what you see.</p>
@@ -47,6 +47,23 @@
             <b id="u-f-res-title"></b>
             <p id="u-f-res-text"></p>
             <div class="u-row3"><button id="u-f-show">&#129659; Show me</button><button id="u-f-again">&#8634; Again</button><button id="u-f-cric" title="Open the cricothyrotomy simulator with this mark">&#9986;&#65039; Cut here &rarr;</button></div>
+          </div>
+        </div>
+        <!-- U3: confirm the tube with ultrasound (js/us/tubecheck.js) -->
+        <div id="u-tubesec" hidden>
+          <p class="u-muted">Watch the neck while the tube goes in: trachea or oesophagus?</p>
+          <div class="u-row2"><span class="u-lab">Set up the probe</span></div>
+          <ol id="u-t-steps" class="u-steps"></ol>
+          <p id="u-t-hint" class="u-hint"></p>
+          <button id="u-t-go" class="u-big">&#9654; Intubate</button>
+          <div id="u-t-ask" hidden>
+            <div class="u-row3 u-ask"><button id="u-t-tr">Trachea</button><button id="u-t-oe">Oesophagus</button></div>
+            <button id="u-t-replay" class="u-link">&#8634; Watch it again (&minus;10)</button>
+          </div>
+          <div id="u-t-result" class="u-card" hidden>
+            <b id="u-t-res-title"></b>
+            <p id="u-t-res-text"></p>
+            <div class="u-row3"><button id="u-t-show">&#129659; Show me</button><button id="u-t-again">&#8634; Next patient</button></div>
           </div>
         </div>
       </div>
@@ -110,6 +127,7 @@
   <script src="js/us/engine.js"></script>
   <script src="js/us/airway-tissue.js"></script>
   <script src="js/us/find.js"></script>
+  <script src="js/us/tubecheck.js"></script>
   <script src="js/us/main.js"></script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {

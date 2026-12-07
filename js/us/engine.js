@@ -106,6 +106,14 @@ US.Engine = class {
             v = near ? 0.5 * Math.pow(0.6, Math.floor(k + 0.5) - 2) : 0;
           }
           v += 0.06 * US.hash3(p.x * 3, p.y * 3, d * 3 + frame * 0.37);
+          // "Snowstorm" (U3): a tube sliding through this air makes the air line flutter and throws bright,
+          // shimmering speckles below it for a moment. this.storm = { id, amount 0…1 } (null = calm).
+          const st = this.storm;
+          if (st && st.amount > 0 && this.airId === st.id) {
+            const hh = US.hash3(c, r, frame * 1.91), below = d - airAt;
+            if (below < 0.6) v *= 1 + st.amount * (hh - 0.5) * 1.4;                    // the line flickers
+            else if (hh > 0.86) v += st.amount * 0.8 * Math.exp(-below / 5);         // fine sparkles just below it
+          }
         } else {
           id = this.tissueAt(p);
           const t = T[id];

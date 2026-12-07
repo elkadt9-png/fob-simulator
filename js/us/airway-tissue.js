@@ -19,6 +19,7 @@ US.AT = {
   GEL: 0, SKIN: 1, FAT: 2, STRAP: 3, SOFT: 4, THYROIDC: 5, CRICOID: 6, RING: 7, CTM: 8, AIR: 9, GLAND: 10,
   SCM: 11, CAROTID: 12, IJV: 13, OESO: 14, OESOM: 15, HYOID: 16, THM: 17, PREEPI: 18, CORD: 19, VERT: 20,
   ANNULAR: 21, WALL: 22, PARAG: 23, LONGUS: 24, EPI: 25,
+  OAIR: 26,       // U3: air in the oesophagus around a misplaced tube (the second air line of the "double tract")
 };
 US.AIRWAY_TISSUES = (() => {
   const T = [];
@@ -52,6 +53,7 @@ US.AIRWAY_TISSUES = (() => {
   add(A.ANNULAR,  { echo: 0.60, speckle: 0.5, Z: 1.70 });
   add(A.PARAG,    { echo: 0.58, speckle: 0.8, Z: 1.55 });
   add(A.LONGUS,   { echo: 0.38, speckle: 0.7, Z: 1.70 });
+  add(A.OAIR,     { echo: 0,    kind: 'air', Z: 0.0004, label: 'Air in the oesophagus' });
   return T;
 })();
 
@@ -121,8 +123,16 @@ US.airwayTissue = (N) => {
 
     // Oesophagus: behind the trachea, a little to the patient's LEFT, below the cricoid.
     if (y < A.cricoidBottom + 2) {
-      const ox = (x - 9) / 9, oz = (z + 27) / 4.5, oe = ox * ox + oz * oz;
-      if (oe < 1) return oe < 0.08 ? I.OESOM : I.OESO;   // dark muscular wall, bright collapsed lumen in the middle
+      // U3: a tube in the oesophagus (N.tube set by js/us/tubecheck.js) opens it up into a round tube with AIR
+      // inside, wherever the tube tip has already passed → a second bright air line beside the trachea.
+      const tb = N.tube;
+      if (tb && tb.where === 'oeso' && y > tb.tipY) {
+        const ox = (x - 11) / 8.5, oz = (z + 26) / 7, oe = ox * ox + oz * oz;
+        if (oe < 1) return oe < 0.42 ? I.OAIR : I.OESO;
+      } else {
+        const ox = (x - 9) / 9, oz = (z + 27) / 4.5, oe = ox * ox + oz * oz;
+        if (oe < 1) return oe < 0.08 ? I.OESOM : I.OESO;   // dark muscular wall, bright collapsed lumen in the middle
+      }
     }
 
     if (y < A.cricoidBottom) {

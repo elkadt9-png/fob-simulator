@@ -5,7 +5,7 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v20';
+const CACHE = 'fob-sim-v21';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
@@ -16,7 +16,7 @@ const FILES = [
   './cric-manual.html', './cric-anatomy.html', './cric-quiz.html', './js/quiz.js', './js/cric/quiz-data.js',
   './img/cric/front-skin.jpg', './img/cric/front-xray.jpg', './img/cric/oblique-xray.jpg', './img/cric/female-xray.jpg',
   './img/cric/obese-skin.jpg', './img/cric/side-male.jpg', './img/cric/side-obese.jpg',
-  './us-airway.html', './css/us.css', './js/us/engine.js', './js/us/airway-tissue.js', './js/us/find.js', './js/us/main.js',
+  './us-airway.html', './css/us.css', './js/us/engine.js', './js/us/airway-tissue.js', './js/us/find.js', './js/us/tubecheck.js', './js/us/main.js',
   './js/menu.js', './js/main.js',
   './manual.html', './anatomy.html', './css/pages.css',
   './img/manual/screen-computer.jpg', './img/manual/screen-phone.jpg',

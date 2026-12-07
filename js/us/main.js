@@ -54,6 +54,7 @@ US.Main = {
     this.buildProbe();
     this.ui();
     US.Find.init(this);
+    US.TubeCheck.init(this);
     this.loadNeck(this.state.neck);
     this.setMode('free');
     this.setView(this.state.view);
@@ -83,6 +84,7 @@ US.Main = {
     if (old) { Object.assign(this.eng.probe, old); this.eng.gain = this.gainKeep || 1; }
     if (id === 'obese' && this.eng.depth < 40) this.eng.depth = 40;   // deeper picture for the thick neck
     if (US.Find.active) US.Find.reset();   // a new neck = a new attempt
+    if (US.TubeCheck.active) US.TubeCheck.reset();
     this.applyLook();
     document.querySelectorAll('#u-necks button').forEach((b) => b.classList.toggle('on', b.dataset.neck === id));
     this.dirty = true;
@@ -90,31 +92,35 @@ US.Main = {
   },
 
   // While the "find the membrane" task runs, labels and X-ray are off (they would give the answer away).
-  xrayOn() { return this.state.xray && !US.Find.locked(); },
-  labelsOn() { return this.state.labels && !US.Find.locked(); },
+  locked() { return US.Find.locked() || US.TubeCheck.locked(); },
+  xrayOn() { return this.state.xray && !this.locked(); },
+  labelsOn() { return this.state.labels && !this.locked(); },
 
   applyLook() {
     const skin = this.neck.parts.skin.material, xray = this.xrayOn();
     skin.opacity = xray ? 0.16 : 1;
     skin.depthWrite = !xray;
     skin.needsUpdate = true;
-    document.body.classList.toggle('u-locked', US.Find.locked());
+    document.body.classList.toggle('u-locked', this.locked());
     document.getElementById('u-xray').classList.toggle('on', xray);
     document.getElementById('u-labels').classList.toggle('on', this.labelsOn());
     document.getElementById('u-plane3d').classList.toggle('on', this.state.plane3d);
     if (this.planeMesh) this.planeMesh.visible = this.state.plane3d;
+    if (US.TubeCheck.mesh) US.TubeCheck.mesh.visible = US.TubeCheck.showMesh && xray;   // U3: the tube, with X-ray
   },
 
-  // Free scan  ↔  Find the membrane.
+  // Free scan  ↔  Find the membrane (U2)  ↔  Tube check (U3).
   setMode(mode) {
     this.mode = mode;
-    const find = mode === 'find';
-    document.body.classList.toggle('u-find', find);
+    const find = mode === 'find', tube = mode === 'tube';
+    document.body.classList.toggle('u-find', find || tube);    // (hides the teaching presets)
     document.querySelectorAll('#u-modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
-    document.getElementById('u-freesec').hidden = find;
+    document.getElementById('u-freesec').hidden = find || tube;
     document.getElementById('u-findsec').hidden = !find;
-    document.querySelector('.u-title small').textContent = find ? 'find the membrane' : 'free scanning';
+    document.getElementById('u-tubesec').hidden = !tube;
+    document.querySelector('.u-title small').textContent = find ? 'find the membrane' : tube ? 'tube check' : 'free scanning';
     if (find) US.Find.reset(); else US.Find.stop();
+    if (tube) US.TubeCheck.reset(); else US.TubeCheck.stop();
     this.applyLook();
     this.dirty = true;
   },
@@ -184,7 +190,7 @@ US.Main = {
     document.querySelectorAll('#u-necks button').forEach((b) => b.onclick = () => this.loadNeck(b.dataset.neck));
     document.querySelectorAll('[data-view]').forEach((b) => b.onclick = () => this.setView(b.dataset.view));
     const tog = (k) => () => {
-      if (US.Find.locked() && (k === 'xray' || k === 'labels')) return;   // not during the task
+      if (this.locked() && (k === 'xray' || k === 'labels')) return;   // not during a task
       this.state[k] = !this.state[k]; this.applyLook(); this.savePrefs(); this.dirty = true; };
     $('u-xray').onclick = tog('xray');
     $('u-labels').onclick = tog('labels');
@@ -193,7 +199,7 @@ US.Main = {
     $('u-untilt').onclick = () => { this.eng.probe.tilt = 0; this.dirty = true; };
     $('u-presets').innerHTML = this.PRESETS.map((p, i) => `<button data-p="${i}">${p.name}</button>`).join('');
     document.querySelectorAll('#u-presets button').forEach((b) => b.onclick = () => {
-      if (this.mode === 'find') return;
+      if (this.mode !== 'free') return;
       const p = this.PRESETS[+b.dataset.p];
       Object.assign(this.eng.probe, { x: p.x, y: p.y, rot: p.rot, tilt: 0 });
       // Transverse teaching views: lean the beam so it goes straight back (not along the sloping skin).
@@ -295,6 +301,7 @@ US.Main = {
     const now = performance.now(), dt = Math.min(0.05, (now - this.lastT) / 1000);
     this.lastT = now;
     for (const k of this.keys) this.move(k, dt);
+    US.TubeCheck.tick(dt);
     // Redraw the ultrasound picture when something changed, and a few times a second anyway (live noise).
     if (this.dirty || now - (this.lastUs || 0) > 130) {
       this.drawUs();
@@ -355,5 +362,6 @@ US.Main = {
     document.getElementById('u-depth').textContent = (eng.depth / 10).toFixed(1);
     document.getElementById('u-gain').textContent = Math.round(eng.gain * 50);
     US.Find.update();
+    US.TubeCheck.update();
   },
 };

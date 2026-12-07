@@ -152,3 +152,25 @@ body.u-find #u-img { cursor: crosshair; }
   .u-steps li { padding-left: 24px; }
   .u-steps li::before { width: 17px; height: 17px; }
 }
+
+/* ---------- Tube check (U3) ---------- */
+.u-tabs { flex-wrap: wrap; }
+.u-tabs button { flex: 1 1 auto; }
+.u-big { display: block; width: 100%; margin: 6px 0; padding: 8px; font-size: 14px; font-weight: 600; }
+.u-big[hidden] { display: none; }
+.u-big:disabled { opacity: 0.4; cursor: default; }
+.u-ask { margin: 6px 0 2px; }
+.u-ask button { flex: 1; font-size: 14px; padding: 8px 6px; font-weight: 600; }
+.u-link { background: none !important; border: 0 !important; color: #8fc9ff; font-size: 12px; padding: 4px 0; cursor: pointer; }
+@media (max-height: 500px) {
+  .u-big, .u-ask button { font-size: 12px; padding: 5px; }
+}
+@media (max-height: 500px) {
+  .u-tabs { flex-wrap: nowrap; margin-right: 34px; }
+  .u-tabs button { font-size: 10.5px; padding: 3px 4px; line-height: 1.15; }
+}
+@media (max-height: 500px) {
+  #u-panel { width: min(250px, calc(100% - 14px)); }
+  .u-scroll { overflow-x: hidden; }
+  .u-tabs button { flex: 1 1 0; min-width: 0; white-space: normal; }
+}
