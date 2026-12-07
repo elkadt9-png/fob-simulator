@@ -38,7 +38,7 @@
   <div id="help">
     <b>Shift</b> tip up &nbsp;·&nbsp; <b>Ctrl</b> tip down &nbsp;·&nbsp;
     <b>&uarr;/&darr;</b> advance/withdraw &nbsp;·&nbsp;
-    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>L</b> labels &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu &nbsp;·&nbsp; <b>F</b> fibre look
+    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>L</b> labels &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu &nbsp;·&nbsp; <b>V</b> sound on/off &nbsp;·&nbsp; <b>F</b> fibre look
     &nbsp;·&nbsp; <b>S</b> (hold) suction<span class="awake-inline"> &nbsp;·&nbsp; <b>A</b> spray lidocaine</span>
   </div>
 
@@ -61,6 +61,8 @@
   <button id="menu-btn" type="button">&#9776; Menu</button>
   <!-- Labels on / off (also the L key) -->
   <button id="labels-btn" type="button">&#127991; Labels</button>
+  <!-- Sound + vibration on / off (also the V key) — fx.js -->
+  <button id="sound-btn" type="button">&#128266;</button>
 
   <!-- Reading pages (docs.js). Computer: strip of side tabs on the right edge.
        Touch screens: a small row under Menu / Reset. Each opens the slide-in panel below. -->
@@ -199,6 +201,7 @@
   <script src="js/scopeview.js"></script>
   <script src="js/effects.js"></script>
   <script src="js/awake.js"></script>
+  <script src="js/fx.js"></script>
   <script src="js/contact.js"></script>
   <script src="js/labels.js"></script>
   <script src="js/session.js"></script>

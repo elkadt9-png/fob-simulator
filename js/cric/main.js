@@ -263,6 +263,9 @@ CRIC.Main = {
     this.finger.visible = true;
     if (this.state.phase === 'cut') return;   // in the scalpel step the "You feel" box describes the blade
     const f = CRIC.feel(this.N, h.point.x, h.point.y);
+    // A landmark comes under the finger: tiny tick + buzz (fx.js).
+    if (f.id !== this.lastFeel && /^(hyoid|thyroid|notch|cricoid|ctm|ctmDeep)$/.test(f.id)) FX.tick();
+    this.lastFeel = f.id;
     this.HANDSHAKE.forEach((s, i) => { if (s.ids.includes(f.id)) this.state.felt.add(i); });
     if (f.id === 'ctmDeep') this.state.felt.add(3);
     this.updatePanel(f);
@@ -276,6 +279,7 @@ CRIC.Main = {
     this.mark.visible = true;
     this.markPoint = p.clone();   // the scalpel step starts here
     const j = CRIC.judgeSite(this.N, p.x, p.y);
+    if (j.inCtm) FX.good(); else FX.wrong();
     const $ = (id) => document.getElementById(id);
     $('c-result').hidden = false;
     $('c-result').className = 'c-card ' + (j.inCtm ? 'good' : 'bad');

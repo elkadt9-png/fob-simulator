@@ -117,7 +117,7 @@ US.Find = {
     // membrane before the thyroid cartilage — they only count after it).
     const last = this.tech === 'taca' ? this.stepI : T.steps.length - 1;
     for (let i = this.stepI; i <= last && i < T.steps.length; i++) {
-      if (seen(T.steps[i].id)) { this.got.add(T.steps[i].id); this.stepI = i + 1; this.paint(); break; }
+      if (seen(T.steps[i].id)) { this.got.add(T.steps[i].id); this.stepI = i + 1; this.paint(); FX.tick(); break; }   // tick + buzz (fx.js)
     }
     // Clock.
     document.getElementById('u-f-time').textContent = this.clock((performance.now() - this.t0) / 1000);
@@ -173,6 +173,7 @@ US.Find = {
     score += sp;
     lines.push(`${sp === 10 ? '✔' : '•'} Time ${this.clock(secs)} (${sp}/10: under 0:45 = 10, under 1:30 = 5)`);
     if (N.tissue > 15 && inCtm) lines.push('This membrane cannot be felt through the fat: ultrasound found it.');
+    if (inCtm) FX.success(); else FX.fail();
     const best = this.saveBest(score);
     document.getElementById('u-f-time').textContent = this.clock(secs);   // the clock stops at the mark
 

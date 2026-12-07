@@ -199,6 +199,7 @@ CRIC.Dissect = {
     if (W.depth >= 1) {
       this.s.stage = 'feel';
       this.s.fy = Math.max(W.y0 + 6, Math.min(W.y1 - 6, this.s.fy));
+      FX.tick(); FX.buzz(60);
       this.say('Larynx under your finger ✔', 'Now identify it: slide your finger along the wound (↑ ↓) — thyroid cartilage above, cricoid ring below, the membrane between. Hold the larynx steady with the other hand.', true);
       this.feelHere();
       CRIC.Cico && CRIC.Cico.ev('Larynx exposed');
@@ -223,6 +224,8 @@ CRIC.Dissect = {
   feelAt() { return CRIC.feel(this.main.N, this.s.fx, this.s.fy); },
   feelHere() {
     const f = this.feelAt(), W = this.main.N.wound;
+    if (f.id !== this.lastFeel && /^(thyroid|notch|cricoid|ctm|ctmDeep)$/.test(f.id)) FX.tick();   // landmark under the finger
+    this.lastFeel = f.id;
     let text = f.text;
     if (f.ok) text = 'The soft gap between the thyroid cartilage and the cricoid. This is it: press Here (Space).';
     else if (this.s.fy >= W.y1 - 4.5 && !/thyro|hyoid|above|notch/.test(f.id)) text += ' You are at the TOP of the wound: hold ↑ to extend the incision upward.';
@@ -276,6 +279,7 @@ CRIC.Dissect = {
     $('c4-next').hidden = !!(CRIC.Cico && CRIC.Cico.running);
     document.body.classList.remove('panel-min');
     $('c4-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (j.inCtm) FX.good(); else FX.wrong();
     this.say(j.inCtm ? 'Membrane found ✔' : 'Site chosen', j.inCtm ? 'Keep your finger on it. Next: the scalpel stab, through the membrane in the wound.' : 'Next: the scalpel.', j.inCtm);
     this.render();
     if (CRIC.Cico && CRIC.Cico.running) CRIC.Cico.stepDone('dissect', score, checks);

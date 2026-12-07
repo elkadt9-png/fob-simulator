@@ -77,6 +77,7 @@ window.QUIZ = {
     this.state = 'shown';
     const { q, opts } = this.cur, ok = opts[k].ok;
     if (ok) this.right++;
+    if (window.FX) { if (ok) FX.good(); else FX.wrong(); }      // fx.js
     this.log.push({ q, chosen: opts[k].t, ok });
     this.box.querySelectorAll('.qz-opt').forEach((b, j) => {
       b.disabled = true;
@@ -105,6 +106,7 @@ window.QUIZ = {
     const full = n === this.bank.questions.length;           // a full round counts for the best score
     const before = this.best();
     if (full && (before == null || pct > before)) this.saveBest(pct);
+    if (window.FX) { if (pct >= 75) FX.success(); else FX.chime(); }
     const grade = pct >= 90 ? 'Excellent' : pct >= 75 ? 'Good' : pct >= 50 ? 'Getting there' : 'Read the guide and try again';
     const missed = this.log.filter((l) => !l.ok).map((l) => l.q);
     this.box.innerHTML = `

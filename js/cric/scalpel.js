@@ -215,17 +215,18 @@ CRIC.Scalpel = {
     }
     const tipZ = this.tipZ(), b = this.barrier();
     if (b) {
-      if (tipZ <= b.z) { s.depth = this.skinAt() - b.z; this.error(b.id, b.title, 10); this.say(b.title, b.text); if (d > 0) this.warn(b.title + ' — pull back (↑)'); }
+      if (tipZ <= b.z) { if (d > 0 && FX.throttle('blade', 700)) FX.bump(0.9); s.depth = this.skinAt() - b.z; this.error(b.id, b.title, 10); this.say(b.title, b.text); if (d > 0) this.warn(b.title + ' — pull back (↑)'); }
       else this.say('Skin and soft tissue…', `${s.depth.toFixed(0)} mm in.`);
     } else {
       const zm = this.membraneZ(), zStop = this.backWallZ() + 1;
       if (tipZ <= zStop) {
         s.depth = this.skinAt() - zStop;
         this.error('backwall', 'Hit the back wall of the airway (too deep)', 25);
+        if (d > 0 && FX.throttle('blade', 700)) FX.bump(0.9);
         this.say('Scraping the back wall!', 'TOO DEEP: the tip is on the posterior wall (the oesophagus is behind it). Pull back a little (↑).');
         if (d > 0) this.warn('Too deep — back wall! Pull back (↑)');
       } else if (this.inAirway()) {
-        if (!before) { this.flash(); this.clearWarn(); CRIC.Cico && CRIC.Cico.ev('Through the membrane (pop)'); }
+        if (!before) { FX.pop(); this.flash(); this.clearWarn(); CRIC.Cico && CRIC.Cico.ev('Through the membrane (pop)'); }
         this.say(tipZ < zm - 12 ? 'Deep — careful!' : 'Pop! — through the membrane ✔',
           tipZ < zm - 12 ? 'Well into the airway; any deeper hits the back wall. Now turn the blade clockwise: hold →.'
             : 'You feel the give: the tip is in the airway. Stop pushing. Now turn the blade clockwise: hold →.', true);

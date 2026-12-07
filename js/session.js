@@ -43,17 +43,21 @@ FOB.Session = {
     this.started = false;
     this.done = false;
     this.endTimer = null;
+    this.passedCords = false;
     this.hide();
   },
 
   update(dt, scope) {
     if (!this.started && scope.insertionDepth !== null) this.started = true;
     if (this.started && !this.done) this.time += dt;
+    // Through the vocal cords for the first time: a soft chime.
+    if (!this.passedCords && /^(Subglottis|Trachea)/.test(scope.location || '')) { this.passedCords = true; FX.chime(); }
     // Goal: the tip reaches the carina (or slips past it into a main bronchus).
     if (!this.done && /^(Carina|Right main|Left main)/.test(scope.location || '')) {
       this.done = true;
       this.endTimer = this.END_DELAY;
       FOB.Awake.say('Carina reached ✔', 'ok');
+      FX.success();
     }
     if (this.endTimer !== null) {
       this.endTimer -= dt;

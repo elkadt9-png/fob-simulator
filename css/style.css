@@ -513,6 +513,26 @@ body.touch.awake #t-spray {
 /* Touch: under the Reset button */
 body.touch #labels-btn { top: calc(max(10px, env(safe-area-inset-top)) + 48px); right: calc(14px + env(safe-area-inset-right)); padding: 7px 12px; font-size: 13px; }
 
+/* Sound on / off (sound.js): left of the Labels button */
+#sound-btn {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: calc(222px + env(safe-area-inset-right));
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  z-index: 3;
+}
+#sound-btn:hover { border-color: rgba(255, 255, 255, 0.7); }
+#sound-btn.off { opacity: 0.6; }
+body.touch #sound-btn { right: calc(212px + env(safe-area-inset-right)); padding: 9px 12px; }   /* touch: left of Menu */
+body.menu-open #sound-btn { display: none !important; }
+
 #labels { position: fixed; inset: 0; pointer-events: none; z-index: 2; display: none; }
 #labels > div { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
 #labels .lm-dot {

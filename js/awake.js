@@ -71,6 +71,7 @@ FOB.Awake = {
   spray(scope) {
     if (!this.active) return;
     this.mg += this.SPRAY_MG;
+    FX.spray();
     const z = this.zoneOf(scope.location);
     if (this.mistEl) { this.mistEl.classList.remove('puff'); void this.mistEl.offsetWidth; this.mistEl.classList.add('puff'); }
     if (!z || scope.insertionDepth === null) { this.say('Spray — but the tip is outside the patient', 'info'); return; }
@@ -121,11 +122,13 @@ FOB.Awake = {
       this.shake = 1;
       this.closure = 1;                    // cords snap shut
       FOB.Effects.splash(0.3);             // secretions on the lens
+      FX.cough();
       this.say('Patient COUGHS — spray lidocaine (A) before going further', 'warn');
     } else if (kind === 'gag') {
       this.gags++;
       this.shake = 0.8;
       FOB.Effects.splash(0.15);
+      FX.gag();
       this.say('Patient GAGS — numb the pharynx (A)', 'warn');
     } else {
       this.shake = 0.35;

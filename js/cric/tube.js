@@ -256,11 +256,12 @@ CRIC.Tube = {
         const back = S.skinAt() - (S.backWallZ() + 1);     // straight in: the back wall is this far from the skin
         if (s.L >= back) {
           s.L = back;
+          if (FX.throttle('bougie', 700)) FX.bump(0.8);
           if (!s.errors.has('back')) s.errors.set('back', { text: 'Pushed the bougie straight into the back wall', minus: 10 });
           this.say('Hold-up — back wall!', 'Don\'t force it. The bougie must be turned to run DOWN the trachea: hold → (tilt toward the feet).');
           this.warn('Back wall — stop pushing. Tilt toward the feet (→)');
         } else if (this.inAirway()) {
-          if (!was) this.flash();
+          if (!was) { this.flash(); FX.tick(); }
           this.say('In the airway ✔', 'The bougie tip is through the opening. Now tilt it toward the FEET: hold →.', true);
         } else this.say('Sliding along the blade…', `${s.L.toFixed(0)} mm in. Keep going (↓).`);
       } else {
@@ -272,9 +273,11 @@ CRIC.Tube = {
       s.L = Math.max(t0 + 2, Math.min(this.BOUGIE_MAX, L));
       const rings = Math.max(0, Math.min(CRIC.A.rings, Math.floor((s.L - t0) / (CRIC.A.ringH + CRIC.A.ringGap))));
       if (s.L >= this.BOUGIE_MAX) {
+        if (!s.holdup) { FX.bump(1); FX.buzz(160); }       // distal hold-up: a firm stop
         s.holdup = true;
         this.say('Hold-up ✔ (carina / main bronchus)', 'A distal hold-up confirms the bougie is in the airway. Don\'t push further. Press Done (Space).', true);
       } else if (rings > s.rings) {
+        FX.click();                                      // a tracheal ring under the bougie tip
         this.say(`Click… click… — tracheal rings (${rings}) ✔`, `Feeling the rings confirms the trachea. ${(s.L / 10).toFixed(1)} cm in` + (s.L >= this.BOUGIE_MIN ? ' — enough: press Done (Space).' : ' — keep advancing to 10–15 cm.'), true);
       } else if (s.L >= this.BOUGIE_MIN) {
         this.say(`${(s.L / 10).toFixed(1)} cm in ✔`, 'Deep enough (10–15 cm). Press Done (Space): the scalpel comes out.', true);
@@ -324,6 +327,7 @@ CRIC.Tube = {
 
   setCuff(v) {
     const s = this.s;
+    if (v > s.cuff && FX.throttle('cuff', 230)) FX.hiss();     // air going into the cuff
     s.cuff = Math.max(0, Math.min(60, v));
     const c = s.cuff;
     if (c < this.CUFF_MIN) this.say(`Cuff ${c.toFixed(0)} cmH₂O`, 'Too low — air will leak around the tube. Inflate more (↑).');
@@ -477,6 +481,7 @@ CRIC.Tube = {
     add(true, 'Capnography confirms tracheal placement');
     checks.push({ ok: null, text: 'Next in real life: secure the tube, ventilate, check chest rise and SpO₂, plan for review by ENT/surgery.' });
     score = Math.max(0, score);
+    if (!(CRIC.Cico && CRIC.Cico.running)) { if (score >= 70) FX.success(); else FX.fail(); }   // (the emergency has its own end sound)
     const $ = (id) => document.getElementById(id);
     $('c3-result').hidden = false;
     $('c3-result').className = 'c-card ' + (score >= 70 ? 'good' : 'bad');

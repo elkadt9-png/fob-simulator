@@ -8,6 +8,7 @@
 //                (sooner in the nose — turbinates bleed easily). Counted for the end screen.
 //   COUNT      — the readout shows how many times the wall was hit and how many injuries.
 //   Phones     — a short buzz on contact (Android only; iPhones don't allow web pages to vibrate).
+//   SOUND      — a soft thud on contact; a wet squish when the mucosa bleeds (fx.js; 🔔 button or V to mute).
 //
 // It only reads the scope's "pressure" (0 = free / gliding along, 1 = pushing straight into it).
 // Every number is in FOB.config.contact (config.js) and is an ASSUMPTION — see CLAUDE.md.
@@ -47,7 +48,7 @@ FOB.Contact = {
     if (pushing) {
       if (!this.touching && this.freeTime > 0.3) {
         this.contacts++;
-        if (navigator.vibrate) navigator.vibrate(25);
+        FX.bump(p);                                                 // thud + short buzz (fx.js)
         if (this.msgCooldown <= 0 && !FOB.Awake.active) {          // awake: the patient's reaction says it
           FOB.Awake.say(scope.contactWith === 'epiglottis'
             ? 'Tip against the epiglottis — withdraw a little and go underneath it'
@@ -77,6 +78,7 @@ FOB.Contact = {
       this.push = 0;
       this.cooldown = 3;
       FOB.Effects.splash(C.bleedAmount, 'blood');
+      FX.squish();
       FOB.Awake.say(nose
         ? 'Nosebleed — the turbinate was injured. Steer away from the walls.'
         : 'Mucosal injury — bleeding. Don’t push against the wall.', 'warn');

@@ -133,12 +133,13 @@ FOB.Main = {
         if (FOB.Main.mouseSuction) cmd.suction = true;
         scope.update(dt, cmd);
         FOB.Effects.update(dt, scope, cmd.suction);
+        FX.suction(!!cmd.suction);                 // hiss + gurgle while suction is held (fx.js)
         FOB.Awake.update(dt, scope);
         FOB.Contact.update(dt, scope);
         FOB.Session.update(dt, scope);
         FOB.Hud.update(scope);
         FOB.Touch.update(scope);
-      }
+      } else FX.suction(false);                    // menu / end screen / reading page: stop the suction sound
       if (scope) { scope.applyToCamera(camera); FOB.Awake.applyShake(camera); FOB.Labels.update(dt, camera); }
       FOB.ScopeView.render(scene, camera); // (shows the case behind the menu, too)
     });

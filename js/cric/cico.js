@@ -172,7 +172,7 @@ CRIC.Cico = {
     const r = this.r;
     if (!r || r.hr < 1 || now < this.nextBeat) return;
     this.nextBeat = now + 60000 / Math.max(30, r.hr);
-    if (this.muted || !this.ac || document.hidden) return;
+    if (this.muted || FX.muted || !this.ac || document.hidden) return;   // also silent when all sound is off (fx.js)
     const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
     o.type = 'sine';
     o.frequency.value = 260 + 6.2 * Math.max(20, Math.min(100, r.spo2));    // ≈ 880 Hz at 100 %, lower as it falls
@@ -226,6 +226,7 @@ CRIC.Cico = {
       '<p class="c-muted">Next in real life: secure the tube, check bilateral chest rise and SpO₂, call for surgical (ENT) help, ' +
       'and document. Debrief the team.</p>';
     $('c-cico-end').hidden = false;
+    if (score >= 70 && r.arrestAt === null) FX.success(); else FX.fail();
     this.running = false;
     this.after = true;
     document.body.classList.remove('cico-run');
