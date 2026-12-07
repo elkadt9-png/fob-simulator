@@ -1,0 +1,102 @@
+/* us.css — look of the ultrasound simulator pages (same dark style as the other simulators).
+   Layout: top bar; LEFT = 3D neck with the probe; RIGHT = ultrasound screen + controls. */
+
+html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; background: #101418;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #e6e8ea;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+button, .u-btn {
+  font: 14px inherit; font-family: inherit; color: #dfe6ec; cursor: pointer; text-decoration: none; white-space: nowrap;
+  background: rgba(30, 36, 42, 0.9); border: 2px solid #3a444e; border-radius: 10px; padding: 6px 11px;
+  touch-action: manipulation;
+}
+button:hover, .u-btn:hover { border-color: #9fe39f; color: #fff; }
+button.on { background: #2f5a35; border-color: #9fe39f; color: #fff; }
+button.held { background: #3d6b44; border-color: #9fe39f; }
+
+/* Top bar */
+#u-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 5; height: 52px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px;
+  padding: max(8px, env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  background: #12171c; border-bottom: 1px solid #262e36;
+}
+.u-title { font-weight: 700; font-size: 17px; margin-right: auto; white-space: nowrap; }
+.u-title small { font-weight: 400; color: #9aa3ab; font-size: 13px; margin-left: 6px; }
+.u-group { display: flex; gap: 4px; }
+
+/* Left: 3D */
+#u-3d { position: fixed; left: 0; top: 52px; bottom: 0; width: 40%; }
+#u-3d canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#u-3d-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: #8b959e; pointer-events: none; }
+
+/* Right: screen + controls */
+#u-right {
+  position: fixed; right: 0; top: 52px; bottom: 0; width: 60%;
+  display: flex; flex-direction: column; gap: 8px; box-sizing: border-box;
+  padding: 10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 6px;
+}
+#u-screen { flex: 1; min-height: 0; display: flex; gap: 12px; background: #000; border: 1px solid #262e36; border-radius: 14px; padding: 10px; }
+#u-imgbox { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-start; justify-content: center; }
+#u-img { display: block; image-rendering: auto; background: #000; }
+#u-marker {      /* the probe's orientation marker shows at the top LEFT of the picture */
+  position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #5fd0ff; box-shadow: 0 0 6px #5fd0ff;
+}
+#u-scale { position: absolute; top: 0; font-size: 11px; color: #9aa3ab; }
+#u-scale span { position: absolute; left: 0; transform: translateY(-50%); white-space: nowrap; }
+#u-scale span::before { content: ""; display: inline-block; width: 7px; height: 1px; background: #9aa3ab; vertical-align: middle; margin-right: 3px; }
+#u-lbls { position: absolute; inset: 0; pointer-events: none; }
+.u-lbl-tag {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  background: rgba(10, 12, 14, 0.72); border: 1px solid rgba(255, 220, 120, 0.7); color: #ffe7a6;
+}
+.u-lbl-tag.key { border-color: #9fe39f; color: #c8f5c8; }
+#u-info { width: 150px; flex: none; font-size: 13px; line-height: 1.5; color: #dfe6ec; }
+#u-info b { color: #fff; }
+.u-muted { color: #8b959e; font-size: 12.5px; }
+
+#u-ctrl { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.u-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+#u-presets { gap: 5px; }
+#u-presets button { font-size: 12.5px; padding: 4px 9px; }
+#u-pad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 40px); gap: 4px; }
+#u-pad button { padding: 0; font-size: 16px; }
+.u-col { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.u-pair { display: flex; gap: 4px; }
+.u-pair button { flex: 1; padding: 5px 9px; }
+.u-lbl { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #8b959e; text-align: center; }
+
+#loading { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 18px; z-index: 9; }
+#rotate-hint { display: none; }
+
+/* Smaller screens (tablets in portrait, small laptops) */
+@media (max-width: 1100px) {
+  .u-title small { display: none; }
+  #u-info { width: 120px; font-size: 12px; }
+}
+/* Phones held sideways */
+@media (max-height: 500px) {
+  #u-top { height: 42px; gap: 6px; padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
+  #u-3d, #u-right { top: 42px; }
+  .u-title { font-size: 14px; }
+  button, .u-btn { font-size: 12px; padding: 3px 7px; border-radius: 8px; }
+  #u-right { padding-top: 5px; gap: 5px; padding-bottom: calc(5px + env(safe-area-inset-bottom)); }
+  #u-screen { padding: 5px; gap: 6px; }
+  #u-info { width: 92px; font-size: 11px; line-height: 1.35; }
+  .u-muted { font-size: 10.5px; }
+  #u-presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #u-presets button { font-size: 11px; padding: 2px 7px; }
+  #u-pad { grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(2, 30px); gap: 3px; }
+  .u-row { gap: 6px; }
+  .u-lbl { font-size: 9px; }
+  .u-lbl-tag { font-size: 10px; padding: 0 4px; }
+  #u-3d-hint { display: none; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #rotate-hint {
+    display: flex; position: fixed; inset: 0; z-index: 50; background: #101418; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; font-size: 18px;
+  }
+  #rotate-hint div { font-size: 46px; }
+}

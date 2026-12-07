@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Airway Ultrasound Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#101418">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/us.css">
+</head>
+<body>
+  <!-- Top bar -->
+  <div id="u-top">
+    <a class="u-btn" href="index.html" title="Back to the fiberoptic simulator">&larr; FOB</a>
+    <span class="u-title">&#128266; Airway ultrasound <small>free scanning</small></span>
+    <div id="u-necks" class="u-group"></div>
+    <div class="u-group">
+      <button data-view="front">Front</button><button data-view="oblique">Angle</button><button data-view="side">Side</button>
+      <button id="u-xray" title="See through the skin (X)">&#129659; X-ray</button>
+    </div>
+    <a class="u-btn" href="cric.html" title="Cricothyrotomy simulator">&#9986;&#65039; Cric</a>
+  </div>
+
+  <!-- Left: the 3D neck with the probe and the beam plane -->
+  <div id="u-3d"><div id="u-3d-hint">Drag on the neck to move the probe</div></div>
+
+  <!-- Right: the ultrasound screen and the controls -->
+  <div id="u-right">
+    <div id="u-screen">
+      <div id="u-imgbox">
+        <canvas id="u-img"></canvas>
+        <div id="u-marker" title="Orientation marker: this side of the picture = the marked end of the probe"></div>
+        <div id="u-scale"></div>
+        <div id="u-lbls"></div>
+      </div>
+      <div id="u-info">
+        <div><b id="u-plane">Transverse</b> <span id="u-tilt"></span></div>
+        <div id="u-orient" class="u-muted"></div>
+        <div class="u-muted">Depth <b id="u-depth">3.0</b> cm &middot; Gain <b id="u-gain">50</b></div>
+      </div>
+    </div>
+
+    <div id="u-ctrl">
+      <div class="u-row" id="u-presets"></div>
+      <div class="u-row">
+        <div id="u-pad">
+          <span></span><button data-key="ArrowUp" title="Slide toward the head (↑)">&#9650;</button><span></span>
+          <button data-key="ArrowLeft" title="Slide to the patient's right (←)">&#9664;</button><button data-key="ArrowDown" title="Slide toward the feet (↓)">&#9660;</button><button data-key="ArrowRight" title="Slide to the patient's left (→)">&#9654;</button>
+        </div>
+        <div class="u-col">
+          <div class="u-lbl">Rotate</div>
+          <div class="u-pair"><button data-key="q" title="Rotate anticlockwise (Q)">&#10226;</button><button data-key="e" title="Rotate clockwise (E)">&#10227;</button></div>
+          <button id="u-snap" title="Transverse ↔ longitudinal (T)">&#8645; T / L</button>
+        </div>
+        <div class="u-col">
+          <div class="u-lbl">Tilt</div>
+          <div class="u-pair"><button data-key="w" title="Tilt the beam toward the head (W)">head</button><button data-key="s" title="Tilt the beam toward the feet (S)">feet</button></div>
+          <button id="u-untilt" title="Beam straight down">level</button>
+        </div>
+        <div class="u-col">
+          <div class="u-lbl">Depth</div>
+          <div class="u-pair"><button data-key="-" title="Less depth (−)">&minus;</button><button data-key="+" title="More depth (+)">+</button></div>
+          <div class="u-lbl">Gain</div>
+          <div class="u-pair"><button data-key="[" title="Darker ([)">&minus;</button><button data-key="]" title="Brighter (])">+</button></div>
+        </div>
+        <div class="u-col">
+          <button id="u-labels" title="Names on the picture (L)">&#127991; Labels</button>
+          <button id="u-plane3d" class="on" title="Show the picture inside the 3D neck">&#9645; Beam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-hint"><div>&#10227;</div>Turn your phone sideways</div>
+  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
+
+  <!-- Ordinary scripts (double-clicking the page works). The neck comes from the cricothyrotomy simulator. -->
+  <script src="js/cric/neck.js"></script>
+  <script src="js/us/engine.js"></script>
+  <script src="js/us/airway-tissue.js"></script>
+  <script src="js/us/main.js"></script>
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+  <script type="module">
+    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
+      .then((THREE) => { window.THREE = THREE; US.Main.start(); })
+      .catch((err) => {
+        console.error(err);
+        document.getElementById('loading').innerHTML = 'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
+      });
+  </script>
+</body>
+</html>
