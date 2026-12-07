@@ -304,3 +304,38 @@ ol.c-time b { display: inline-block; min-width: 40px; color: #f2d27a; font-varia
   body.cico-run .c-title { display: none; }
 }
 body.ph-cico #c-neckbox, body.ph-cico #c-feel, body.ph-cico #c-feel-label { display: none; }
+
+/* ===================================================================
+   C5: reading pages (manual, anatomy, quiz, algorithm) in a slide-in panel — js/docs.js
+   =================================================================== */
+#c-docs span { font-size: inherit; }
+body.cico-run #c-docs { display: none; }          /* no reading in the emergency */
+@media (max-width: 1250px) { #c-docs span { display: none; } }   /* narrower screens: icons only */
+
+#docs { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+#docs-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity 0.25s; }
+#docs-panel {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: min(100vw, max(50vw, 560px));   /* "half screen": half the window, at least 560 px */
+  display: flex; flex-direction: column;
+  background: #0f1215; border-left: 1px solid #2c3238; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.6);
+  transform: translateX(105%); transition: transform 0.28s ease, width 0.25s ease;
+}
+body.docs-open #docs { pointer-events: auto; }
+body.docs-open #docs-dim { opacity: 1; }
+body.docs-open #docs-panel { transform: none; }
+body.docs-full #docs-panel { width: 100vw; border-left: 0; }
+#docs-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto;
+  padding: max(8px, env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px 12px;
+  border-bottom: 1px solid #2c3238; background: #161a1e;
+}
+#docs-head button { font-size: 15px; padding: 6px 12px; background: #262b30; }
+#docs-head .docs-tab.on { background: #2f5a35; border-color: #9fe39f; color: #fff; }
+#docs-head #docs-size { margin-left: auto; }
+#docs-close { font-size: 18px !important; padding: 4px 14px !important; }
+#docs-frame { flex: 1; width: 100%; border: 0; background: #0f1215; }
+@media (max-height: 500px) {
+  #docs-head { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: 5px; gap: 5px; }
+  #docs-head button { font-size: 12.5px; padding: 4px 8px; }
+}

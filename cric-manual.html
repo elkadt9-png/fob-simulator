@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>User Manual — Cricothyrotomy Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    .stepcard h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; }
+    .num { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      background: #2f5a35; border: 2px solid var(--accent); color: #fff; font-weight: 700; font-size: 15px; }
+    .num.red { background: #6a2420; border-color: #ff8a7a; }
+    .stepcard ol { padding-left: 22px; margin: 6px 0; }
+    .stepcard li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">User Manual</span>
+    <a class="btn" href="cric-anatomy.html">Anatomy</a>
+    <a class="btn" href="cric-quiz.html">Quiz</a>
+    <a class="btn go" href="cric.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Cricothyrotomy Simulator</h1>
+    <p class="lead">Practise front-of-neck access the DAS way: <b>scalpel &ndash; bougie &ndash; tube</b>. First step by step,
+      then as a timed CICO emergency with a falling SpO&#8322;.</p>
+
+    <div class="toc">
+      <a href="#quick">Quick start</a>
+      <a href="#screen">The screen</a>
+      <a href="#controls">Controls</a>
+      <a href="#s1">1 &middot; Find</a>
+      <a href="#vert">Vertical incision</a>
+      <a href="#s2">2 &middot; Scalpel</a>
+      <a href="#s3">3 &middot; Tube</a>
+      <a href="#s4">4 &middot; CICO</a>
+      <a href="#score">Scores</a>
+      <a href="#help">Tips &amp; problems</a>
+    </div>
+
+    <!-- ===== Quick start ===== -->
+    <h2 id="quick">Quick start</h2>
+    <ol class="steps">
+      <li>Open <b>cric.html</b> (double-click it, or use the link in the FOB simulator's start menu).</li>
+      <li>Pick a <b>neck</b> in the panel on the left. Start with <i>Average adult (male)</i>.</li>
+      <li><b>Step 1:</b> move your finger over the neck and do the laryngeal handshake, then <b>Mark incision site</b>.</li>
+      <li><b>Step 2:</b> stab, turn and pull with the scalpel. <b>Step 3:</b> bougie, tube, cuff and ventilate.</li>
+      <li>When each step feels easy, try <b>4 &middot; CICO</b>: all the steps in a row against the clock.</li>
+    </ol>
+
+    <!-- ===== Screen ===== -->
+    <h2 id="screen">The screen</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Top bar</b></td><td><b>&larr; FOB</b> goes back to the fiberoptic simulator. <b>Front / Angle / Side</b> move the camera.
+        <b>X-ray</b> makes the skin see-through, <b>Cut-away</b> cuts the neck in half down the middle, and <b>Labels</b> names the structures.
+        &#128214; &#129460; &#10067; open this manual, the anatomy guide and the quiz.</td></tr>
+      <tr><td><b>Left panel</b></td><td>The step tabs (1&ndash;4), the neck, what your finger feels, the checklist for the step and its result.
+        &#9776; folds the panel away for a bigger picture.</td></tr>
+      <tr><td><b>Big button</b></td><td>At the bottom of the panel: <b>Mark incision site</b>, <b>Stab here</b>, or <b>Declare CICO</b>.</td></tr>
+      <tr><td><b>Right side</b></td><td>In steps 2&ndash;3, gauges for depth, blade direction, bougie and tube depth, cuff pressure and capnography.</td></tr>
+      <tr><td><b>Arrow pad</b></td><td>Bottom right in steps 2&ndash;3: the same as the keyboard arrows (tap = small step, hold = keeps going).
+        Its top-left button is the step's main action (Stab, Done, Ventilate).</td></tr>
+      <tr><td><b>Hint bar</b></td><td>At the top of the picture: which keys work right now.</td></tr>
+    </table>
+
+    <!-- ===== Controls ===== -->
+    <h2 id="controls">Controls</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">&#128187; Computer</h3>
+        <table class="keys">
+          <tr><td>Mouse over the neck</td><td>Your finger (step 1)</td></tr>
+          <tr><td><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd><kbd>&darr;</kbd></td><td>Move / push / turn / pull the instrument (steps 2&ndash;3)</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Main action: stab, done, ventilate</td></tr>
+          <tr><td><kbd>X</kbd> / <kbd>L</kbd></td><td>X-ray / labels on or off</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Closes a reading page</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">&#128241; iPhone, iPad, tablet</h3>
+        <table class="keys">
+          <tr><td>Drag on the neck</td><td>Your finger (step 1), or move the instrument (steps 2&ndash;3)</td></tr>
+          <tr><td>Arrow pad</td><td>Same as the arrow keys</td></tr>
+          <tr><td>Big buttons</td><td>Stab, Done, Ventilate</td></tr>
+        </table>
+        <p class="muted" style="margin-bottom:0">Hold a phone <b>sideways</b>.</p>
+      </div>
+    </div>
+
+    <!-- ===== Step 1 ===== -->
+    <h2 id="s1">Step 1 &middot; Find the membrane</h2>
+    <div class="card stepcard">
+      <h3><span class="num">1</span> Laryngeal handshake, then mark</h3>
+      <ol>
+        <li>Move your finger over the neck. The <b>You feel</b> box tells you what is under it (bone, cartilage, the soft dip, the gland, muscle).</li>
+        <li>Tick off the handshake from top to bottom: <b>hyoid &rarr; thyroid cartilage and notch &rarr; cricoid</b>, then back up into the
+          <b>soft dip</b> (the membrane).</li>
+        <li>Press <b>Mark incision site</b> and tap the spot. The result tells you how close you were. <b>Show anatomy</b> lets you check with X-ray.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:0">Three necks: average male (easy), average female (flatter landmarks), obese (2.4 cm of tissue, often nothing to feel).</p>
+    </div>
+
+    <h2 id="vert">Can't feel the membrane? Vertical incision</h2>
+    <div class="card stepcard">
+      <h3><span class="num">&#9986;</span> Obese neck: incision and finger dissection</h3>
+      <p style="margin-top:0">With the obese neck (and always in CICO) a button appears under the checklist:
+        <b>Can't feel the membrane? Vertical incision</b>.</p>
+      <ol>
+        <li><b>Aim:</b> place the scalpel in the midline, low on the neck. Press <kbd>Space</kbd> to start cutting.</li>
+        <li><b>Cut:</b> hold <kbd>&uarr;</kbd> to cut upward (from the feet toward the head). <kbd>&larr;</kbd> <kbd>&rarr;</kbd> steer.
+          Aim for <b>8&ndash;10 cm</b>, then press <kbd>Space</kbd>.</li>
+        <li><b>Spread and deepen:</b> hold <kbd>&rarr;</kbd> to part the tissue with both index fingers, and <kbd>&darr;</kbd> to go deeper.
+          You can only go as deep as you have spread.</li>
+        <li><b>Feel:</b> move the finger in the wound with the arrows until you feel the larynx and the membrane, then press <kbd>Space</kbd> (<b>Here</b>).
+          If the cut doesn't reach high enough, <kbd>&uarr;</kbd> at its top end extends it (with a penalty).</li>
+        <li>Next, the usual scalpel step: stab through the membrane inside the wound.</li>
+      </ol>
+    </div>
+
+    <!-- ===== Step 2 ===== -->
+    <h2 id="s2">Step 2 &middot; Scalpel</h2>
+    <div class="card stepcard">
+      <h3><span class="num">2</span> Stab, turn, pull</h3>
+      <p style="margin-top:0">A gloved hand holds the scalpel with the blade <b>transverse</b> (across the neck) and the sharp edge toward you. The red dot is where it will go in.</p>
+      <ol>
+        <li><b>Aim:</b> arrows move the blade. <kbd>Space</kbd> or <b>Stab here</b> stabs.</li>
+        <li><b>Push:</b> <kbd>&darr;</kbd> pushes deeper. Watch the <b>depth gauge</b> and wait for the <b>pop</b> into the airway. Don't go on to the back wall.</li>
+        <li><b>Turn:</b> hold <kbd>&rarr;</kbd> to turn the blade <b>90&deg; clockwise</b>, so the sharp edge points to the <b>feet</b>. The dial shows where the edge points.</li>
+        <li><b>Pull:</b> hold <kbd>&rarr;</kbd> to pull the scalpel toward you and open the incision. The step ends here; the blade stays in for the bougie.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:0">Mistakes (too high, too low, too deep, off the midline, turning the wrong way) stop the blade and explain what happened.
+        Tip: <b>Cut-away</b> or <b>Side</b> shows the blade inside the neck.</p>
+    </div>
+
+    <!-- ===== Step 3 ===== -->
+    <h2 id="s3">Step 3 &middot; Bougie and tube</h2>
+    <div class="card stepcard">
+      <h3><span class="num">3</span> Bougie, 6.0 tube, cuff, capnography</h3>
+      <ol>
+        <li><b>Bougie in:</b> <kbd>&darr;</kbd> slides the bougie along the blade into the airway. Then <kbd>&rarr;</kbd> tilts it toward the feet,
+          in line with the trachea.</li>
+        <li><b>Advance:</b> <kbd>&darr;</kbd> pushes it down the trachea. You feel the ring clicks, then the hold-up at about 15 cm.
+          Press <kbd>Space</kbd> when it is 10&ndash;15 cm in. The scalpel comes out.</li>
+        <li><b>Tube:</b> <kbd>&darr;</kbd> railroads the 6.0 cuffed tube over the bougie (a gloved hand pushes it). Press <kbd>Space</kbd> when the depth is right.</li>
+        <li><b>Bougie out:</b> hold <kbd>&uarr;</kbd>. One hand holds the tube still at the neck while the other pulls the bougie out.</li>
+        <li><b>Cuff:</b> <kbd>&uarr;</kbd> / <kbd>&darr;</kbd> sets the pressure (aim for 20&ndash;30 cmH&#8322;O). Then <kbd>Space</kbd> = <b>Ventilate</b>.</li>
+        <li>Capnography confirms the tube is in the trachea: a square wave with every breath.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:0">Opening step 3 directly starts from an ideal scalpel opening.</p>
+    </div>
+
+    <!-- ===== Step 4 ===== -->
+    <h2 id="s4">Step 4 &middot; CICO emergency</h2>
+    <div class="card stepcard warn">
+      <h3><span class="num red">4</span> Can't intubate, can't oxygenate</h3>
+      <ol>
+        <li>Read the briefing and choose the patient: <b>Surprise me</b>, <b>Palpable membrane</b> or <b>Obese neck</b>.</li>
+        <li>Press <b>Declare CICO &mdash; start</b>. The clock starts at SpO&#8322; 82% and falling.</li>
+        <li>Work through the steps. Each one hands over to the next automatically. X-ray, labels and the reading pages are switched off.</li>
+        <li>If you can't feel the membrane, use the <b>vertical incision</b> button.</li>
+        <li><b>Ventilate</b> stops the clock. SpO&#8322; keeps falling for a few seconds (circulation time), then recovers.</li>
+      </ol>
+      <p style="margin-bottom:0">The <b>monitor</b> in the top bar shows time, SpO&#8322; and heart rate, with a pulse tone that drops in pitch as the
+        saturation falls (&#128266; turns it off). Wait too long and the heart rate slows, then stops (cardiac arrest).
+        <b>Abandon</b> stops the run.</p>
+    </div>
+
+    <!-- ===== Scores ===== -->
+    <h2 id="score">Scores</h2>
+    <div class="grid2">
+      <div class="card"><b>Steps 1&ndash;3</b><br>Each step gives a score out of 100 and a checklist of what went well and what didn't.
+        Every mistake costs points: wrong site, off the midline, too deep, a wrong turn, cuff pressure, and so on.</div>
+      <div class="card"><b>CICO</b><br>Out of 100. <b>Time to first breath:</b> 30 points. <b>No cardiac arrest:</b> 10.
+        <b>Technique:</b> 60 (the average of the step scores). Choosing the wrong route also costs points.
+        The end screen shows a timeline. Your best score is saved on this device.</div>
+    </div>
+
+    <!-- ===== Help ===== -->
+    <h2 id="help">Tips &amp; problems</h2>
+    <ul>
+      <li><b>"Loading 3D engine" doesn't go away:</b> the first visit needs an internet connection. After that it works offline when opened from the website.</li>
+      <li><b>On a phone the page says "Turn your phone sideways":</b> it needs landscape.</li>
+      <li><b>The panel covers the neck:</b> tap &#9776; to fold it away.</li>
+      <li><b>No sound in CICO:</b> check the &#128266; button and your device's silent switch. Browsers only play sound after a tap or key press.</li>
+      <li><b>Reading pages:</b> they open in a panel on the right. <b>Full screen</b> makes it bigger, and &#10005; or <kbd>Esc</kbd> closes it.</li>
+    </ul>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> The anatomy and the timings are simplified. Follow your local guidelines and training.
+      Based on the Difficult Airway Society (DAS) approach to front-of-neck access; all text and pictures are our own.
+    </div>
+  </main>
+</body>
+</html>

@@ -21,7 +21,9 @@ FOB.Docs = {
   visible: false,
   page: null,
 
-  init(onOpen) {
+  // pages (optional): another page list, e.g. the cricothyrotomy simulator's manual / anatomy / quiz.
+  init(onOpen, pages) {
+    if (pages) this.PAGES = pages;
     this.onOpen = onOpen;                 // main.js: release held keys / touch buttons
     this.el = document.getElementById('docs');
     this.frame = document.getElementById('docs-frame');

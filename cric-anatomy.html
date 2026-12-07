@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Front-of-Neck Anatomy — Cricothyrotomy Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    /* A picture from the simulator with labels on top (positions in % of the picture, set in PICS below) */
+    .neckpic { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0f1215; }
+    .neckpic img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.25s; }
+    .neckpic .tag {
+      position: absolute; transform: translate(10px, -50%);
+      padding: 2px 8px; border-radius: 7px; white-space: nowrap;
+      background: rgba(10, 12, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #fff; font-size: 13px; font-weight: 600; pointer-events: none; transition: opacity 0.2s;
+    }
+    .neckpic .tag.left { transform: translate(calc(-100% - 10px), -50%); }
+    .neckpic .tag.key { border-color: #f2d27a; color: #f7e3a8; }
+    .neckpic .dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.6); transition: opacity 0.2s; }
+    .neckpic .dot.key { background: #f2d27a; }
+    .neckpic.nolabels .tag, .neckpic.nolabels .dot { opacity: 0; }
+    @media (max-width: 560px) { .neckpic .tag { font-size: 11px; padding: 1px 5px; } }
+    .pic-cap { color: var(--muted); font-size: 14px; margin: 6px 2px 0; }
+    .hand ol { margin: 6px 0; padding-left: 22px; }
+    .hand li { margin: 5px 0; }
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .danger { border-left: 4px solid #ff8a7a; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Front-of-Neck Anatomy</span>
+    <a class="btn" href="cric-manual.html">User manual</a>
+    <a class="btn" href="cric-quiz.html">Quiz</a>
+    <a class="btn go" href="cric.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>The front of the neck</h1>
+    <p class="lead">What you need to know to find the cricothyroid membrane and cut through it safely.
+      The pictures come from this simulator; tap <b>Labels</b> under a picture to hide the names and test yourself.</p>
+
+    <div class="toc">
+      <a href="#map">The landmarks</a>
+      <a href="#handshake">Laryngeal handshake</a>
+      <a href="#ctm">The membrane</a>
+      <a href="#side">Side view &amp; depth</a>
+      <a href="#danger">What can bleed or break</a>
+      <a href="#necks">Different necks</a>
+      <a href="#numbers">Numbers used</a>
+    </div>
+
+    <!-- ===== Landmarks ===== -->
+    <h2 id="map">The landmarks, top to bottom</h2>
+    <div class="stop shared" style="grid-template-columns:minmax(0,520px) minmax(0,1fr)">
+      <div>
+        <div class="neckpic" data-pic="front"></div>
+        <div class="picbar">
+          <button type="button" data-swap="front">&#129659; See through the skin</button>
+          <button type="button" data-lbl="front">&#127991; Labels</button>
+        </div>
+      </div>
+      <div>
+        <p style="margin-top:0">Looking at the patient's neck from the front, chin at the top. The patient's left is on the right of the picture.</p>
+        <ul>
+          <li><b>Hyoid bone</b>: high, just under the jaw. A U-shaped bone you can roll between finger and thumb.</li>
+          <li><b>Thyroid cartilage</b>: the big shield. Two plates meet in front at the <b>laryngeal prominence</b>
+            ("Adam's apple"), with the <b>V-shaped notch</b> at its top edge.</li>
+          <li><b>Cricothyroid membrane (CTM)</b>: the soft gap just below the thyroid cartilage.</li>
+          <li><b>Cricoid cartilage</b>: the firm ring below the membrane. The only complete ring of cartilage in the airway.</li>
+          <li><b>Thyroid gland</b>: its <b>isthmus</b> lies across the upper tracheal rings, below the cricoid. Its lobes sit on either side.</li>
+          <li><b>Trachea</b>: the tracheal rings run down to the sternal notch.</li>
+          <li><b>Sternocleidomastoid muscles</b> run on each side, from behind the ear to the sternum and clavicle.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stop shared" style="grid-template-columns:minmax(0,520px) minmax(0,1fr)">
+      <div>
+        <div class="neckpic" data-pic="oblique"></div>
+        <div class="picbar"><span class="muted">From the patient's left side, as the operator sees it</span><button type="button" data-lbl="oblique">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3 style="margin-top:2px">Where you stand</h3>
+        <p>For a right-handed operator, DAS suggests standing on the <b>patient's left</b>. Your left hand holds the
+          larynx (the "laryngeal handshake"). Your right hand holds the scalpel.</p>
+        <p>The membrane is in the <b>midline</b>, about a finger's width below the top of the thyroid cartilage.
+          The bulk of the thyroid gland lies <b>below</b> the cricoid, so a cut that stays at the membrane avoids it.</p>
+        <div class="pearl">Extend the neck (pillow under the shoulders, head back) if you can. It brings the larynx forward and
+          stretches the skin, so the membrane is easier to feel.</div>
+      </div>
+    </div>
+
+    <!-- ===== Handshake ===== -->
+    <h2 id="handshake">The laryngeal handshake</h2>
+    <div class="card tip hand">
+      <p style="margin-top:0">A quick, systematic way to find the membrane with your <b>non-dominant hand</b>. It is the same checklist as step 1 of the simulator.</p>
+      <ol>
+        <li>Thumb and index finger grip the <b>hyoid</b> high in the neck and rock it side to side.</li>
+        <li>Slide down onto the <b>thyroid laminae</b>. Feel the two plates and the notch in the middle.</li>
+        <li>Keep going down to the <b>cricoid</b>, the firm ring below.</li>
+        <li>Now hold the larynx steady between thumb and middle finger. Bring your <b>index finger back up</b> into
+          the soft dip between the cricoid and the thyroid cartilage. That dip is the <b>cricothyroid membrane</b>.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:0">Holding the larynx stops it moving while you cut. Keep holding it until the tube is in.</p>
+    </div>
+
+    <!-- ===== CTM ===== -->
+    <h2 id="ctm">The cricothyroid membrane</h2>
+    <div class="grid2">
+      <div class="card"><b>Size</b><br>About <b>1 cm high</b> and about <b>2 cm wide</b> in an average adult, with wide variation.
+        Smaller in women, and much smaller in children. A <b>6.0 mm</b> cuffed tube (outer diameter about 8 mm) fits through it.</div>
+      <div class="card"><b>Depth</b><br>Only skin, a thin layer of fat and the fascia cover it. Usually <b>under 1 cm</b> in a slim neck,
+        but it can be <b>2–3 cm or more</b> in obesity.</div>
+      <div class="card"><b>Above it</b><br>The <b>vocal cords</b> sit inside the thyroid cartilage, roughly 1 cm above the membrane.
+        A cut at the membrane is safely below them.</div>
+      <div class="card"><b>Behind it</b><br>The airway (subglottis), then the <b>back of the cricoid</b> (its tall posterior lamina) and the oesophagus.
+        Stab too deep and you hit the back wall.</div>
+    </div>
+    <div class="card tip"><b>Cut the lower part of the membrane, just above the cricoid.</b> The small cricothyroid arteries usually cross the
+      upper part of the membrane. The cricoid ring below protects the back wall: it is tall at the back, so the blade meets
+      cartilage before the oesophagus.</div>
+
+    <!-- ===== Side view ===== -->
+    <h2 id="side">Side view: how deep is the membrane?</h2>
+    <p class="muted" style="margin-top:0">The neck cut in half down the middle (the simulator's <b>Cut-away</b> button). The front of the neck is on the <b>left</b>.</p>
+    <div class="grid2">
+      <div>
+        <div class="neckpic" data-pic="sideM"></div>
+        <div class="picbar"><span class="muted">Average neck: about 8 mm over the membrane</span><button type="button" data-lbl="sideM">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <div class="neckpic" data-pic="sideO"></div>
+        <div class="picbar"><span class="muted">Obese neck: about 24 mm over the membrane</span><button type="button" data-lbl="sideO">&#127991; Labels</button></div>
+      </div>
+    </div>
+    <div class="card note">
+      Compare the two skin lines. In the obese neck the fat in front of the larynx is three times thicker. Your finger cannot reach the
+      cartilages through it, and a scalpel stab may not reach the membrane at all. In that case, make a <b>vertical incision</b> first and
+      part the tissue with your fingers until you can feel the larynx (simulator step 1, "Can't feel the membrane?").
+    </div>
+
+    <!-- ===== Danger ===== -->
+    <h2 id="danger">What can bleed or break</h2>
+    <table class="meas card danger" style="padding:4px 10px">
+      <tr><td><b>Cricothyroid arteries</b></td><td>Small vessels crossing the upper part of the membrane. Cut low, just above the cricoid.</td></tr>
+      <tr><td><b>Anterior jugular veins</b></td><td>Run up and down the front of the neck, a little to each side of the midline. A vertical incision
+        can cut them. Keep to the midline, and once the airway is secured, press on bleeding.</td></tr>
+      <tr><td><b>Thyroid isthmus</b></td><td>Lies over the upper tracheal rings, below the cricoid. A cut that is too low goes into it and bleeds a lot.</td></tr>
+      <tr><td><b>Back wall of the airway</b></td><td>Stabbing too deep injures the back of the larynx and can enter the oesophagus. Feel the "pop" into the airway, then stop.</td></tr>
+      <tr><td><b>Vocal cords</b></td><td>Lie above the membrane, inside the thyroid cartilage. A cut through the thyroid cartilage itself is too high.</td></tr>
+      <tr><td><b>Cricoid cartilage</b></td><td>Its fracture can cause later narrowing. Don't cut through it. Turn the blade so the sharp edge points toward the feet,
+        and pull it toward you.</td></tr>
+    </table>
+
+    <!-- ===== Necks ===== -->
+    <h2 id="necks">Different necks</h2>
+    <div class="grid2">
+      <div>
+        <div class="neckpic" data-pic="female"></div>
+        <div class="picbar"><span class="muted">Average female neck (see-through)</span><button type="button" data-lbl="female">&#127991; Labels</button></div>
+        <p class="pic-cap">Flatter thyroid cartilage with a small notch and no real "Adam's apple". The landmarks are subtle.
+          Start at the sternal notch and walk up the tracheal rings to the <b>cricoid</b>, the first ring that stands out. The membrane is just above it.</p>
+      </div>
+      <div>
+        <div class="neckpic" data-pic="obese"></div>
+        <div class="picbar"><span class="muted">Obese neck (skin)</span><button type="button" data-lbl="obese">&#127991; Labels</button></div>
+        <p class="pic-cap">Nothing to feel. If you can't feel the membrane, make an <b>8–10 cm vertical midline incision</b>,
+          from below upward. Part the tissue with the fingers of both hands and find the larynx. Then make the usual transverse stab through the membrane.</p>
+      </div>
+    </div>
+    <div class="card tip">
+      <b>Plan ahead.</b> If a difficult airway is expected, find the membrane <b>before</b> induction. Mark it with a pen, using
+      <b>ultrasound</b> if it is hard to feel. Ultrasound finds the membrane more reliably than fingers, especially in obesity.
+    </div>
+    <div class="card warn">
+      <b>Children.</b> The membrane is tiny and the larynx is high, soft and mobile. A scalpel cricothyrotomy is generally avoided in young children,
+      and paediatric guidelines describe needle or surgical techniques by age. This simulator is set up for <b>adults</b> only.
+    </div>
+
+    <!-- ===== Numbers ===== -->
+    <h2 id="numbers">Numbers used in this simulator</h2>
+    <p class="muted" style="margin-top:0">Typical adult values, simplified for the model. Real necks vary a lot.</p>
+    <table class="meas card" style="padding:4px 10px">
+      <tr><th>Item</th><th>Value in the model</th></tr>
+      <tr><td>Membrane height &times; usable width</td><td>about 10 &times; 18 mm (female 8 &times; 16 mm)</td></tr>
+      <tr><td>Skin and fat over the membrane</td><td>8 mm (average), 24 mm (obese)</td></tr>
+      <tr><td>Hyoid above the membrane</td><td>about 44 mm</td></tr>
+      <tr><td>Cricoid arch (front) height</td><td>about 6 mm</td></tr>
+      <tr><td>Membrane to back wall of the airway</td><td>about 22 mm</td></tr>
+      <tr><td>Thyroid isthmus</td><td>over tracheal rings 2–4 (about 2–3 cm below the membrane)</td></tr>
+    </table>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> The anatomy is simplified and based on typical adult measurements. It is not a substitute for clinical training,
+      local guidelines or supervision.
+    </div>
+  </main>
+
+  <script>
+    // Pictures (screenshots of the simulator, img/cric/) and where each label goes (% of width / height).
+    // The label positions were measured from the 3D model when the pictures were taken. If the model's look
+    // changes, retake the pictures and the positions.
+    const FRONT = [
+      ['Hyoid bone', 50, 20.4], ['Thyroid notch', 50, 31.6], ['Thyroid cartilage', 44.8, 36.1, 'left'],
+      ['Cricothyroid membrane', 49.1, 47.6, 'left key'], ['Cricoid ring', 51.4, 52.5], ['Thyroid isthmus', 51.8, 63.6],
+      ['Tracheal rings', 53.1, 77.4], ['Sternocleidomastoid', 65.1, 47.4],
+    ];
+    const PICS = {
+      front:   { img: 'img/cric/front-skin.jpg', alt: 'img/cric/front-xray.jpg', tags: FRONT },
+      oblique: { img: 'img/cric/oblique-xray.jpg', tags: [
+        ['Hyoid bone', 45.3, 17.8, 'left'], ['Thyroid notch', 45.6, 30.5], ['Thyroid cartilage', 44.6, 34.4, 'left'],
+        ['Cricothyroid membrane', 45.8, 48.2, 'left key'], ['Cricoid ring', 47.9, 53.9], ['Thyroid isthmus', 47.1, 66.6, 'left'],
+        ['Tracheal rings', 50.8, 81.6], ['Sternocleidomastoid', 64.1, 49.7] ] },
+      female:  { img: 'img/cric/female-xray.jpg', tags: [
+        ['Hyoid bone', 50, 20.4], ['Thyroid notch (small)', 50, 31.7], ['Cricothyroid membrane', 49.1, 47.6, 'left key'],
+        ['Cricoid ring', 51.4, 52.2], ['Thyroid isthmus', 51.8, 63.6] ] },
+      obese:   { img: 'img/cric/obese-skin.jpg', tags: [
+        ['Thyroid notch (not felt)', 50, 31.6], ['Membrane (not felt)', 49.1, 47.6, 'left key'], ['Cricoid (not felt)', 51.4, 52.5] ] },
+      sideM:   { img: 'img/cric/side-male.jpg', tags: [
+        ['Skin', 35, 52.2, 'left'], ['Membrane', 41.7, 50, 'key'], ['Cricoid arch', 41.7, 58.9, 'left'],
+        ['Back of cricoid', 61.7, 47.8], ['Thyroid cartilage', 40, 33.4, 'left'], ['Thyroid isthmus', 39.2, 78.7, 'left'] ] },
+      sideO:   { img: 'img/cric/side-obese.jpg', tags: [
+        ['Skin', 21.8, 52.2, 'left'], ['Membrane', 41.7, 50, 'key'], ['Back of cricoid', 61.7, 47.8], ['Thyroid cartilage', 40, 33.4] ] },
+    };
+
+    // Build each picture: the image, a dot and a tag per label.
+    document.querySelectorAll('.neckpic').forEach((box) => {
+      const p = PICS[box.dataset.pic];
+      let html = `<img src="${p.img}" alt="">`;
+      if (p.alt) html += `<img class="alt" src="${p.alt}" alt="" style="opacity:0">`;
+      for (const [name, x, y, cls = ''] of p.tags) {
+        html += `<span class="dot ${cls.includes('key') ? 'key' : ''}" style="left:${x}%;top:${y}%"></span>`;
+        html += `<span class="tag ${cls}" style="left:${x}%;top:${y}%">${name}</span>`;
+      }
+      box.innerHTML = html;
+    });
+    // Labels on / off under each picture.
+    document.querySelectorAll('[data-lbl]').forEach((b) => b.addEventListener('click', () =>
+      document.querySelector(`.neckpic[data-pic="${b.dataset.lbl}"]`).classList.toggle('nolabels')));
+    // Skin ↔ see-through.
+    document.querySelectorAll('[data-swap]').forEach((b) => b.addEventListener('click', () => {
+      const alt = document.querySelector(`.neckpic[data-pic="${b.dataset.swap}"] .alt`);
+      const on = alt.style.opacity === '0';
+      alt.style.opacity = on ? '1' : '0';
+      b.innerHTML = on ? '&#9995; Show the skin' : '&#129659; See through the skin';
+    }));
+  </script>
+</body>
+</html>

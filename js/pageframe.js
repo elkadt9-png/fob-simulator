@@ -1,4 +1,4 @@
-// pageframe.js — used by the reading pages (manual.html, anatomy.html).
+// pageframe.js — used by the reading pages (manual, anatomy, algorithm; cric manual / anatomy / quiz).
 // When a page is shown INSIDE the simulator's slide-in panel (docs.js), it:
 //   - hides its own top bar (the panel has its own tabs and ✕ button),
 //   - tells the simulator which page it is (so the right tab is highlighted),
@@ -7,7 +7,8 @@
 (function () {
   if (window.parent === window) return;            // not in a frame
   document.documentElement.classList.add('in-panel');
-  const page = /anatomy/.test(location.pathname) ? 'anatomy' : /algorithm/.test(location.pathname) ? 'algorithm' : 'manual';
+  // Page name = file name without .html (manual, anatomy, algorithm, cric-manual, cric-anatomy, cric-quiz …).
+  const page = (location.pathname.split('/').pop() || 'manual').replace(/\.html?$/i, '') || 'manual';
   window.parent.postMessage({ fob: 'page', page }, '*');
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') window.parent.postMessage({ fob: 'close' }, '*');

@@ -88,6 +88,10 @@
       <button id="c-cut" title="Cut the neck in half to see the midline from the side">&#9984;&#65039; Cut-away</button>
       <button id="c-labels" title="Names of the structures (L)">&#127991; Labels</button>
     </div>
+    <!-- Reading pages (open in the slide-in panel below; hidden during the CICO emergency) -->
+    <div id="c-docs" class="c-group">
+      <button data-doc="cric-manual" title="User manual">&#128214;<span> Manual</span></button><button data-doc="cric-anatomy" title="Anatomy of the front of the neck">&#129460;<span> Anatomy</span></button><button data-doc="cric-quiz" title="Test yourself">&#10067;<span> Quiz</span></button>
+    </div>
   </div>
 
   <!-- Side panel: the task, what you feel, the checklist -->
@@ -207,6 +211,22 @@
     </div>
   </div>
 
+  <!-- Slide-in panel with a reading page (js/docs.js, shared with the FOB simulator) -->
+  <div id="docs">
+    <div id="docs-dim"></div>
+    <div id="docs-panel">
+      <div id="docs-head">
+        <button type="button" class="docs-tab" data-doc="cric-manual">&#128214; Manual</button>
+        <button type="button" class="docs-tab" data-doc="cric-anatomy">&#129460; Anatomy</button>
+        <button type="button" class="docs-tab" data-doc="cric-quiz">&#10067; Quiz</button>
+        <button type="button" class="docs-tab" data-doc="algorithm">&#129517; Algorithm</button>
+        <button type="button" id="docs-size" title="Full screen / half screen">&#10530; Full screen</button>
+        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
+      </div>
+      <iframe id="docs-frame" title="Reading page"></iframe>
+    </div>
+  </div>
+
   <div id="rotate-hint"><div>&#10227;</div>Turn your phone sideways</div>
   <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
 
@@ -218,6 +238,16 @@
   <script src="js/cric/dissect.js"></script>
   <script src="js/cric/cico.js"></script>
   <script src="js/cric/main.js"></script>
+  <script src="js/docs.js"></script>
+  <script>
+    // Reading pages for this simulator. Opening one lets go of any held arrow key.
+    FOB.Docs.init(() => [CRIC.Scalpel, CRIC.Tube, CRIC.Dissect].forEach((t) => t && t.keys && t.keys.clear()), {
+      'cric-manual':  { file: 'cric-manual.html' },
+      'cric-anatomy': { file: 'cric-anatomy.html' },
+      'cric-quiz':    { file: 'cric-quiz.html' },
+      algorithm:      { file: 'algorithm.html' },
+    });
+  </script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
