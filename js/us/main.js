@@ -1,4 +1,4 @@
-// main.js (us) — the airway ultrasound page, step U1: free scanning.
+// main.js (us) — the airway ultrasound page: free scanning (U1) and "find the membrane" (U2, js/us/find.js).
 //
 // LEFT: the 3D neck (the same necks as the cricothyrotomy simulator) with a linear probe on the skin and,
 // inside the neck, the "beam plane" showing the live picture where it is being taken.
@@ -53,7 +53,9 @@ US.Main = {
 
     this.buildProbe();
     this.ui();
+    US.Find.init(this);
     this.loadNeck(this.state.neck);
+    this.setMode('free');
     this.setView(this.state.view);
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -80,21 +82,41 @@ US.Main = {
     });
     if (old) { Object.assign(this.eng.probe, old); this.eng.gain = this.gainKeep || 1; }
     if (id === 'obese' && this.eng.depth < 40) this.eng.depth = 40;   // deeper picture for the thick neck
+    if (US.Find.active) US.Find.reset();   // a new neck = a new attempt
     this.applyLook();
     document.querySelectorAll('#u-necks button').forEach((b) => b.classList.toggle('on', b.dataset.neck === id));
     this.dirty = true;
     this.savePrefs();
   },
 
+  // While the "find the membrane" task runs, labels and X-ray are off (they would give the answer away).
+  xrayOn() { return this.state.xray && !US.Find.locked(); },
+  labelsOn() { return this.state.labels && !US.Find.locked(); },
+
   applyLook() {
-    const skin = this.neck.parts.skin.material;
-    skin.opacity = this.state.xray ? 0.16 : 1;
-    skin.depthWrite = !this.state.xray;
+    const skin = this.neck.parts.skin.material, xray = this.xrayOn();
+    skin.opacity = xray ? 0.16 : 1;
+    skin.depthWrite = !xray;
     skin.needsUpdate = true;
-    document.getElementById('u-xray').classList.toggle('on', this.state.xray);
-    document.getElementById('u-labels').classList.toggle('on', this.state.labels);
+    document.body.classList.toggle('u-locked', US.Find.locked());
+    document.getElementById('u-xray').classList.toggle('on', xray);
+    document.getElementById('u-labels').classList.toggle('on', this.labelsOn());
     document.getElementById('u-plane3d').classList.toggle('on', this.state.plane3d);
     if (this.planeMesh) this.planeMesh.visible = this.state.plane3d;
+  },
+
+  // Free scan  ↔  Find the membrane.
+  setMode(mode) {
+    this.mode = mode;
+    const find = mode === 'find';
+    document.body.classList.toggle('u-find', find);
+    document.querySelectorAll('#u-modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+    document.getElementById('u-freesec').hidden = find;
+    document.getElementById('u-findsec').hidden = !find;
+    document.querySelector('.u-title small').textContent = find ? 'find the membrane' : 'free scanning';
+    if (find) US.Find.reset(); else US.Find.stop();
+    this.applyLook();
+    this.dirty = true;
   },
 
   setView(name) {
@@ -111,6 +133,10 @@ US.Main = {
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.zoom = h / w > 1.2 ? 0.8 : 1;
+    // The task panel covers the left of the 3D view: shift the picture right by half its width.
+    const pn = document.getElementById('u-panel');
+    const shift = document.body.classList.contains('panel-min') ? 0 : Math.min(pn.offsetWidth / 2, w / 4);
+    this.camera.setViewOffset(w, h, -shift, 0, w, h);
     this.camera.updateProjectionMatrix();
     this.dirty = true;
   },
@@ -157,7 +183,9 @@ US.Main = {
     $('u-necks').innerHTML = Object.entries(this.NECKS).map(([k, n]) => `<button data-neck="${k}" title="${CRIC.NECKS[k].label}">${n}</button>`).join('');
     document.querySelectorAll('#u-necks button').forEach((b) => b.onclick = () => this.loadNeck(b.dataset.neck));
     document.querySelectorAll('[data-view]').forEach((b) => b.onclick = () => this.setView(b.dataset.view));
-    const tog = (k) => () => { this.state[k] = !this.state[k]; this.applyLook(); this.savePrefs(); this.dirty = true; };
+    const tog = (k) => () => {
+      if (US.Find.locked() && (k === 'xray' || k === 'labels')) return;   // not during the task
+      this.state[k] = !this.state[k]; this.applyLook(); this.savePrefs(); this.dirty = true; };
     $('u-xray').onclick = tog('xray');
     $('u-labels').onclick = tog('labels');
     $('u-plane3d').onclick = tog('plane3d');
@@ -165,6 +193,7 @@ US.Main = {
     $('u-untilt').onclick = () => { this.eng.probe.tilt = 0; this.dirty = true; };
     $('u-presets').innerHTML = this.PRESETS.map((p, i) => `<button data-p="${i}">${p.name}</button>`).join('');
     document.querySelectorAll('#u-presets button').forEach((b) => b.onclick = () => {
+      if (this.mode === 'find') return;
       const p = this.PRESETS[+b.dataset.p];
       Object.assign(this.eng.probe, { x: p.x, y: p.y, rot: p.rot, tilt: 0 });
       // Transverse teaching views: lean the beam so it goes straight back (not along the sloping skin).
@@ -174,6 +203,16 @@ US.Main = {
       }
       this.eng.depth = Math.max(p.depth, this.N.tissue > 15 ? p.depth + 15 : 0);
       this.dirty = true;
+    });
+
+    // Task panel: modes, and a button to fold it away (small screens).
+    document.querySelectorAll('#u-modes button').forEach((b) => b.onclick = () => this.setMode(b.dataset.mode));
+    $('u-panel-toggle').onclick = () => { document.body.classList.toggle('panel-min'); this.resize(); };
+    // Find mode: a tap on the ultrasound picture marks the skin above that spot.
+    $('u-img').addEventListener('pointerdown', (e) => {
+      if (this.mode !== 'find') return;
+      const r = e.currentTarget.getBoundingClientRect();
+      US.Find.tap((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     });
 
     // Held keys (keyboard and on-screen buttons both end up here).
@@ -188,6 +227,7 @@ US.Main = {
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (e.target.closest && e.target.closest('input, textarea')) return;
       if (HOLD.includes(k)) { this.keys.add(k); e.preventDefault(); }
       else if (k === 't') this.snap();
       else if (k === 'l') tog('labels')();
@@ -295,7 +335,13 @@ US.Main = {
     for (let mm = 5; mm <= eng.depth; mm += 5) html += `<span style="top:${(mm * scale + top).toFixed(1)}px">${mm % 10 === 0 ? mm / 10 + ' cm' : ''}</span>`;
     sc.innerHTML = html;
     const lb = document.getElementById('u-lbls');
-    if (this.state.labels) {
+    // Find mode: the needle line where the user marked.
+    const nd = document.getElementById('u-needle');
+    if (US.Find.mark && !nd.hidden) {
+      nd.style.left = (left + US.Find.mark.fx * w).toFixed(0) + 'px';
+      nd.style.top = top + 'px'; nd.style.height = h + 'px';
+    }
+    if (this.labelsOn()) {
       lb.innerHTML = eng.labels().map((l) => `<div class="u-lbl-tag${l.id === US.AT.CTM ? ' key' : ''}" style="left:${(left + l.x * w).toFixed(0)}px;top:${(top + l.y * h).toFixed(0)}px">${l.name}</div>`).join('');
     } else lb.innerHTML = '';
 
@@ -308,5 +354,6 @@ US.Main = {
     document.getElementById('u-orient').textContent = `Left of the picture = ${leftIs} (blue dot)`;
     document.getElementById('u-depth').textContent = (eng.depth / 10).toFixed(1);
     document.getElementById('u-gain').textContent = Math.round(eng.gain * 50);
+    US.Find.update();
   },
 };

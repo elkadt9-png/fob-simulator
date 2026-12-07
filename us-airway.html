@@ -26,7 +26,31 @@
   </div>
 
   <!-- Left: the 3D neck with the probe and the beam plane -->
-  <div id="u-3d"><div id="u-3d-hint">Drag on the neck to move the probe</div></div>
+  <div id="u-3d">
+    <div id="u-3d-hint">Drag on the neck to move the probe</div>
+    <!-- Task panel: free scanning, or "find the membrane" (U2) -->
+    <div id="u-panel">
+      <button id="u-panel-toggle" title="Hide / show this panel">&#9776;</button>
+      <div class="u-scroll">
+        <div id="u-modes" class="u-tabs"><button data-mode="free">Free scan</button><button data-mode="find">Find the membrane</button></div>
+        <div id="u-freesec">
+          <p class="u-muted">Move the probe and learn the pictures. The buttons under the screen jump to the classic views;
+            <b>Labels</b> names what you see.</p>
+        </div>
+        <div id="u-findsec" hidden>
+          <div id="u-techs" class="u-chips"><button data-tech="taca">Transverse (TACA)</button><button data-tech="pearls">Longitudinal (pearls)</button></div>
+          <div class="u-row2"><span class="u-lab">Checklist</span><span>&#9201; <b id="u-f-time">0:00</b></span></div>
+          <ol id="u-f-steps" class="u-steps"></ol>
+          <p id="u-f-hint" class="u-hint"></p>
+          <div id="u-f-result" class="u-card" hidden>
+            <b id="u-f-res-title"></b>
+            <p id="u-f-res-text"></p>
+            <div class="u-row3"><button id="u-f-show">&#129659; Show me</button><button id="u-f-again">&#8634; Again</button><button id="u-f-cric" title="Open the cricothyrotomy simulator with this mark">&#9986;&#65039; Cut here &rarr;</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Right: the ultrasound screen and the controls -->
   <div id="u-right">
@@ -36,6 +60,7 @@
         <div id="u-marker" title="Orientation marker: this side of the picture = the marked end of the probe"></div>
         <div id="u-scale"></div>
         <div id="u-lbls"></div>
+        <div id="u-needle" hidden></div>
       </div>
       <div id="u-info">
         <div><b id="u-plane">Transverse</b> <span id="u-tilt"></span></div>
@@ -82,6 +107,7 @@
   <script src="js/cric/neck.js"></script>
   <script src="js/us/engine.js"></script>
   <script src="js/us/airway-tissue.js"></script>
+  <script src="js/us/find.js"></script>
   <script src="js/us/main.js"></script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {

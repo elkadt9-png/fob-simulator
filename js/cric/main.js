@@ -54,8 +54,9 @@ CRIC.Main = {
     // Finger (a soft ring on the skin) and the incision mark.
     this.finger = new THREE.Mesh(new THREE.RingGeometry(4.5, 7, 32), new THREE.MeshBasicMaterial({ color: 0x9fe39f, transparent: true, opacity: 0.85, depthTest: false }));
     this.finger.renderOrder = 20; this.finger.visible = false; scene.add(this.finger);
+    // The X is 'transparent' so it is drawn after the skin (which is in the see-through pass), not under it.
     const xg = new THREE.Group();
-    for (const r of [Math.PI / 4, -Math.PI / 4]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.4), new THREE.MeshBasicMaterial({ color: 0xff3b3b, depthTest: false })); b.rotation.z = r; b.renderOrder = 21; xg.add(b); }
+    for (const r of [Math.PI / 4, -Math.PI / 4]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.4), new THREE.MeshBasicMaterial({ color: 0xff3b3b, depthTest: false, transparent: true })); b.rotation.z = r; b.renderOrder = 21; xg.add(b); }
     this.mark = xg; xg.visible = false; scene.add(xg);
 
     this.ray = new THREE.Raycaster();
@@ -71,6 +72,7 @@ CRIC.Main = {
     this.loadNeck(this.state.neck);
     this.setPhase('find');
     this.setView(this.state.view, true);
+    this.fromUs();
 
     window.addEventListener('resize', () => {
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -282,6 +284,26 @@ CRIC.Main = {
     $('c-res-text').innerHTML = `${j.verdict}<br><small>${mm(j.dy)} ${j.dy >= 0 ? 'above' : 'below'} and ${mm(j.dx)} to the ${j.dx >= 0 ? "patient's left" : "patient's right"} of the membrane centre.</small>`;
     this.setMode('feel');
     CRIC.Cico.marked(j);
+  },
+
+  // Coming from the ultrasound page ("Cut here"): put its skin mark on the same neck, then judge it as usual.
+  fromUs() {
+    let m = null;
+    try { m = JSON.parse(localStorage.getItem('cricFromUs') || 'null'); localStorage.removeItem('cricFromUs'); } catch (e) { /* ignore */ }
+    if (!m || !CRIC.NECKS[m.neck] || Date.now() - m.t > 10 * 60 * 1000) return;   // only a fresh mark (10 min)
+    if (m.neck !== this.state.neck) this.loadNeck(m.neck);
+    // Find the skin straight in front of the mark (a ray from the front), to sit the X flat on the skin.
+    this.ray.set(new THREE.Vector3(m.x, m.y, 200), new THREE.Vector3(0, 0, -1));
+    const h = this.ray.intersectObject(this.neck.parts.skin, false)[0];
+    if (!h) return;
+    const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+    this.hit = h.point.clone();
+    this.finger.position.copy(h.point).addScaledVector(n, 0.4);
+    this.finger.lookAt(h.point.clone().add(n));
+    this.placeMark();
+    this.finger.visible = false;
+    const t = document.getElementById('c-res-text');
+    t.innerHTML = '&#128266; <b>Marked with ultrasound.</b> ' + t.innerHTML;
   },
 
   updatePanel(f) {

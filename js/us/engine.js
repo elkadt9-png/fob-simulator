@@ -151,6 +151,24 @@ US.Engine = class {
     return this.canvas;
   }
 
+  // ---- What is in the picture (for tasks that check "is the right view on the screen?") ----
+  // Tissues under the middle of the probe (the centre column ± half columns), down to the first air.
+  centreIds(half = 2) {
+    const out = new Set(), cols = this.cols, mid = Math.floor(cols / 2);
+    for (let c = mid - half; c <= mid + half; c++) for (let r = 0; r < this.rows; r++) {
+      const id = this.map[r * cols + c];
+      out.add(id);
+      if (this.T[id] && this.T[id].kind === 'air') break;
+    }
+    return out;
+  }
+  // Pixel count of every tissue in the whole picture → { id: count }.
+  countIds() {
+    const n = {}, map = this.map, len = this.cols * this.rows;
+    for (let i = 0; i < len; i++) n[map[i]] = (n[map[i]] || 0) + 1;
+    return n;
+  }
+
   // ---- Labels: one per tissue that shows up in the picture (generic: works for any plane) ----
   // → [{ name, x, y }] with x, y in 0…1 of the picture.
   labels(minPixels = 40) {
