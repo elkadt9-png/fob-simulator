@@ -739,3 +739,20 @@ body.touch #monitor { top: calc(max(10px, env(safe-area-inset-top)) + 50px); wid
 #tb-tubes button small { display: block; color: #9a9a9a; font-size: 11px; }
 #tb-tubes button.on { border-color: #9fe39f; background: #233a27; }
 #e-tips a { color: #8fd0ff; font-weight: 700; }
+
+/* Other modules (cric, ultrasound): top bar, left of the sound button. Stays visible with the menu open. */
+#mod-nav {
+  position: fixed; z-index: 21; display: flex; gap: 6px;
+  top: max(10px, env(safe-area-inset-top));
+  right: calc(272px + env(safe-area-inset-right));
+}
+#mod-nav a {
+  padding: 8px 12px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 14px; text-decoration: none; white-space: nowrap;
+}
+#mod-nav a:hover { border-color: rgba(255, 255, 255, 0.7); }
+body.touch #mod-nav { right: calc(268px + env(safe-area-inset-right)); }
+body.touch #mod-nav a { padding: 9px 12px; }
+body.menu-open #mod-nav { right: calc(118px + env(safe-area-inset-right)); }   /* menu open: sound + labels are hidden */
+body.end-open #mod-nav { display: none; }
+@media (max-width: 760px) { #mod-nav span { display: none; } }   /* small screens: icons only */
