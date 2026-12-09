@@ -7,7 +7,7 @@ window.FOB = window.FOB || {};
 
 FOB.Menu = {
   visible: false,
-  choice: { route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal' },
+  choice: { route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal', level: 'real' },
 
   // onStart(choice) is called when Start is pressed; onResume() when Resume is pressed.
   init(onStart, onResume) {
@@ -76,6 +76,9 @@ FOB.Menu = {
       html += `<button data-value="${s.id}" class="${s.id === ch.scenario ? 'on' : ''}">${s.name}</button>`;
     }
     this.listEl.innerHTML = html;
-    this.descEl.textContent = S.get(ch.scenario).desc;
+    // Difficulty (R3): only for scenarios that have a real-life and a learning version.
+    const sc = S.get(ch.scenario);
+    document.getElementById('m-level-row').style.display = sc.levels ? '' : 'none';
+    this.descEl.textContent = sc.levels && ch.level === 'learn' && sc.descLearn ? sc.descLearn : sc.desc;
   },
 };

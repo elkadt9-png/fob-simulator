@@ -120,6 +120,12 @@ window.FX = {
     this.tone(220, 0.2, 0.15, { f2: 110, type: 'triangle' });
   },
   // Awake patient coughs: two harsh bursts.
+  // Stridor (R3): a harsh, high noise on breathing in through a narrow larynx. strength 0 … 1.
+  stridor(strength = 0.5) {
+    if (!this.on() || !this.throttle('stridor', 1500)) return;
+    this.noise(1.1, 0.05 + 0.1 * strength, { filter: 'bandpass', f: 650, f2: 950, q: 6, attack: 0.25, shape: 1 });
+    this.tone(330, 1.0, 0.012 + 0.02 * strength, { f2: 380, type: 'sawtooth', attack: 0.25 });
+  },
   cough() {
     this.buzz([90, 70, 110]);
     if (!this.on()) return;

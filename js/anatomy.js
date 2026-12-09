@@ -287,6 +287,21 @@ window.FOB = window.FOB || {};
         bronchi: base.bronchi.map((b) => ({ ...b })),
         scope: { ...base.scope },
         fluid: null,        // 'blood' / 'secretions' (scenarios.js)
+        // Difficulty (R3): 'real' = as hard as real life (varies a little each run), 'learn' = milder.
+        level: opts.level === 'learn' ? 'learn' : 'real',
+        rand: (a, b) => a + Math.random() * (b - a),
+        // Physiology for the monitor (monitor.js). Scenarios change these. ASSUMPTIONS — see CLAUDE.md.
+        physio: {
+          safeApnoea: opts.age === 'child' ? 150 : 360, // s from the start (asleep, pre-oxygenated) to SpO2 ~90 %
+          maskable: 1,        // how well mask ventilation re-oxygenates (1 = fully, 0 = not at all)
+          obstruction: 0,     // awake: how blocked the airway is at rest (0 … 1)
+          swellOnContact: 0,  // awake: extra obstruction per wall hit in the swollen area
+          cork: null,         // { regions: [...region starts], add } — the scope itself fills a tight lumen
+          spasm: false,       // awake: laryngospasm when unnumbed cords / larynx are touched
+          stress: 0,          // awake: anxiety — head movements, faster heart rate (0 … 1)
+          hrBase: opts.state === 'awake' ? 88 : 72,
+        },
+        tube: null,           // railroading step after the carina (tubestep.js), set by a scenario
         get(id) { return this.stations.find((st) => st.id === id) || null; },
       };
       c.minLumen = c.scope.tipRadius + 0.25; // swellings never close the airway completely

@@ -120,6 +120,29 @@
   </div>
 
   <!-- End screen: shown when the carina is reached (session.js) -->
+  <!-- R3: patient monitor (monitor.js) and rescue buttons -->
+  <div id="monitor">
+    <div class="mon-row"><span class="mon-lab">SpO₂</span><span id="mon-spo2">99</span><span class="mon-unit">%</span></div>
+    <div class="mon-row mon-hr"><span class="mon-lab">HR</span><span id="mon-hr">72</span><span id="mon-heart">&#9829;</span></div>
+    <canvas id="mon-pleth" width="150" height="30"></canvas>
+    <div id="mon-state"></div>
+    <button id="mon-mask" type="button">&#128168; Mask ventilate <small>O</small></button>
+    <button id="mon-cico" type="button">&#9888;&#65039; Declare CICO &rarr; front of neck</button>
+  </div>
+
+  <!-- R3: railroading the tube after the carina (tubestep.js) -->
+  <div id="tube">
+    <div class="e-box">
+      <div class="e-head">Railroad the tube</div>
+      <div id="tb-msg"></div>
+      <div id="tb-tubes"></div>
+      <div class="e-actions">
+        <button id="tb-rotate" type="button">&#8634; Rotate 90° anticlockwise</button>
+        <button id="tb-advance" type="button">Advance tube &#9660;</button>
+      </div>
+    </div>
+  </div>
+
   <div id="end">
     <div class="e-box">
       <div class="e-head">Carina reached &#10004;</div>
@@ -158,6 +181,12 @@
         <div class="m-label">Patient state</div>
         <div class="m-choices" data-key="state">
           <button data-value="asleep">Asleep</button><button data-value="awake">Awake</button>
+        </div>
+        <div id="m-level-row">
+          <div class="m-label">Difficulty</div>
+          <div class="m-choices" data-key="level">
+            <button data-value="real">Real-life</button><button data-value="learn">Learning</button>
+          </div>
         </div>
         <div id="m-desc"></div>
         <div class="m-actions">
@@ -205,6 +234,8 @@
   <script src="js/contact.js"></script>
   <script src="js/labels.js"></script>
   <script src="js/session.js"></script>
+  <script src="js/monitor.js"></script>
+  <script src="js/tubestep.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/docs.js"></script>
   <script src="js/main.js"></script>

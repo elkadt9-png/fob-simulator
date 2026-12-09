@@ -7,6 +7,10 @@
 //                  epiglottis / larynx:     COUGH
 //                  cords, subglottis, trachea, carina: COUGH (also just from passing the cords)
 //                A cough shakes the view, snaps the cords shut for a moment and sprays the lens.
+//   R3 (scenarios set c.physio): STRESS — a frightened patient moves the head now and then;
+//                STRIDOR — a harsh noise on each breath in when the airway is narrow;
+//                LARYNGOSPASM — touching unnumbed larynx / cords clamps the cords shut for seconds
+//                (6–12 s real-life, 4 s learning; lidocaine on the cords shortens it). SpO2: monitor.js.
 //   Spray-as-you-go — A key (or the Spray button) squirts lidocaine through the working channel.
 //                It numbs the area the tip is in AND the next area ahead, after a short wait.
 //                The readout keeps the total dose against a maximum.
@@ -55,6 +59,11 @@ FOB.Awake = {
     this.maxMg = this.MAX_MG_PER_KG * (this.WEIGHT_KG[c.age] || 70);
     this.lastZone = null;
     this.msgTime = 0;
+    this.c = c;
+    this.spasm = 0;            // s of laryngospasm left
+    this.spasms = 0;
+    this.nextMove = 6;         // s until the anxious patient moves again
+    this.lastPhase = 0;
     if (this.msgEl) this.msgEl.style.opacity = 0;
     document.body.classList.toggle('awake', this.active);
   },
@@ -79,6 +88,7 @@ FOB.Awake = {
     for (const zone of [this.ORDER[i], this.ORDER[i + 1]]) {
       if (zone && !this.isNumb(zone)) this.numb[zone] = Math.min(this.numb[zone] ?? Infinity, this.NUMB_DELAY);
     }
+    if (this.spasm > 0 && (z.zone === 'larynx' || z.zone === 'glottis')) { this.spasm = Math.min(this.spasm, 2); this.say('Lidocaine on the cords — the spasm is easing', 'ok'); return; }
     if (this.mg > this.maxMg) this.say(`Lidocaine ${this.mg} mg — above the maximum (${this.maxMg} mg)!`, 'warn');
     else this.say(`Lidocaine sprayed (${this.mg} mg) — wait a few seconds`, 'info');
   },
@@ -104,19 +114,46 @@ FOB.Awake = {
     const inside = scope.insertionDepth !== null;
     if (inside && z && !this.isNumb(z.zone) && this.cooldown <= 0) {
       const passedCords = (z.zone === 'glottis' || z.zone === 'trachea') && this.lastZone !== z.zone;
-      if (scope.wallContact || passedCords) this.reflex(z.reflex);
+      if (scope.wallContact || passedCords) this.reflex(z.reflex, z.zone);
     }
     this.lastZone = z ? z.zone : null;
+
+    // R3: laryngospasm holds the cords shut; an anxious patient moves now and then.
+    const ph = this.c.physio || {};
+    if (this.spasm > 0) {
+      this.spasm -= dt; this.closure = 1;
+      if (this.spasm <= 0) this.say('Laryngospasm breaking — the cords open again', 'ok');
+    }
+    if (ph.stress > 0 && inside) {
+      this.nextMove -= dt;
+      if (this.nextMove <= 0) {
+        this.nextMove = (3 + Math.random() * 5) / ph.stress;
+        this.shake = Math.max(this.shake, 0.25 + 0.25 * ph.stress);
+        if (Math.random() < 0.35 && this.cooldown <= 0) this.say(['Patient: "I can’t breathe!" — moves the head', 'Patient anxious, turning the head — reassure, keep going', 'Patient tries to sit up — hold the scope steady'][Math.floor(Math.random() * 3)], 'info');
+      }
+    }
 
     // Breathing: inspiration (cords open) then expiration (cords partly close).
     const phase = (this.time * this.BREATHS_PER_MIN / 60) % 1;      // 0 … 1 per breath
     const exp = 0.5 - 0.5 * Math.cos(phase * 2 * Math.PI);           // 0 open … 1 most closed
     const cords = Math.min(1, exp * this.EXPIRATION_CLOSURE + this.closure);
     if (this.airway.setCords) this.airway.setCords(cords);
+    // Stridor at the start of each breath in, when the airway is narrow (or in spasm: a crowing noise).
+    if (phase < this.lastPhase && (ph.obstruction >= 0.2 || this.spasm > 0) && FX.stridor) FX.stridor(this.spasm > 0 ? 1 : Math.min(1, ph.obstruction * 2));
+    this.lastPhase = phase;
   },
 
-  reflex(kind) {
+  reflex(kind, zone) {
     this.cooldown = this.COUGH_COOLDOWN;
+    const ph = (this.c && this.c.physio) || {};
+    if (kind === 'cough' && ph.spasm && (zone === 'larynx' || zone === 'glottis') && this.spasm <= 0) {
+      this.spasms++;
+      this.spasm = this.c.level === 'learn' ? 4 : 6 + Math.random() * 6;   // s
+      this.closure = 1; this.shake = 1;
+      FX.cough();
+      this.say('LARYNGOSPASM — cords clamped shut, SpO₂ will fall. Spray lidocaine on the cords (A) and wait', 'warn');
+      return;
+    }
     if (kind === 'cough') {
       this.coughs++;
       this.shake = 1;

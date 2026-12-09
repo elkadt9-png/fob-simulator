@@ -50,11 +50,19 @@ CRIC.Cico = {
     else if (id === 'normal') id = Math.random() < 0.5 ? 'male' : 'female';
     this.running = true;
     this.afterOff();
-    this.r = { neck: id, t: 0, spo2: this.START_SPO2, hr: 112, min: this.START_SPO2, ventAt: null, arrestAt: null,
+    // R3 real-life obese neck: 24–32 mm of soft tissue over the membrane (varies each run; the practice
+    // tabs keep 24 mm), a wider neck, and a small oxygen reserve — lower SpO2 at the start, faster fall.
+    let over = null, fast = 1, start = this.START_SPO2;
+    if (id === 'obese') {
+      const t = 24 + Math.round(Math.random() * 8);
+      over = { tissue: t, neckHalfWidth: Math.round(64 + (t - 24) * 0.8) };
+      fast = 1.5; start = 76;
+    }
+    this.r = { neck: id, t: 0, spo2: start, hr: 118, min: start, ventAt: null, arrestAt: null, fast, tissue: over && over.tissue,
       above90At: null, log: [], scores: {}, checks: {}, usedDissect: false, beatT: 0, ended: false };
     document.getElementById('c-cico-end').hidden = true;
     M.state.xray = false; M.state.labels = false; M.state.cut = false;
-    M.loadNeck(id);                                    // fresh neck: resets the scalpel, tube and wound
+    M.loadNeck(id, over);                              // fresh neck: resets the scalpel, tube and wound
     CRIC.Dissect.reset();
     document.body.classList.add('cico-run');
     this.t0 = performance.now(); this.lastNow = this.t0; this.pausedAt = 0;
@@ -128,7 +136,7 @@ CRIC.Cico = {
       const oxygenating = r.ventAt !== null && r.t - r.ventAt > this.LAG;
       if (!oxygenating) {
         // Falling faster and faster (steep part of the oxyhaemoglobin curve).
-        r.spo2 = Math.max(5, r.spo2 - (0.08 + 0.0012 * r.t) * h);
+        r.spo2 = Math.max(5, r.spo2 - (0.08 + 0.0012 * r.t) * h * r.fast);
       } else {
         const leak = CRIC.Tube.s && CRIC.Tube.s.cuff < CRIC.Tube.CUFF_MIN;
         const target = leak ? 91 : 98;
@@ -216,7 +224,7 @@ CRIC.Cico = {
     this.saveBest(score, T);
 
     const $ = (id) => document.getElementById(id);
-    const neckName = { male: 'average neck (male)', female: 'average neck (female)', obese: 'obese neck, impalpable membrane' }[r.neck];
+    const neckName = { male: 'average neck (male)', female: 'average neck (female)', obese: `obese neck (${r.tissue || 24} mm of tissue over the membrane), impalpable membrane` }[r.neck];
     $('c-cico-res-title').textContent = `${r.arrestAt === null ? '✔' : '✘'} ${grade} — ${score}/100`;
     $('c-cico-end-card').className = 'c-card ' + (score >= 70 ? 'good' : 'bad');
     $('c-cico-res-text').innerHTML =

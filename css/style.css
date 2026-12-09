@@ -692,3 +692,50 @@ body.docs-full #docs-head #docs-size { margin-left: 0; }
   .m-links a { padding: 5px 12px; font-size: 13px; }
   .m-links a span { font-size: 15px; }
 }
+
+/* ===================================================================
+   R3: patient monitor (monitor.js) and tube railroading (tubestep.js)
+   =================================================================== */
+#monitor {
+  position: fixed; z-index: 3;
+  top: calc(max(10px, env(safe-area-inset-top)) + 46px); right: calc(14px + env(safe-area-inset-right));
+  width: 162px; padding: 6px 8px 8px; box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.62); border: 2px solid #2b3a44; border-radius: 10px;
+  font-variant-numeric: tabular-nums; color: #7fd0ff;
+}
+#monitor .mon-row { display: flex; align-items: baseline; gap: 6px; line-height: 1.05; }
+#monitor .mon-lab { font-size: 12px; color: #9ab; width: 34px; }
+#mon-spo2 { font-size: 34px; font-weight: 800; color: #7fd0ff; }
+#monitor .mon-unit { font-size: 13px; color: #9ab; }
+#monitor .mon-hr { color: #9fe39f; }
+#mon-hr { font-size: 22px; font-weight: 700; color: #9fe39f; }
+#mon-heart { color: #ff6b6b; font-size: 16px; }
+#mon-pleth { display: block; width: 146px; height: 30px; margin-top: 2px; }
+#mon-state { font-size: 11px; color: #8899a6; margin: 1px 0 4px; }
+#monitor button {
+  display: block; width: 100%; margin-top: 5px; padding: 6px 6px; border-radius: 8px;
+  border: 2px solid rgba(255,255,255,0.3); background: rgba(30,40,50,0.9); color: #fff;
+  font: inherit; font-size: 12.5px; cursor: pointer; text-align: center;
+}
+#monitor button small { color: #aaa; font-size: 10px; }
+#mon-cico { background: #7a1c1c !important; border-color: #ff8a7a !important; font-weight: 700; animation: cicoPulse 1s infinite alternate; }
+@keyframes cicoPulse { from { box-shadow: 0 0 0 rgba(255,80,60,0); } to { box-shadow: 0 0 14px rgba(255,80,60,0.9); } }
+#monitor.warn { border-color: #e0a040; }
+#monitor.warn #mon-spo2 { color: #ffd27a; }
+#monitor.crit { border-color: #ff5a4a; animation: monCrit 0.6s infinite alternate; }
+#monitor.crit #mon-spo2 { color: #ff8a7a; }
+@keyframes monCrit { from { background: rgba(0,0,0,0.62); } to { background: rgba(110,10,10,0.7); } }
+body.menu-open #monitor, body.end-open #monitor { display: none; }
+body.touch #monitor { top: calc(max(10px, env(safe-area-inset-top)) + 50px); width: 150px; }
+@media (max-height: 500px) {
+  #mon-spo2 { font-size: 26px; } #mon-hr { font-size: 18px; } #mon-pleth { height: 22px; }
+  #monitor button { padding: 4px; font-size: 11.5px; }
+}
+.e-head.bad { color: #ff9b8f; }
+#tube { position: fixed; inset: 0; z-index: 19; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); }
+#tb-msg { min-height: 3.2em; margin: 8px 0 10px; font-size: 14.5px; line-height: 1.4; color: #e8e8e8; }
+#tb-tubes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+#tb-tubes button { padding: 8px; border-radius: 10px; border: 2px solid #3a434b; background: #1f2429; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+#tb-tubes button small { display: block; color: #9a9a9a; font-size: 11px; }
+#tb-tubes button.on { border-color: #9fe39f; background: #233a27; }
+#e-tips a { color: #8fd0ff; font-weight: 700; }

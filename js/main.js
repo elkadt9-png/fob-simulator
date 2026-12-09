@@ -50,6 +50,8 @@ FOB.Main = {
     FOB.Awake.init();
     FOB.Contact.init(cfg.contact);
     FOB.Labels.init();
+    FOB.Monitor.init((kind) => FOB.Session.finish(kind));
+    FOB.TubeStep.init();
 
     // ---- One "case" = route + nostril + patient + scenario, chosen in the menu ----
     let airway = null, scope = null;
@@ -69,14 +71,16 @@ FOB.Main = {
       FOB.Contact.reset(c);
       FOB.Labels.setCase(airway, c);
       FOB.Session.setCase(c);
+      FOB.Monitor.setCase(c);
       document.body.classList.toggle('fluid', !!c.fluid);
       FOB.debug = { scene, camera, airway, scope, renderer, loadCase, kase: c }; // for the browser console (F12)
     };
 
-    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.level = 0; FOB.Contact.reset(); FOB.Session.reset(); } };
+    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.level = 0; FOB.Contact.reset(); FOB.Session.reset(); FOB.Monitor.restart(); FOB.Awake.spasm = 0; } };
     // Nothing may stay "pressed" across the menu: the operator starts every case hands-off.
     const releaseAll = () => { FOB.Input.clear(); FOB.Touch.releaseAll(); FOB.Main.mouseSuction = false; };
     FOB.Main.releaseAll = releaseAll;   // (the end screen uses it too)
+    FOB.Main.debug = () => ({ scope, airway });   // for testing from the browser console only
     const openMenu = () => { if (!FOB.Menu.visible) { releaseAll(); FOB.Session.hide(); FOB.Menu.show(!!scope); } };
     // End screen buttons: Try again = reset the same case; New case = menu.
     FOB.Session.init(() => { releaseAll(); reset(); }, openMenu);
@@ -86,6 +90,7 @@ FOB.Main = {
     FOB.Docs.init(releaseAll);
     FOB.Input.onPress('KeyR', () => { if (!FOB.Menu.visible) reset(); });
     FOB.Input.onPress('KeyM', openMenu);
+    FOB.Input.onPress('KeyO', () => FOB.Monitor.mask());   // mask ventilation (asleep)
     // L / Labels button: anatomical labels on / off.
     const toggleLabels = () => { if (!FOB.Menu.visible) FOB.Labels.toggle(); };
     FOB.Input.onPress('KeyL', toggleLabels);
@@ -128,7 +133,7 @@ FOB.Main = {
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => {
       const dt = Math.min(clock.getDelta(), 0.1); // seconds since last frame (capped)
-      if (scope && !FOB.Menu.visible && !FOB.Session.visible && !FOB.Docs.visible) {
+      if (scope && !FOB.Menu.visible && !FOB.Session.visible && !FOB.Docs.visible && !FOB.TubeStep.visible) {
         const cmd = FOB.Main.combine(FOB.Input.getCommand(), FOB.Touch.getCommand());
         if (FOB.Main.mouseSuction) cmd.suction = true;
         scope.update(dt, cmd);
@@ -137,6 +142,7 @@ FOB.Main = {
         FOB.Awake.update(dt, scope);
         FOB.Contact.update(dt, scope);
         FOB.Session.update(dt, scope);
+        FOB.Monitor.update(dt, scope);
         FOB.Hud.update(scope);
         FOB.Touch.update(scope);
       } else FX.suction(false);                    // menu / end screen / reading page: stop the suction sound

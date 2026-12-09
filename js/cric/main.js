@@ -88,10 +88,12 @@ CRIC.Main = {
   },
 
   // ---- Neck ----
-  loadNeck(id) {
+  // over (optional): numbers that replace the neck's own for this run (R3: the CICO drill's real-life
+  // obese neck varies in depth and width).
+  loadNeck(id, over) {
     if (this.neck) this.neck.dispose();
     this.state.neck = id;
-    this.N = { ...CRIC.NECKS[id], id };     // a copy: the vertical incision (N.wound) is stored on it
+    this.N = { ...CRIC.NECKS[id], ...(over || {}), id };     // a copy: the vertical incision (N.wound) is stored on it
     this.neck = CRIC.buildNeck(this.scene, this.N);
     this.state.felt = new Set();
     this.mark.visible = false;

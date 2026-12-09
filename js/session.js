@@ -34,7 +34,7 @@ FOB.Session = {
 
   setCase(c) {
     this.kase = c;
-    this.key = `${c.route}/${c.nasal ? c.side : '-'}/${c.age}/${c.awake ? 'awake' : 'asleep'}/${c.scenario.id}`;
+    this.key = `${c.route}/${c.nasal ? c.side : '-'}/${c.age}/${c.awake ? 'awake' : 'asleep'}/${c.scenario.id}${c.scenario.levels ? '/' + c.level : ''}`;
     this.reset();
   },
 
@@ -44,7 +44,19 @@ FOB.Session = {
     this.done = false;
     this.endTimer = null;
     this.passedCords = false;
+    this.outcome = null;        // null (carina reached) | 'cico' | 'arrest'  (monitor.js)
+    if (FOB.TubeStep) FOB.TubeStep.result = null;   // forget the last attempt's tube
     this.hide();
+  },
+
+  // The case ended without reaching the goal (monitor.js): CICO declared, or hypoxic arrest.
+  finish(kind) {
+    if (this.visible) return;
+    this.outcome = kind;
+    this.done = true;
+    this.endTimer = null;
+    if (kind === 'arrest') { FX.fail && FX.fail(); FOB.Awake.say('Hypoxic CARDIAC ARREST', 'warn'); }
+    setTimeout(() => this.show(), kind === 'arrest' ? 1400 : 300);
   },
 
   update(dt, scope) {
@@ -61,7 +73,12 @@ FOB.Session = {
     }
     if (this.endTimer !== null) {
       this.endTimer -= dt;
-      if (this.endTimer <= 0) { this.endTimer = null; this.show(); }
+      if (this.endTimer <= 0) {
+        this.endTimer = null;
+        // Scenarios with a tube to railroad (tubestep.js): that step first, then the score.
+        if (this.kase.tube && !this.outcome) FOB.TubeStep.open(this.kase, () => this.show());
+        else this.show();
+      }
     }
   },
 
@@ -100,15 +117,54 @@ FOB.Session = {
       pReflex = Math.min(S.maxReflex, A.coughs * S.perCough + A.gags * S.perGag);
       rows.push({ label: `Coughs: ${A.coughs}, gags: ${A.gags}`, points: -pReflex });
       if (A.coughs + A.gags > 0) tips.push('Spray lidocaine before each new area and wait for the “numb” message before going on.');
+      if (c.physio.spasm) {
+        const pSpasm = Math.min(16, (A.spasms || 0) * 8);
+        pReflex += pSpasm;
+        rows.push({ label: `Laryngospasm: ${A.spasms || 0}×`, points: -pSpasm });
+        if (A.spasms) tips.push('Laryngospasm: the larynx was touched before it was numb. Spray the cords from above (spray-as-you-go) and WAIT before passing them.');
+      }
       const st = A.status();
       pDose = st.over ? S.overdose : 0;
       rows.push({ label: `Lidocaine ${st.lido}`, points: -pDose });
       if (st.over) tips.push('The lidocaine dose went above the maximum — risk of local anaesthetic toxicity. Spray only where needed.');
     }
-    const total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose);
-    const grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
+    // Oxygenation (monitor.js).
+    const Mo = FOB.Monitor, low = Math.round(Mo.minSpo2);
+    const pSat = Math.min(20, Math.max(0, 92 - low));
+    rows.push({ label: `Lowest SpO₂: ${low} %`, points: -pSat });
+    if (pSat > 0) tips.push(c.awake
+      ? 'SpO₂ fell: the scope fills a tight airway and every wall hit swells it. Plan the route, move only when the lumen is centred, and do not park in the narrowest part.'
+      : 'SpO₂ fell: the apnoea clock runs from the moment you start. Watch the monitor and re-oxygenate (mask) before 90 %, not after.');
+    let pMask = 0;
+    if (!c.awake) {
+      pMask = Math.min(15, Mo.attempts * 5);
+      rows.push({ label: `Mask re-oxygenations: ${Mo.attempts}`, points: -pMask });
+    }
+    // Railroading the tube (tubestep.js).
+    const tb = FOB.TubeStep.rows();
+    rows.push(...tb.rows); tips.push(...tb.tips);
+
+    let total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose - pSat - pMask - tb.points);
+    let grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
+    let head = 'Carina reached ✔';
+    if (this.outcome === 'arrest') {
+      total = 0; grade = 'Patient arrested'; head = 'Hypoxic cardiac arrest ✖';
+      tips.unshift('The saturation fell too far for too long. When you cannot intubate and cannot oxygenate, declare CICO early — '
+        + 'front-of-neck access before the heart slows. <a href="cric.html">Practise it in the cricothyrotomy simulator</a>.');
+    } else if (this.outcome === 'cico') {
+      const s = Math.round(Mo.shown);
+      if (s < Mo.CICO_AT) {
+        total = Math.min(total, 60); grade = 'Safe rescue'; head = 'CICO declared — front of neck';
+        tips.unshift(`Right call at SpO₂ ${s} %: can't intubate, can't oxygenate → front-of-neck access now. `
+          + '<a href="cric.html">Do the cricothyrotomy</a>. Next time, try to reach the carina before the reserve runs out.');
+      } else {
+        total = Math.min(total, 35); grade = 'Premature'; head = 'CICO declared (too early?)';
+        tips.unshift(`CICO was declared with SpO₂ still ${s} %. While oxygenation is maintained there is time: `
+          + (c.awake ? 'withdraw to a wider part, re-spray, and try again.' : 're-oxygenate by mask and try again (up to 3 attempts).'));
+      }
+    }
     if (!tips.length) tips.push('Clean, controlled scopy. Try a harder airway from the menu next.');
-    return { total, grade, rows, tips };
+    return { total, grade, rows, tips, head };
   },
 
   show() {
@@ -120,10 +176,12 @@ FOB.Session = {
     if (isBest) { best[this.key] = r.total; try { localStorage.setItem('fobBest', JSON.stringify(best)); } catch (e) { /* ignore */ } }
 
     const q = (id) => this.el.querySelector(id);
-    q('#e-case').textContent = this.kase.label;
+    q('.e-head').textContent = r.head;
+    q('.e-head').classList.toggle('bad', !!this.outcome);
+    q('#e-case').textContent = this.kase.label + (this.kase.scenario.levels ? (this.kase.level === 'learn' ? ' · Learning' : ' · Real-life') : '');
     q('#e-score').textContent = r.total;
     q('#e-grade').textContent = r.grade;
-    q('#e-grade').className = 'g' + (r.total >= 90 ? 4 : r.total >= 75 ? 3 : r.total >= 60 ? 2 : 1);
+    q('#e-grade').className = 'g' + (this.outcome === 'arrest' ? 1 : r.total >= 90 ? 4 : r.total >= 75 ? 3 : r.total >= 60 ? 2 : 1);
     q('#e-best').textContent = isBest
       ? (prev === undefined ? 'First score for this case' : `New personal best! (was ${prev})`)
       : `Your best for this case: ${prev}`;

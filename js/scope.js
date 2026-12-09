@@ -117,6 +117,19 @@ FOB.Scope = {
       const dir = FORWARD.clone().applyQuaternion(scope.viewQuat);
       const target = scope.tip.clone().addScaledVector(dir, distance);
       scope.wallContact = keepInsideAirway(target);
+      // Too tight to pass: going deeper into a slit narrower than the scope (swollen glottis,
+      // squeezed trachea, cords shut by a cough or laryngospasm) — the tip stops there.
+      scope.blocked = false;
+      if (distance > 0 && airway.narrowest) {
+        const ahead = airway.narrowest(target);
+        if (ahead.width < 2 * cfg.tipRadius - 0.05) {
+          const here = airway.narrowest(scope.tip);
+          if (ahead.branch !== here.branch || ahead.s > here.s + 0.01) {
+            target.copy(scope.tip);
+            scope.wallContact = true; scope.blocked = true;
+          }
+        }
+      }
       if (scope.wallContact) {
         scope.contactWith = airway.lastHit || 'wall';
         // How much of the forward push actually happened?

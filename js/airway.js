@@ -126,6 +126,19 @@ FOB.Airway = {
         return true;
       },
 
+      // Narrowest width (mm) of the lumen across its centre at the ring nearest point p, and how
+      // far along the airway p is. Used to stop the scope at a slit narrower than itself (scope.js).
+      narrowest(p) {
+        const q = this.query(p), br = q.branch, N = FOB.Shapes.N, h = N >> 1;
+        const a = br.prof[q.i], b = br.prof[Math.min(q.i + 1, br.prof.length - 1)];
+        let w = Infinity;
+        for (let j = 0; j < h; j++) {
+          const wa = a[j] + a[j + h], wb = b[j] + b[j + h];
+          w = Math.min(w, wa + (wb - wa) * q.t);
+        }
+        return { width: w, s: q.sAlong, branch: br };
+      },
+
       // Start of a case / reset: forget which side of the epiglottis the tip was on.
       resetCollision() { epiCollider.reset(); },
 
@@ -212,7 +225,9 @@ FOB.Airway = {
     else throw new Error('Unknown section type');
     const [sx, sy] = st.size || [1, 1];
     const mx = st.mirror ? -1 : 1; // left nostril = mirror image of the right one
-    return poly.map(([a, b]) => [a * sx * mx, b * sy]);
+    // st.rot (degrees, scenarios.js): the outline turned on the screen (a slit lying obliquely).
+    const ca = Math.cos((st.rot || 0) * Math.PI / 180), sa = Math.sin((st.rot || 0) * Math.PI / 180);
+    return poly.map(([a, b]) => { const x = a * sx * mx, y = b * sy; return [x * ca - y * sa, x * sa + y * ca]; });
   },
 
   // Apply a station's bulges and lumpiness to its radial profile, and work out where
@@ -651,10 +666,12 @@ FOB.Airway = {
       const s = Math.min(1, v / 0.75);
       let w = e.baseHalfWidth + (e.maxHalfWidth - e.baseHalfWidth) * s * s * (3 - 2 * s);
       if (v > 0.75) w *= Math.sqrt(Math.max(0, 1 - ((v - 0.75) / 0.25) ** 2)); // rounded tip
-      return Math.max(w, 0.3);
+      return Math.max(w, 0.05);
     };
     // Half the thickness along the middle of the leaf at height v.
-    const halfThick = (v, hw) => (thickness / 2) * Math.min(1, hw / 2 + 0.3) * (v > 0.9 ? 1 - (v - 0.9) * 5 : 1);
+    // (Tapers to 0 at the very tip so the leaf is closed there — a swollen, thick epiglottis
+    //  otherwise shows the open end of the shape as a dark hole.)
+    const halfThick = (v, hw) => (thickness / 2) * Math.min(1, hw / 2 + 0.3) * (v > 0.9 ? Math.sqrt(Math.max(0, (1 - v) / 0.1)) : 1);
     return { spine, halfWidth, halfThick };
   },
 
