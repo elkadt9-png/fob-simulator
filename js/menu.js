@@ -66,7 +66,7 @@ FOB.Menu = {
         b.classList.toggle('on', ch[group.dataset.key] === b.dataset.value);
       });
     });
-    document.getElementById('m-side-row').style.visibility = ch.route === 'nasal' ? 'visible' : 'hidden';
+    document.getElementById('m-side-row').style.display = ch.route === 'nasal' ? '' : 'none';   // no empty gap for the oral route
 
     // Scenario list, grouped.
     let html = '', group = '';

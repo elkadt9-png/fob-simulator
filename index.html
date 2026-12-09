@@ -132,7 +132,7 @@
     <canvas id="mon-pleth" width="150" height="30"></canvas>
     <div id="mon-state"></div>
     <button id="mon-mask" type="button">&#128168; Mask ventilate <small>O</small></button>
-    <button id="mon-cico" type="button">&#9888;&#65039; Declare CICO &rarr; front of neck</button>
+    <button id="mon-cico" type="button" style="display:none">&#9888;&#65039; Declare CICO &rarr; front of neck</button>
   </div>
 
   <!-- R3: railroading the tube after the carina (tubestep.js) -->
@@ -167,8 +167,13 @@
   <!-- Start menu (menu.js) -->
   <div id="menu">
     <div class="m-box">
-      <div class="m-left">
+      <!-- Title across the top-left of the box -->
+      <header class="m-head">
         <h1>Fiberoptic Intubation Simulator</h1>
+        <div class="m-sub">Airway &middot; flexible bronchoscope &middot; choose a patient and an airway, then Start</div>
+      </header>
+      <div class="m-cols">
+      <div class="m-left">
         <div class="m-label">Route</div>
         <div class="m-choices" data-key="route">
           <button data-value="oral">Oral</button><button data-value="nasal">Nasal</button>
@@ -198,16 +203,11 @@
           <button id="m-resume" type="button">Resume</button>
           <button id="m-start" type="button">Start &#9654;</button>
         </div>
-        <!-- Reading pages: how to use the app, and the anatomy you will see -->
-        <div class="m-links">
-          <a href="manual.html" data-doc="manual"><span>&#128214;</span> Manual</a>
-          <a href="anatomy.html" data-doc="anatomy"><span>&#129729;</span> Anatomy</a>
-          <a href="algorithm.html" data-doc="algorithm"><span>&#129517;</span> Algorithm</a>
-        </div>
       </div>
       <div class="m-right">
         <div class="m-label">Airway</div>
         <div id="m-scenarios"></div>
+      </div>
       </div>
     </div>
   </div>

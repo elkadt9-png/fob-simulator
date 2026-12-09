@@ -5,7 +5,7 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v26';
+const CACHE = 'fob-sim-v27';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [

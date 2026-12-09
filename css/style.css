@@ -756,3 +756,45 @@ body.touch #mod-nav a { padding: 9px 12px; }
 body.menu-open #mod-nav { right: calc(118px + env(safe-area-inset-right)); }   /* menu open: sound + labels are hidden */
 body.end-open #mod-nav { display: none; }
 @media (max-width: 760px) { #mod-nav span { display: none; } }   /* small screens: icons only */
+
+/* ===================================================================
+   Start menu layout (Dec 2026): title header top-left; Manual / Anatomy / Algorithm as the
+   right-edge stack (#side-docs, also used while scoping), well below the Cric / US buttons.
+   =================================================================== */
+.m-box { flex-direction: column; gap: 10px; }
+body.menu-open .m-box { width: min(920px, calc(100vw - 210px)); }   /* room for the side stack */
+.m-head { padding-bottom: 10px; border-bottom: 1px solid #2c333a; }
+#menu .m-head h1 { font-size: 24px; margin: 0; font-weight: 700; letter-spacing: 0.2px; color: #f2f5f7; }
+.m-sub { margin-top: 3px; font-size: 13px; color: #8f9ba5; }
+.m-cols { display: flex; gap: 22px; flex: 1; min-height: 0; }
+body.menu-open #side-docs { display: flex; z-index: 21; top: calc(max(10px, env(safe-area-inset-top)) + 110px); transform: none; }
+/* Touch screens with the menu open: the same vertical stack, icons only */
+body.touch.menu-open #side-docs { flex-direction: column; right: calc(14px + env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 84px); }
+body.touch.menu-open .m-box { width: calc(100vw - 150px); }
+@media (max-height: 500px) {
+  #menu .m-head h1 { font-size: 17px; }
+  .m-sub { display: none; }
+  .m-head { padding-bottom: 4px; }
+  body.menu-open #side-docs { top: calc(max(10px, env(safe-area-inset-top)) + 70px); }
+}
+/* Keep the menu box below the top bar (Cric / US buttons) */
+#menu { box-sizing: border-box; padding-top: calc(max(10px, env(safe-area-inset-top)) + 52px); padding-bottom: 12px; }
+#menu .m-box { max-height: 100%; }
+/* Long case descriptions scroll inside their box, so Start always stays visible */
+#m-desc { flex: 1 1 auto; min-height: 3em; overflow-y: auto; }
+.m-left { overflow-y: auto; }
+#m-desc { flex-shrink: 1; }
+.m-left > :not(#m-desc) { flex-shrink: 0; }
+@media (max-height: 500px) {
+  #m-desc { min-height: 2.8em; font-size: 12px; margin: 6px 0 6px; }
+  #menu { padding-top: calc(max(6px, env(safe-area-inset-top)) + 46px); padding-bottom: 6px; }
+  .m-box { padding: 8px 14px; gap: 6px; }
+}
+/* Short screens (phone sideways): the Cric / US buttons share the title line, inside the box header */
+@media (max-height: 500px) {
+  #menu { padding-top: 6px; }
+  body.menu-open #mod-nav { top: calc(6px + 6px); }
+  body.menu-open #mod-nav a { padding: 4px 10px; font-size: 13px; }
+  .m-head { padding-right: 150px; min-height: 26px; }
+  body.menu-open #side-docs { top: calc(max(6px, env(safe-area-inset-top)) + 40px); }
+}
