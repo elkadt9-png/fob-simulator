@@ -30,7 +30,10 @@ US.AIRWAY_TISSUES = (() => {
   add(A.FAT,      { echo: 0.30, speckle: 0.9, att: 0.010, Z: 1.38, label: 'Subcutaneous fat',
     // Fat lobules: thin brighter septa running roughly parallel to the skin.
     texture: (p) => 1 + 1.6 * Math.max(0, US.vnoise(p.x * 0.35, p.y * 0.35, p.z * 1.6) - 0.62) * 4 });
-  add(A.STRAP,    { echo: 0.40, speckle: 0.7, Z: 1.70, label: 'Strap muscles' });
+  // Muscle: dark fibres with thin bright fibrous septa running head-to-feet. Across the neck (transverse)
+  // they show as bright dots ("starry sky"); lengthways as fine bright lines (striations).
+  const muscle = (p) => 0.75 + 2.2 * Math.max(0, US.vnoise(p.x * 1.4, p.y * 0.12, p.z * 1.4) - 0.68);
+  add(A.STRAP,    { echo: 0.40, speckle: 0.7, Z: 1.70, label: 'Strap muscles', texture: muscle });
   add(A.SOFT,     { echo: 0.36, speckle: 0.8, Z: 1.63 });
   add(A.THYROIDC, { echo: 0.10, speckle: 0.5, Z: 1.85, label: 'Thyroid cartilage' });
   add(A.CRICOID,  { echo: 0.10, speckle: 0.5, Z: 1.85, label: 'Cricoid cartilage' });
@@ -38,7 +41,7 @@ US.AIRWAY_TISSUES = (() => {
   add(A.CTM,      { echo: 0.95, speckle: 0.3, Z: 1.80, label: 'Cricothyroid membrane', minPixels: 8 });
   add(A.AIR,      { echo: 0,    kind: 'air', Z: 0.0004, label: 'Air–mucosa line' });
   add(A.GLAND,    { echo: 0.78, speckle: 0.45, Z: 1.65, label: 'Thyroid gland' });
-  add(A.SCM,      { echo: 0.40, speckle: 0.75, Z: 1.70, label: 'Sternocleidomastoid' });
+  add(A.SCM,      { echo: 0.40, speckle: 0.75, Z: 1.70, label: 'Sternocleidomastoid', texture: muscle });
   add(A.CAROTID,  { echo: 0.02, speckle: 0.3, att: 0.001, Z: 1.61, label: 'Carotid artery' });
   add(A.IJV,      { echo: 0.03, speckle: 0.3, att: 0.001, Z: 1.61, label: 'Internal jugular vein' });
   add(A.WALL,     { echo: 0.95, speckle: 0.3, Z: 1.75 });
@@ -48,11 +51,11 @@ US.AIRWAY_TISSUES = (() => {
   add(A.THM,      { echo: 0.85, speckle: 0.4, Z: 1.75, label: 'Thyrohyoid membrane', minPixels: 10 });
   add(A.PREEPI,   { echo: 0.68, speckle: 0.8, Z: 1.50, label: 'Pre-epiglottic fat' });
   add(A.EPI,      { echo: 0.12, speckle: 0.5, Z: 1.80, label: 'Epiglottis', minPixels: 12 });
-  add(A.CORD,     { echo: 0.22, speckle: 0.6, Z: 1.66, label: 'Vocal folds', minPixels: 15 });
+  add(A.CORD,     { echo: 0.22, speckle: 0.6, Z: 1.66, label: 'Vocal folds', minPixels: 15, edgeFloor: 0.45 });   // bright vocal ligament at the free edge
   add(A.VERT,     { echo: 0,    kind: 'bone', Z: 3.5, label: 'Vertebra' });
   add(A.ANNULAR,  { echo: 0.60, speckle: 0.5, Z: 1.70 });
   add(A.PARAG,    { echo: 0.58, speckle: 0.8, Z: 1.55 });
-  add(A.LONGUS,   { echo: 0.38, speckle: 0.7, Z: 1.70 });
+  add(A.LONGUS,   { echo: 0.38, speckle: 0.7, Z: 1.70, texture: muscle });
   add(A.OAIR,     { echo: 0,    kind: 'air', Z: 0.0004, label: 'Air in the oesophagus' });
   return T;
 })();

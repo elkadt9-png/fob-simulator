@@ -15,6 +15,10 @@
 //       • the beam weakens a little with depth (attenuation), less through fluid → "enhancement" behind vessels.
 //       • AIR: a very bright line, then nothing real below it — only fading copies of that line
 //         ("reverberation", A-lines). BONE: a bright line and a black shadow below.
+//   - Realism (R1): tissue borders wobble slightly (never perfectly smooth); speckle = tiny bright grains with an
+//     exponential spread, fixed to the anatomy; reflections fade when a boundary is steep to the beam (the sides
+//     of round vessels and of the trachea), with thin edge shadows under steep fluid edges; the whole picture is
+//     blurred by the probe's point-spread (wider sideways than in depth); a faint live noise floor.
 //   - Gain, depth and a soft "log compression" give the familiar grey picture.
 // Coordinates: millimetres, same as the anatomy. Picture: left → right = probe's long axis,
 // top → bottom = depth. The probe's orientation MARKER is at the picture's top LEFT.
@@ -61,24 +65,37 @@ US.Engine = class {
   }
 
   // ---- Make one picture ----
+  // Three passes (R1, "realism"):
+  //   1. Along every beam: which tissue, how bright its grain is (base), and where reflections are (lines).
+  //   2. Reflections depend on ANGLE: a boundary facing the probe is bright, a steep one (the sides of a round
+  //      vessel or of the trachea) is faint, and steep fluid edges throw a thin dark "edge shadow" below them.
+  //   3. Blur with the probe's point-spread (wider sideways than in depth) → soft edges and real-looking,
+  //      sideways-stretched speckle grains. Then gain, depth compensation, a little live noise → grey.
   render() {
     const cols = this.cols, rows = Math.round(cols * this.depth / this.width);
-    const dd = this.depth / rows, ds = this.width / cols;
+    const dd = this.depth / rows, ds = this.width / cols, N = cols * rows;
     if (this.canvas.width !== cols || this.canvas.height !== rows) {
       this.canvas.width = cols; this.canvas.height = rows;
       this.img = this.ctx.createImageData(cols, rows);
-      this.map = new Uint8Array(cols * rows);          // which tissue each pixel is (for labels)
+      this.map = new Uint8Array(N);          // which tissue each pixel is (for labels and task checks)
+      this.base = new Float32Array(N);       // tissue brightness (grain, reverberation)
+      this.lines = new Float32Array(N);      // reflection strength at boundaries (before the angle rule)
+      this.val = new Float32Array(N);        // combined picture
+      this.tmp = new Float32Array(N);        // scratch for the blur
     }
     const T = this.T, pose = this.pose(), px = this.img.data, map = this.map;
+    const base = this.base, lines = this.lines, val = this.val, tmp = this.tmp;
     const gain = this.gain, frame = ++this.frameNo;
-    const p = { x: 0, y: 0, z: 0 };
+    const W = this.warp == null ? 0.45 : this.warp;     // mm: how wavy tissue borders are (none in nature are perfect)
+    const p = { x: 0, y: 0, z: 0 }, q = { x: 0, y: 0, z: 0 };
+
+    // ---------- Pass 1: along each beam ----------
     for (let c = 0; c < cols; c++) {
       const s = (c + 0.5) * ds - this.width / 2;
       let I = 1;                  // how much sound is left in this beam
       let prev = -1;              // tissue of the previous step
       let airAt = -1;             // depth where the beam hit air (−1 = not yet)
       let shadow = false;         // behind bone
-      let line = 0;               // a reflection line being drawn (fades over ~0.7 mm)
       // The probe is pressed onto the skin: where the skin curves away under the edge of the probe, the soft
       // tissue is pushed flat against it. So start each beam where it meets the skin (gap ≤ 8 mm).
       let off = 0;
@@ -89,69 +106,149 @@ US.Engine = class {
         }
       }
       for (let r = 0; r < rows; r++) {
+        const i = r * cols + c;
         const d = (r + 0.5) * dd + off;
         p.x = pose.P0.x + s * pose.L.x + d * pose.D.x;
         p.y = pose.P0.y + s * pose.L.y + d * pose.D.y;
         p.z = pose.P0.z + s * pose.L.z + d * pose.D.z;
-        let v = 0, id;
+        let v = 0, ln = 0, id;
         if (airAt >= 0) {
-          // Below air: no anatomy — only reverberation copies of the air line at 2×, 3×, … its depth.
+          // Below air: no anatomy — only reverberation copies of the air line at 2×, 3×, … its depth,
+          // plus a grey "dirty" haze that fades with depth (ring-down), never pure black.
           id = this.airId;
-          // (depths measured from the skin, so the copies sit at 2×, 3× the skin-to-air distance)
-          const da = airAt - off, dk = d - off;
-          if (d - airAt < 0.6) v = 1.5;                          // the air–mucosa line itself (~0.6 mm thick)
+          const da = airAt - off, dk = d - off, below = d - airAt;
+          if (below < 0.5) v = 0;                                   // (the air line itself is a reflection: in lines)
           else {
             const k = dk / da, f = k - Math.floor(k + 0.5);
-            const near = Math.abs(f * da) < 0.3 && k > 1.5;
-            v = near ? 0.5 * Math.pow(0.6, Math.floor(k + 0.5) - 2) : 0;
+            const near = Math.abs(f * da) < 0.2 + 0.05 * Math.max(0, k - 2) && k > 1.5;   // deeper copies: a bit thicker (blurrier)
+            v = near ? 0.36 * Math.pow(0.6, Math.floor(k + 0.5) - 2) : 0;
+            v += 0.13 * Math.exp(-below / 7) * US.hash3(p.x * 4, p.y * 4, d * 4 + frame * 0.37);
           }
-          v += 0.06 * US.hash3(p.x * 3, p.y * 3, d * 3 + frame * 0.37);
+          v += 0.035 * US.hash3(c, r, frame * 0.53);
+          if (below < 0.5) ln = 1.6;                                // the bright air–mucosa line (~0.5 mm)
           // "Snowstorm" (U3): a tube sliding through this air makes the air line flutter and throws bright,
           // shimmering speckles below it for a moment. this.storm = { id, amount 0…1 } (null = calm).
           const st = this.storm;
           if (st && st.amount > 0 && this.airId === st.id) {
-            const hh = US.hash3(c, r, frame * 1.91), below = d - airAt;
-            if (below < 0.6) v *= 1 + st.amount * (hh - 0.5) * 1.4;                    // the line flickers
-            else if (hh > 0.86) v += st.amount * 0.8 * Math.exp(-below / 5);         // fine sparkles just below it
+            const hh = US.hash3(c >> 1, r >> 1, frame * 1.91);                        // grains ~2 pixels (survive the blur)
+            if (below < 0.5) ln *= 1 + st.amount * (hh - 0.5) * 1.6;                 // the line flickers
+            else if (hh > 0.84) v += st.amount * 1.4 * Math.exp(-below / 5);          // bright sparkles just below it
           }
         } else {
-          id = this.tissueAt(p);
+          // Tissue borders are never perfectly smooth: look the tissue up at a slightly shifted point
+          // (a gentle wobble fixed to the anatomy, so it stays put while the probe moves).
+          q.x = p.x + W * (US.vnoise(p.x * 0.3, p.y * 0.3, p.z * 0.3) - 0.5) * 2;
+          q.y = p.y + W * (US.vnoise(p.x * 0.3 + 31, p.y * 0.3, p.z * 0.3) - 0.5) * 2;
+          q.z = p.z + W * (US.vnoise(p.x * 0.3, p.y * 0.3 + 57, p.z * 0.3) - 0.5) * 2;
+          id = this.tissueAt(q);
           const t = T[id];
           if (id !== prev && prev >= 0) {
             // Reflection at a boundary between two tissues.
             const a = T[prev], R = Math.abs(t.Z - a.Z) / (t.Z + a.Z);
-            line = Math.max(line, Math.min(1.2, R * 7));
+            ln = Math.min(1.2, R * 7);
             I *= 1 - Math.min(0.5, R * 2);
           }
           if (t.kind === 'air') {
             // Air: almost all the sound bounces back. A very bright line, then reverberation below.
             if (prev >= 0 || d > 0) { airAt = d; this.airId = id; }
-            v = 1.6 * I;
+            ln = 1.6;                     // (× the sound left, just below)
           } else if (t.kind === 'bone') {
-            v = shadow ? 0 : 1.4 * I;
+            ln = shadow ? 0 : 1.4;
             shadow = true; I *= 0.03;
           } else {
-            // Ordinary tissue: echo × speckle (grain fixed to the anatomy) with a touch of live noise.
-            // Speckle is stretched sideways (along the probe) like real ultrasound grain, but fixed to the tissue.
-            const a = p.x * pose.L.x + p.y * pose.L.y + p.z * pose.L.z;
-            const b = p.x * pose.D.x + p.y * pose.D.y + p.z * pose.D.z;
-            const e = p.x * pose.E.x + p.y * pose.E.y + p.z * pose.E.z;
-            const g = 0.65 * US.vnoise(a * 1.3, b * 3.6, e * 2) + 0.35 * US.vnoise(a * 2.9, b * 7.5, e * 4 + 17);
-            const h = US.hash3(c, r, frame);
-            const sp = 1 + t.speckle * ((g - 0.5) * 2.6 + (h - 0.5) * 0.35);
-            v = I * t.echo * Math.max(0, sp);
+            // Ordinary tissue = echo × speckle. Real speckle: many tiny scatterers → bright grains with an
+            // exponential spread of brightness (a few very bright, most dim), fixed to the anatomy. The blur in
+            // pass 3 stretches them sideways like a real probe does. On top: a slow patchiness of the tissue.
+            const h = US.hash3(p.x * 4.2 + 0.5, p.y * 4.2 + 0.5, p.z * 4.2 + 0.5);
+            const grain = -Math.log(1 - h * 0.995);                   // mean 1
+            const g = US.vnoise(p.x * 0.9, p.y * 0.9, p.z * 0.9);     // patchiness 0…1
+            const sp = (1 - t.speckle) + t.speckle * grain * (0.7 + 0.6 * g);
+            v = I * t.echo * sp;
             if (t.texture) v *= t.texture(p, g);
           }
-          v += line * I;
-          line *= 0.35;           // a reflection is ~1 sample thick, then fades
+          ln *= I;
           I *= Math.exp(-(t.att == null ? 0.012 : t.att) * dd);
           prev = id;
         }
-        // Gain, a gentle depth compensation, and soft compression → 0…255 grey.
+        base[i] = v; lines[i] = ln; map[i] = id;
+      }
+    }
+
+    // ---------- Pass 2: reflections depend on the angle of the boundary; edge shadows ----------
+    // For a boundary pixel, find the same boundary (same two tissues) 2 columns left and right: its slope tells
+    // how steeply it faces the beam. Brightness × cos²(angle) (with a floor: tissue also scatters a little).
+    const shade = this.shade || (this.shade = new Float32Array(cols));
+    const airCos = this.airCos || (this.airCos = new Float32Array(cols));   // how square-on the air line was, per beam
+    shade.fill(1); airCos.fill(1);
+    // A steep edge is hit by each beam at a different depth: one dot per column. Fill the gap down to where the
+    // next beam meets it, so a steep bright edge reads as a continuous line, not a ladder of dots.
+    const fill = this.fillArr && this.fillArr.length === N ? this.fillArr : (this.fillArr = new Float32Array(N));
+    fill.fill(0);
+    const findEdge = (cc, r0, a, b) => {   // (a kept for clarity; the match is on the tissue below the edge)
+      if (cc < 0 || cc >= cols) return null;
+      for (let k = 0; k <= 24; k++) {
+        for (const rr of [r0 - k, r0 + k]) {
+          if (rr < 1 || rr >= rows) continue;
+          if (map[rr * cols + cc] === b && map[(rr - 1) * cols + cc] !== b) return rr;   // same tissue below the edge
+        }
+      }
+      return null;
+    };
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        let ln = lines[i];
+        if (ln > 0 && r > 0) {
+          const a = map[i - cols], b = map[i];
+          if (a !== b) {
+            const rl = findEdge(c - 2, r, a, b), rr = findEdge(c + 2, r, a, b);
+            let slope;
+            if (rl != null && rr != null) slope = (rr - rl) * dd / (4 * ds);
+            else if (rl != null || rr != null) slope = ((rr != null ? rr : r) - (rl != null ? rl : r)) * dd / (2 * ds);
+            else slope = 8;                                  // no neighbour within reach = a very steep edge: faint
+            const cos2 = 1 / (1 + slope * slope);
+            // Floor = how much a steep edge still shows. The side walls of the airway barely show; a tissue can
+            // ask for more with edgeFloor (e.g. the vocal ligament: a bright fibrous band at the cord's free edge).
+            const ta0 = T[a], tb0 = T[b];
+            const floor = ta0 && ta0.edgeFloor != null ? ta0.edgeFloor : tb0 && tb0.kind === 'air' ? 0.035 : 0.18;
+            ln *= floor + 0.82 * cos2;
+            const span = Math.min(10, Math.round(Math.abs(slope) * ds / dd));
+            if (rl != null || rr != null) for (let k = 1; k < span && r + k < rows; k++) fill[i + k * cols] = Math.max(fill[i + k * cols], ln);
+            // Edge shadow: the steep side of a round fluid-filled or air-filled structure bends the sound away.
+            const ta = T[a], tb = T[b];
+            const fluid = (ta && ta.att != null && ta.att < 0.003) || (tb && tb.att != null && tb.att < 0.003);
+            if (fluid && cos2 < 0.12) shade[c] = Math.min(shade[c], 0.55);
+            if (tb && tb.kind === 'air') airCos[c] = 0.1 + 0.9 * cos2;   // (reverberations follow the shape, not the ligament)
+          } else if (T[b] && T[b].kind === 'air') ln *= airCos[c];   // the rest of the (0.5 mm thick) air line
+        }
+        // Below air the copies (reverberations) are only as strong as the air line that made them:
+        // they fade toward the sides of the curved trachea, as on a real scan.
+        const bv = T[map[i]] && T[map[i]].kind === 'air' ? base[i] * airCos[c] : base[i];
+        val[i] = (bv + ln + fill[i]) * shade[c];
+      }
+    }
+
+    // ---------- Pass 3: point-spread blur (sideways ~0.4 mm, in depth ~0.12 mm), then grey ----------
+    const sx = Math.max(0.6, 0.4 / ds), sy = Math.max(0.35, 0.12 / dd);
+    const kx = US.gauss(sx), ky = US.gauss(sy), hx = (kx.length - 1) / 2, hy = (ky.length - 1) / 2;
+    for (let r = 0; r < rows; r++) {
+      const o = r * cols;
+      for (let c = 0; c < cols; c++) {
+        let acc = 0;
+        for (let k = -hx; k <= hx; k++) { const cc = c + k < 0 ? 0 : c + k >= cols ? cols - 1 : c + k; acc += kx[k + hx] * val[o + cc]; }
+        tmp[o + c] = acc;
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      const d = (r + 0.5) * dd;
+      for (let c = 0; c < cols; c++) {
+        let acc = 0;
+        for (let k = -hy; k <= hy; k++) { const rr = r + k < 0 ? 0 : r + k >= rows ? rows - 1 : r + k; acc += ky[k + hy] * tmp[rr * cols + c]; }
+        // Electronic noise floor (live) so black areas are a very dark, moving grey, as on a real screen.
+        const v = acc + 0.022 * US.hash3(c * 1.7, r * 1.3, frame * 0.71);
         const g8 = 255 * (1 - Math.exp(-1.9 * v * gain * (1 + 0.006 * d)));
         const i4 = (r * cols + c) * 4;
         px[i4] = px[i4 + 1] = px[i4 + 2] = g8; px[i4 + 3] = 255;
-        map[r * cols + c] = id;
       }
     }
     this.ctx.putImageData(this.img, 0, 0);
@@ -220,6 +317,16 @@ US.hash3 = (x, y, z) => {
   let h = Math.imul(Math.floor(x) | 0, 374761393) ^ Math.imul(Math.floor(y) | 0, 668265263) ^ Math.imul(Math.floor(z) | 0, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1103515245);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+// Normalised Gaussian kernel for a blur of width sigma (in pixels) → array of weights (cached).
+US.gauss = (sigma) => {
+  const key = sigma.toFixed(2);
+  US._gk = US._gk || {};
+  if (US._gk[key]) return US._gk[key];
+  const h = Math.ceil(sigma * 2.5), k = [];
+  let sum = 0;
+  for (let i = -h; i <= h; i++) { const w = Math.exp(-(i * i) / (2 * sigma * sigma)); k.push(w); sum += w; }
+  return (US._gk[key] = k.map((w) => w / sum));
 };
 // Smooth value noise in 3D → 0…1 (the speckle "grain").
 US.vnoise = (x, y, z) => {
