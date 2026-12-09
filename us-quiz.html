@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Quiz — Airway Ultrasound Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Quiz</span>
+    <a class="btn" href="us-manual.html">User manual</a>
+    <a class="btn" href="us-anatomy.html">Sonoanatomy</a>
+    <a class="btn go" href="us-airway.html">&larr; Back to simulator</a>
+    <button class="btn fx-btn" type="button" title="Sound and vibration (V)">&#128276;</button>
+  </div>
+
+  <main>
+    <h1>Test yourself</h1>
+    <p class="lead">Airway ultrasound: reading the picture, finding the membrane, and checking the tube. Not sure? The
+      <a href="us-anatomy.html">sonoanatomy guide</a> covers most of it.</p>
+    <!-- The quiz engine (js/quiz.js) draws everything in here -->
+    <div id="quiz"></div>
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Original questions written for this simulator. Real patients vary:
+      follow your local guidelines and training.
+    </div>
+  </main>
+
+  <script src="js/fx.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/us/quiz-data.js"></script>
+  <script>QUIZ.start(US.QUIZ);</script>
+</body>
+</html>

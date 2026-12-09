@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>User Manual — Airway Ultrasound Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">User Manual</span>
+    <a class="btn" href="us-anatomy.html">Sonoanatomy</a>
+    <a class="btn" href="us-quiz.html">Quiz</a>
+    <a class="btn go" href="us-airway.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Airway Ultrasound Simulator</h1>
+    <p class="lead">Move a probe over a 3D neck and see the ultrasound picture it would make. Learn the views,
+      find the cricothyroid membrane, and check where the tube went.</p>
+
+    <div class="toc">
+      <a href="#quick">Quick start</a>
+      <a href="#screen">The screen</a>
+      <a href="#controls">Controls</a>
+      <a href="#free">Free scan</a>
+      <a href="#find">Find the membrane</a>
+      <a href="#tube">Tube check</a>
+      <a href="#help">Tips &amp; problems</a>
+    </div>
+
+    <!-- ===== Quick start ===== -->
+    <h2 id="quick">Quick start</h2>
+    <ol class="steps">
+      <li>Open <b>us-airway.html</b> (from the FOB start menu, or the <b>US</b> button in the cricothyrotomy simulator).</li>
+      <li>Stay in <b>Free scan</b>. Tap the view buttons under the ultrasound screen (<i>Membrane</i>, <i>Midline</i>, <i>Vocal cords</i>&hellip;)
+        and switch <b>Labels</b> on to learn each picture.</li>
+      <li>Move the probe yourself: drag on the neck, or use the arrow pad. Watch how the picture changes.</li>
+      <li>Then try <b>Find the membrane</b> (no labels, scored) and <b>Tube check</b> (trachea or oesophagus?).</li>
+    </ol>
+
+    <!-- ===== Screen ===== -->
+    <h2 id="screen">The screen</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Top bar</b></td><td><b>&larr; FOB</b> back to the fiberoptic simulator. The <b>neck</b> buttons (male, female, obese).
+        <b>Front / Angle / Side</b> move the camera. <b>X-ray</b> makes the skin see-through. &#128276; sound on / off.
+        &#128214; &#129460; &#10067; open this manual, the sonoanatomy guide and the quiz. <b>Cric</b> opens the cricothyrotomy simulator.</td></tr>
+      <tr><td><b>Left</b></td><td>The 3D neck with the probe. The <b>blue dot</b> on the probe marks the end that is the <b>left</b> of the picture.
+        The live picture is also drawn inside the neck, where the sound goes (<b>Beam</b> button).</td></tr>
+      <tr><td><b>Panel</b></td><td>Over the 3D view: the three tabs <b>Free scan</b>, <b>Find the membrane</b>, <b>Tube check</b>, with the checklist and the result.
+        &#9776; folds it away.</td></tr>
+      <tr><td><b>Right</b></td><td>The ultrasound screen: depth scale in cm, plane (transverse / longitudinal), which side is which, depth and gain.
+        Below it: the teaching views and the controls.</td></tr>
+    </table>
+
+    <!-- ===== Controls ===== -->
+    <h2 id="controls">Controls</h2>
+    <p>Every key has an on-screen button. Tap = a small step, hold = keeps going.</p>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Slide to the patient's right / left</td></tr>
+      <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Slide toward the head / feet</td></tr>
+      <tr><td>Drag on the neck</td><td>Put the probe where your finger (or mouse) is</td></tr>
+      <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>Rotate the probe</td></tr>
+      <tr><td><kbd>T</kbd></td><td>Jump between transverse (across) and longitudinal (lengthways)</td></tr>
+      <tr><td><kbd>W</kbd> <kbd>S</kbd></td><td>Tilt the beam toward the head / feet (<b>level</b> = straight down)</td></tr>
+      <tr><td><kbd>&minus;</kbd> <kbd>+</kbd></td><td>Less / more depth (2&ndash;6 cm)</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Gain: darker / brighter</td></tr>
+      <tr><td><kbd>L</kbd></td><td>Labels on the picture</td></tr>
+      <tr><td><kbd>X</kbd></td><td>X-ray (see-through skin)</td></tr>
+      <tr><td><kbd>V</kbd></td><td>Sound and vibration on / off</td></tr>
+    </table>
+
+    <!-- ===== Free scan ===== -->
+    <h2 id="free">Free scan</h2>
+    <p>Move freely and learn. The view buttons put the probe on the classic views in one tap:</p>
+    <ul>
+      <li><b>Membrane</b> (transverse) and <b>Midline</b> (longitudinal, the "string of pearls").</li>
+      <li><b>Vocal cords</b> and <b>Above the larynx</b> (thyrohyoid membrane, epiglottis).</li>
+      <li><b>Trachea + thyroid</b>, <b>Oesophagus</b> (left, low), <b>Carotid + jugular</b>.</li>
+    </ul>
+    <p>Switch on <b>Labels</b> and <b>X-ray</b> to see what is under the probe. The <a href="us-anatomy.html">sonoanatomy guide</a> explains each view.</p>
+
+    <!-- ===== Find ===== -->
+    <h2 id="find">Find the membrane</h2>
+    <p>Labels, X-ray and the view buttons are off until you mark. Pick a technique:</p>
+    <div class="grid2">
+      <div class="card"><b>Transverse (TACA)</b>
+        <ol>
+          <li><b>T</b>hyroid cartilage (dark upside-down V)</li>
+          <li><b>A</b>irline: the membrane (bright line, no cartilage over it)</li>
+          <li><b>C</b>ricoid (dark thick arch)</li>
+          <li>Back up to the <b>A</b>irline</li>
+        </ol>
+        Must be done in this order.</div>
+      <div class="card"><b>Longitudinal (string of pearls)</b>
+        <ol>
+          <li>Trachea, low in the neck (transverse)</li>
+          <li>Turn lengthways in the midline: the "pearls"</li>
+          <li>Slide up to the cricoid (bigger pearl)</li>
+          <li>The membrane: just above the cricoid</li>
+        </ol>
+        A missed step costs 5 points.</div>
+    </div>
+    <p>The checklist ticks itself when the right picture is on the screen. To <b>mark</b>: <b>tap the membrane on the ultrasound picture</b>.
+      The skin straight above that spot gets a red X (like sliding a needle under the probe until its shadow falls on the membrane).</p>
+    <p><b>Score (out of 100):</b> on the membrane 50, how close to its centre 20, checklist 20, speed 10 (full marks under 45 s).
+      Your best score is kept for each technique and neck. <b>Show me</b> turns on X-ray and labels;
+      <b>Cut here</b> opens the cricothyrotomy simulator with your mark.</p>
+
+    <!-- ===== Tube ===== -->
+    <h2 id="tube">Tube check</h2>
+    <ol class="steps">
+      <li><b>Set up:</b> probe across the neck, low (just above the sternal notch), with the trachea and the oesophagus in the picture.
+        The 3-step checklist ticks as you get each one.</li>
+      <li>Press <b>Intubate</b> and keep the probe still. The tube goes in over about 3 seconds: <b>watch the picture</b>.</li>
+      <li>Answer <b>Trachea</b> or <b>Oesophagus</b>. A second bright air line beside the trachea ("double tract") means oesophageal.</li>
+    </ol>
+    <p>The tube goes into the oesophagus about 4 times in 10, at random. <b>Score:</b> right answer 60, set-up 30 (10 per step),
+      trachea and oesophagus on screen while the tube passed 10; each <b>Watch it again</b> costs 10. <b>Show me</b> shows the tube in 3D (blue, with X-ray).</p>
+
+    <!-- ===== Help ===== -->
+    <h2 id="help">Tips &amp; problems</h2>
+    <ul>
+      <li><b>The picture is black under a bright line:</b> that is air. Nothing behind air can be seen, in real life too.</li>
+      <li><b>Can't find the oesophagus:</b> slide low and a little to the patient's left (&rarr;); add depth (+), especially in the obese neck.</li>
+      <li><b>Lost?</b> In Free scan, tap a view button to start again from a known place. Press <b>level</b> if the beam is tilted.</li>
+      <li><b>Phone:</b> turn it sideways. Fold the panel (&#9776;) for a bigger 3D view. An iPad is easier for probe work.</li>
+      <li><b>No sound on iPhone:</b> check the ring/silent switch. Vibration works on Android only.</li>
+      <li><b>"Could not load the 3D engine":</b> the first visit needs the internet; after that it works offline.</li>
+    </ul>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> The pictures are drawn from a simplified model, not real scans. Learn ultrasound with hands-on
+      teaching and supervision, and follow your local guidelines.
+    </div>
+  </main>
+</body>
+</html>

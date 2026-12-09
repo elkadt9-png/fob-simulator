@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Airway Sonoanatomy — Airway Ultrasound Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    /* An ultrasound picture from the simulator with labels on top (positions in % of the picture, set in PICS below) */
+    .uspic { position: relative; width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+    .uspic img { display: block; width: 100%; height: auto; }
+    .uspic .tag {
+      position: absolute; transform: translate(9px, -50%);
+      padding: 1px 7px; border-radius: 6px; white-space: nowrap;
+      background: rgba(10, 12, 14, 0.82); border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #fff; font-size: 12.5px; font-weight: 600; pointer-events: none; transition: opacity 0.2s;
+    }
+    .uspic .tag.left { transform: translate(calc(-100% - 9px), -50%); }
+    .uspic .tag.key { border-color: #f2d27a; color: #f7e3a8; }
+    .uspic .dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.6); transition: opacity 0.2s; }
+    .uspic .dot.key { background: #f2d27a; }
+    /* Orientation words in the top corners (which side of the patient is which side of the picture) */
+    .uspic .side { position: absolute; top: 6px; font-size: 11.5px; font-weight: 700; color: #7fd4ff; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; }
+    .uspic .side.l { left: 8px; } .uspic .side.r { right: 8px; }
+    .uspic.nolabels .tag, .uspic.nolabels .dot { opacity: 0; }
+    @media (max-width: 560px) { .uspic .tag { font-size: 10.5px; padding: 0 4px; } }
+    .probe3d { float: right; width: 42%; max-width: 200px; margin: 0 0 8px 14px; border-radius: 10px; border: 1px solid var(--line); }
+    .stop p:first-of-type { margin-top: 0; }
+    .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 640px) { .row3 { grid-template-columns: 1fr; } .row2 { grid-template-columns: 1fr; } }
+    .row3 h4, .row2 h4 { margin: 6px 0 6px; }
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .look { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; }
+    .look b { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Airway Sonoanatomy</span>
+    <a class="btn" href="us-manual.html">User manual</a>
+    <a class="btn" href="us-quiz.html">Quiz</a>
+    <a class="btn go" href="us-airway.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>The airway on ultrasound</h1>
+    <p class="lead">What each classic view of the neck looks like, and how to tell the structures apart.
+      The pictures come from this simulator. Tap <b>Labels</b> under a picture to hide the names and test yourself.</p>
+
+    <div class="toc">
+      <a href="#read">Reading the picture</a>
+      <a href="#above">Above the larynx</a>
+      <a href="#cords">Vocal cords</a>
+      <a href="#taca">Membrane: TACA</a>
+      <a href="#pearls">Membrane: string of pearls</a>
+      <a href="#trachea">Trachea &amp; thyroid</a>
+      <a href="#oeso">Oesophagus</a>
+      <a href="#vessels">Vessels</a>
+      <a href="#tube">Tube check</a>
+      <a href="#obese">Obese neck</a>
+      <a href="#numbers">Numbers used</a>
+    </div>
+
+    <!-- ===== Reading the picture ===== -->
+    <h2 id="read">Reading the picture</h2>
+    <div class="stop shared">
+      <div>
+        <div class="uspic" data-pic="layers"></div>
+        <div class="picbar"><span class="muted">Transverse, over the membrane</span><button type="button" data-lbl="layers">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <p>Airway ultrasound uses a <b>linear, high-frequency probe</b>: a sharp picture of the first few centimetres under the skin.
+          The top of the picture is the skin; deeper is further down.</p>
+        <div class="look">
+          <b>Bright</b><span>(hyperechoic): strong echoes, such as skin, membranes, and the edge of air or bone.</span>
+          <b>Grey</b><span>soft tissue: fat, muscle, the thyroid gland (fine and bright, like liver).</span>
+          <b>Dark</b><span>(hypoechoic): <b>cartilage</b> in young adults: thyroid, cricoid and tracheal rings. It often calcifies with age and then gets brighter, sometimes with a shadow.</span>
+          <b>Black</b><span>(anechoic): fluid, such as blood in the carotid and the jugular vein. The tissue behind fluid looks a little brighter.</span>
+          <b>Air</b><span>One very <b>bright line</b> where tissue meets air (the <b>air&ndash;mucosa line</b>), then only fainter <b>copies</b> of it further down
+            (reverberation). Nothing behind air is real: <b>you never see the back wall of the trachea.</b></span>
+          <b>Bone</b><span>A bright line with a black <b>shadow</b> behind it (hyoid, vertebrae).</span>
+        </div>
+        <div class="card tip" style="margin-bottom:0">
+          <b>Which side is which?</b> Transverse: the <b>patient's right</b> is on the <b>left</b> of the picture (as if you look up from the feet).
+          Longitudinal: the <b>head</b> is on the <b>left</b>. The probe's <span style="color:#7fd4ff">blue marker</span> is the left of the picture.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Above the larynx ===== -->
+    <h2 id="above">Above the larynx: the thyrohyoid membrane</h2>
+    <div class="stop shared">
+      <div>
+        <div class="uspic" data-pic="above"></div>
+        <div class="picbar"><span class="muted">Transverse, between hyoid and thyroid cartilage</span><button type="button" data-lbl="above">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <img class="probe3d" src="img/us/above-3d.jpg" alt="Probe position">
+        <p>Probe across the neck, between the hyoid bone and the top of the thyroid cartilage.</p>
+        <ul>
+          <li><b>Thyrohyoid membrane</b>: a bright line just under the strap muscles.</li>
+          <li><b>Pre-epiglottic fat</b>: a bright, speckled space behind it.</li>
+          <li><b>Epiglottis</b>: a thin, dark curved band in front of the bright air line.</li>
+          <li><b>Hyoid bone</b> (a little higher): a bright curve with a black shadow. Bone stops the sound.</li>
+        </ul>
+        <p class="muted">Useful for a quick look at the epiglottis, and as a landmark when you slide down to the larynx.</p>
+      </div>
+    </div>
+
+    <!-- ===== Vocal cords ===== -->
+    <h2 id="cords">The thyroid cartilage and vocal cords</h2>
+    <div class="stop shared">
+      <div>
+        <div class="uspic" data-pic="cords"></div>
+        <div class="picbar"><span class="muted">Transverse, over the thyroid cartilage</span><button type="button" data-lbl="cords">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <img class="probe3d" src="img/us/cords-3d.jpg" alt="Probe position">
+        <p>The <b>thyroid cartilage</b> makes a dark, upside-down <b>"V"</b> (two plates meeting in front).</p>
+        <ul>
+          <li>Inside it, the <b>vocal folds</b> form a triangle pointing forward, with the bright air line between them.</li>
+          <li>In real patients the cords move: they come together on "eee" and open on a sniff. That is a quick check of cord movement.</li>
+          <li>When the cartilage has calcified (older patients, often men) the cords can be hard to see through it.</li>
+        </ul>
+        <p class="muted">The cords sit about 1 cm above the membrane, so you are too high for a cut here.</p>
+      </div>
+    </div>
+
+    <!-- ===== TACA ===== -->
+    <h2 id="taca">Finding the membrane: TACA (transverse)</h2>
+    <div class="card">
+      <p style="margin-top:0">Probe across the neck, slide from the top down: <b>T</b>hyroid cartilage &rarr; <b>A</b>irline &rarr; <b>C</b>ricoid cartilage &rarr; back up to the <b>A</b>irline.
+        The membrane is the airline <b>between</b> the two cartilages: it is under the middle of the probe when you stop there.</p>
+      <div class="row3">
+        <div><h4>T &middot; Thyroid cartilage</h4><div class="uspic" data-pic="tacaT"></div>
+          <p class="muted">A dark inverted "V" with the air line under it.</p></div>
+        <div><h4>A &middot; Airline = the membrane</h4><div class="uspic" data-pic="tacaA"></div>
+          <p class="muted">A bright line (the membrane on top of the air), with copies below. No dark cartilage over it.</p></div>
+        <div><h4>C &middot; Cricoid cartilage</h4><div class="uspic" data-pic="tacaC"></div>
+          <p class="muted">A dark, thick arch (like a "black lying U") around the air line. The thyroid lobes appear beside it.</p></div>
+      </div>
+      <div class="picbar"><span class="muted">Then slide back up one step onto the airline and mark the skin in the middle of the probe.</span>
+        <button type="button" data-lbl="tacaT,tacaA,tacaC">&#127991; Labels</button></div>
+    </div>
+
+    <!-- ===== Pearls ===== -->
+    <h2 id="pearls">Finding the membrane: the string of pearls (longitudinal)</h2>
+    <div class="stop shared">
+      <div>
+        <div class="uspic" data-pic="pearls"></div>
+        <div class="picbar"><span class="muted">Longitudinal, in the midline (head on the left)</span><button type="button" data-lbl="pearls">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <img class="probe3d" src="img/us/pearls-3d.jpg" alt="Probe position">
+        <ol>
+          <li>Find the trachea low in the neck, across (transverse).</li>
+          <li>Turn the probe lengthways, marker to the head, exactly in the midline.</li>
+          <li>The <b>tracheal rings</b> are dark beads sitting on the bright air line, like a <b>string of pearls</b>.</li>
+          <li>Slide up: the <b>cricoid</b> is a bigger, longer and slightly higher pearl.</li>
+          <li>The <b>membrane</b> is the bright line just above the cricoid (to its left on the picture), before the thyroid cartilage.</li>
+        </ol>
+        <p class="muted">To mark it: slide a needle (or a pen) between the probe and the skin until its shadow falls on the membrane, and mark the skin there.</p>
+      </div>
+    </div>
+
+    <!-- ===== Trachea ===== -->
+    <h2 id="trachea">The trachea and the thyroid gland</h2>
+    <div class="stop shared">
+      <div>
+        <div class="uspic" data-pic="trachea"></div>
+        <div class="picbar"><span class="muted">Transverse, below the cricoid</span><button type="button" data-lbl="trachea">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <img class="probe3d" src="img/us/trachea-3d.jpg" alt="Probe position">
+        <ul>
+          <li><b>Tracheal ring</b>: a thin dark arch around the air line, like an upside-down U.</li>
+          <li><b>Thyroid isthmus</b>: fine, bright, even tissue lying across the front of rings 2&ndash;4. The <b>lobes</b> sit on each side of the trachea.</li>
+          <li>A cut that is too low can hit the isthmus, which bleeds.</li>
+        </ul>
+        <p class="muted">The trachea should be in the midline. A trachea pushed to one side is easy to see here.</p>
+      </div>
+    </div>
+
+    <!-- ===== Oesophagus ===== -->
+    <h2 id="oeso">The oesophagus</h2>
+    <div class="stop shared">
+      <div>
+        <div class="uspic" data-pic="oeso"></div>
+        <div class="picbar"><span class="muted">Transverse, low and a little to the patient's left</span><button type="button" data-lbl="oeso">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <img class="probe3d" src="img/us/oeso-3d.jpg" alt="Probe position">
+        <ul>
+          <li>Usually behind the trachea and to the <b>patient's left</b> (the right side of the picture), low in the neck.</li>
+          <li>Empty, it is a small <b>round "target"</b>: a dark muscle ring with a brighter centre. It is flat, not open.</li>
+          <li>It moves and opens when the patient <b>swallows</b>. That confirms what it is.</li>
+        </ul>
+        <p class="muted">This is the view to watch during intubation (see <a href="#tube">tube check</a>).</p>
+      </div>
+    </div>
+
+    <!-- ===== Vessels ===== -->
+    <h2 id="vessels">The carotid artery and the internal jugular vein</h2>
+    <div class="stop shared">
+      <div>
+        <div class="uspic" data-pic="vessels"></div>
+        <div class="picbar"><span class="muted">Transverse, beside the trachea (patient's left)</span><button type="button" data-lbl="vessels">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <img class="probe3d" src="img/us/vessels-3d.jpg" alt="Probe position">
+        <ul>
+          <li>Both are <b>black circles</b> (blood), under the sternocleidomastoid muscle.</li>
+          <li><b>Carotid artery</b>: round, thick-walled, closer to the trachea, <b>pulsates</b> and does <b>not</b> squash when you press.</li>
+          <li><b>Internal jugular vein</b>: lateral to the carotid, bigger and more oval, and <b>squashes flat</b> with gentle pressure.</li>
+        </ul>
+        <p class="muted">For airway work they mark the edge of the "safe" midline. Later ultrasound modules (central line) start from this view.</p>
+      </div>
+    </div>
+
+    <!-- ===== Tube check ===== -->
+    <h2 id="tube">Tube check: trachea or oesophagus?</h2>
+    <div class="card">
+      <p style="margin-top:0">Probe across the neck just above the sternal notch, with the trachea <b>and</b> the oesophagus in the picture.
+        Watch <b>while</b> the tube goes in.</p>
+      <div class="row2">
+        <div><h4>Before: one air line</h4><div class="uspic" data-pic="tubeBefore"></div>
+          <p class="muted">The trachea's air line, and the flat oesophagus beside it.</p></div>
+        <div><h4>Oesophageal tube: "double tract"</h4><div class="uspic" data-pic="tubeOeso"></div>
+          <p class="muted">The oesophagus opens around the tube: a <b>second bright air line</b> with a shadow appears beside the trachea.</p></div>
+      </div>
+      <div class="picbar"><span class="muted">Tracheal tube: the trachea's air line flickers for a moment ("snowstorm") and no second line appears.</span>
+        <button type="button" data-lbl="tubeBefore,tubeOeso">&#127991; Labels</button></div>
+      <div class="card warn" style="margin-bottom:0">
+        <b>Capnography is still the standard.</b> Ultrasound adds a direct look (useful when there is no CO&#8322; trace, such as in cardiac arrest),
+        and lung sliding on both sides suggests the tube is not too deep.
+      </div>
+    </div>
+
+    <!-- ===== Obese ===== -->
+    <h2 id="obese">The obese neck</h2>
+    <div class="stop shared">
+      <div>
+        <div class="uspic" data-pic="obese"></div>
+        <div class="picbar"><span class="muted">Transverse over the membrane, depth 4.5 cm</span><button type="button" data-lbl="obese">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <p>When you <b>cannot feel</b> the landmarks, ultrasound is most useful: the membrane looks the same, just <b>deeper</b>.</p>
+        <ul>
+          <li>Thick subcutaneous fat over the strap muscles: increase the <b>depth</b> so the air line is in the picture.</li>
+          <li>The same TACA steps work. Mark the skin <b>before</b> the emergency, with the head in the position you would cut in.</li>
+          <li>A deep membrane needs a longer vertical skin incision (see the cricothyrotomy simulator).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== Numbers ===== -->
+    <h2 id="numbers">Numbers used in this simulator</h2>
+    <p class="muted">Simplified, typical adult values. Real patients vary a lot.</p>
+    <div class="card" style="padding:4px 10px">
+      <table class="meas">
+        <tr><th>What</th><th>Value used</th></tr>
+        <tr><td>Probe</td><td>Linear, 38 mm wide; depth 2&ndash;6 cm</td></tr>
+        <tr><td>Skin</td><td>about 1.3 mm</td></tr>
+        <tr><td>Strap muscles</td><td>about 3 mm</td></tr>
+        <tr><td>Skin to membrane</td><td>about 1 cm (average neck), 3&ndash;4 cm (obese neck)</td></tr>
+        <tr><td>Vocal folds</td><td>about 1 cm above the membrane</td></tr>
+        <tr><td>Cartilage</td><td>dark (young, not calcified), no shadow</td></tr>
+        <tr><td>Oesophagus</td><td>behind and left of the trachea, centre about 9&ndash;11 mm left of the midline, 26&ndash;27 mm behind the membrane surface</td></tr>
+        <tr><td>Oesophagus around a tube</td><td>opens to about 17 &times; 14 mm</td></tr>
+        <tr><td>Carotid / jugular</td><td>about 21 / 30 mm from the midline, about 25 mm deep</td></tr>
+      </table>
+    </div>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> The pictures are drawn by the simulator from a simplified model, not real scans.
+      Ultrasound skills need hands-on training on real patients or volunteers, with supervision.
+    </div>
+  </main>
+
+  <script>
+    // Pictures (img/us/, taken from the simulator's ultrasound engine) and where each label goes (% of width / height).
+    // The positions came from the engine's own labels when the pictures were taken. If the tissue model changes,
+    // retake the pictures and the positions.
+    // side: which side of the patient is at the left / right of the picture.
+    const T = ['Pt right', 'Pt left'], LG = ['Head', 'Feet'];
+    const PICS = {
+      layers: { img: 'taca-a', side: T, tags: [['Skin', 49.7, 3.5], ['Subcutaneous fat', 49.7, 9.4], ['Strap muscles', 46.7, 21.4],
+        ['Cricothyroid membrane', 49.7, 29.7, 'key'], ['Air–mucosa line', 49.7, 35.2], ['Reverberation copies', 50, 62], ['Cricoid (edge)', 22.9, 68, 'left'], ['Carotid', 3.3, 95.9]] },
+      above: { img: 'above', side: T, tags: [['Strap muscles', 46.7, 16.5, 'left'], ['Thyrohyoid membrane', 42.6, 25.5, 'key'], ['Pre-epiglottic fat', 49.7, 43.5],
+        ['Epiglottis', 49.7, 59.7], ['Air–mucosa line', 49.7, 65.2], ['Carotid', 3.3, 84.2]] },
+      cords: { img: 'cords', side: T, tags: [['Strap muscles', 46.7, 19.2, 'left'], ['Thyroid cartilage', 40, 29, 'left'], ['Vocal folds', 35, 75, 'left key'],
+        ['Air between the folds', 50, 50], ['Carotid', 3.3, 96.6]] },
+      tacaT: { img: 'taca-t', side: T, tags: [['Thyroid', 33, 38, 'left key'], ['Air–mucosa line', 49.7, 44.2]] },
+      tacaA: { img: 'taca-a', side: T, tags: [['Membrane', 49.7, 29.7, 'left key'], ['Air line', 49.7, 35.2]] },
+      tacaC: { img: 'taca-c', side: T, tags: [['Thyroid lobe', 12, 28], ['Cricoid', 24, 50, 'key'], ['Air line', 52, 40.5]] },
+      pearls: { img: 'pearls', side: LG, tags: [['Membrane', 18.8, 28.9, 'left key'], ['Cricoid', 41, 29.5], ['Tracheal rings', 68, 37, 'left'],
+        ['Thyroid isthmus', 85.4, 22.9, 'left'], ['Air line', 25, 33]] },
+      trachea: { img: 'trachea', side: T, tags: [['Thyroid isthmus', 49.7, 19.7, 'key'], ['Tracheal ring', 49.7, 30.6], ['Air–mucosa line', 49.7, 36.1],
+        ['Sternocleidomastoid', 9.2, 48.1], ['Carotid', 3.3, 83.5], ['Oesophagus', 85.4, 91.3, 'left']] },
+      oeso: { img: 'oeso', side: T, tags: [['Trachea: air line', 37.2, 29.1, 'left'], ['Sternocleidomastoid', 79.5, 30.8, 'left'], ['Carotid', 93.8, 64.7, 'left'],
+        ['Oesophagus', 72.3, 80.5, 'left key']] },
+      vessels: { img: 'vessels', side: T, tags: [['Thyroid lobe', 35.4, 24.6, 'left'], ['Sternocleidomastoid', 75.3, 24, 'left'], ['Internal jugular vein', 91.4, 42.7, 'left key'],
+        ['Carotid artery', 74.1, 58.5, 'left key'], ['Oesophagus', 49.1, 77.1, 'left'], ['Trachea', 17.6, 35.9]] },
+      tubeBefore: { img: 'tube-before', side: T, tags: [['Trachea: air line', 40.8, 32.9, 'left'], ['Oesophagus (flat)', 77.1, 81.1, 'left key']] },
+      tubeOeso: { img: 'tube-oeso', side: T, tags: [['Trachea: air line', 40.8, 32.9, 'left'], ['2nd air line = tube in the oesophagus', 75, 67, 'left key']] },
+      obese: { img: 'obese', side: T, tags: [['Skin', 49.7, 2.5], ['Thick fat', 49.7, 20], ['Strap muscles', 46.7, 50, 'left'], ['Membrane', 48.5, 55.5, 'key'], ['Air line', 48.5, 61]] },
+    };
+
+    // Build each picture: the image, the two side words, a dot and a tag per label.
+    document.querySelectorAll('.uspic').forEach((box) => {
+      const p = PICS[box.dataset.pic];
+      let html = `<img src="img/us/${p.img}.jpg" alt="">`;
+      html += `<span class="side l">${p.side[0]}</span><span class="side r">${p.side[1]}</span>`;
+      for (const [name, x, y, cls = ''] of p.tags) {
+        html += `<span class="dot ${cls.includes('key') ? 'key' : ''}" style="left:${x}%;top:${y}%"></span>`;
+        html += `<span class="tag ${cls}" style="left:${x}%;top:${y}%">${name}</span>`;
+      }
+      box.innerHTML = html;
+    });
+    // Labels on / off under each picture (one button can serve several pictures: "a,b,c").
+    document.querySelectorAll('[data-lbl]').forEach((b) => b.addEventListener('click', () =>
+      b.dataset.lbl.split(',').forEach((n) => document.querySelector(`.uspic[data-pic="${n}"]`).classList.toggle('nolabels'))));
+  </script>
+</body>
+</html>

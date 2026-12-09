@@ -55,6 +55,12 @@ US.Main = {
     this.ui();
     US.Find.init(this);
     US.TubeCheck.init(this);
+    // U4: manual, sonoanatomy and quiz in a slide-in panel (js/docs.js). Opening it lets go of any held key.
+    FOB.Docs.init(() => this.keys.clear(), {
+      'us-manual':  { file: 'us-manual.html',  title: '&#128214; User manual' },
+      'us-anatomy': { file: 'us-anatomy.html', title: '&#129460; Sonoanatomy' },
+      'us-quiz':    { file: 'us-quiz.html',    title: '&#10067; Quiz' },
+    });
     this.loadNeck(this.state.neck);
     this.setMode('free');
     this.setView(this.state.view);
@@ -232,6 +238,7 @@ US.Main = {
     };
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (FOB.Docs.visible) return;            // reading a page: the keys belong to it
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (e.target.closest && e.target.closest('input, textarea')) return;
       if (HOLD.includes(k)) { this.keys.add(k); e.preventDefault(); }

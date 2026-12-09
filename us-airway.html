@@ -23,6 +23,10 @@
       <button id="u-xray" title="See through the skin (X)">&#129659; X-ray</button>
       <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
     </div>
+    <!-- U4: reading pages (js/docs.js, shared with the other simulators) -->
+    <div id="u-docs" class="u-group">
+      <button data-doc="us-manual" title="User manual">&#128214;<span> Manual</span></button><button data-doc="us-anatomy" title="Sonoanatomy: what each view shows">&#129460;<span> Anatomy</span></button><button data-doc="us-quiz" title="Test yourself">&#10067;<span> Quiz</span></button>
+    </div>
     <a class="u-btn" href="cric.html" title="Cricothyrotomy simulator">&#9986;&#65039; Cric</a>
   </div>
 
@@ -118,6 +122,21 @@
     </div>
   </div>
 
+  <!-- Slide-in panel with a reading page (js/docs.js) -->
+  <div id="docs">
+    <div id="docs-dim"></div>
+    <div id="docs-panel">
+      <div id="docs-head">
+        <button type="button" class="docs-tab" data-doc="us-manual">&#128214; Manual</button>
+        <button type="button" class="docs-tab" data-doc="us-anatomy">&#129460; Sonoanatomy</button>
+        <button type="button" class="docs-tab" data-doc="us-quiz">&#10067; Quiz</button>
+        <button type="button" id="docs-size" title="Full screen / half screen">&#10530; Full screen</button>
+        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
+      </div>
+      <iframe id="docs-frame" title="Reading page"></iframe>
+    </div>
+  </div>
+
   <div id="rotate-hint"><div>&#10227;</div>Turn your phone sideways</div>
   <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
 
@@ -128,6 +147,7 @@
   <script src="js/us/airway-tissue.js"></script>
   <script src="js/us/find.js"></script>
   <script src="js/us/tubecheck.js"></script>
+  <script src="js/docs.js"></script>
   <script src="js/us/main.js"></script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
