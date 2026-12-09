@@ -237,7 +237,7 @@ CRIC.buildNeck = (scene, N) => {
   parts.scm = new THREE.Group();
   const k = N.neckHalfWidth / 52;   // narrower / wider necks
   for (const s of [-1, 1]) {
-    const c = new THREE.CatmullRomCurve3([V(s * 44 * k, 66, -40), V(s * 34 * k, 10, -16), V(s * 14 * k, -88, -5)]);
+    const c = new THREE.CatmullRomCurve3([V(s * 44 * k, 66, -40), V(s * 34 * k, 10, -20), V(s * 14 * k, -88, -8)]);   // stays under the skin (female neck too)
     parts.scm.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, 7, 12), muscle));
   }
   group.add(parts.scm);
@@ -253,23 +253,15 @@ CRIC.buildNeck = (scene, N) => {
   parts.skin.renderOrder = 10;
   CRIC.paint(parts.skin.geometry, CRIC.SKIN);
 
-  // Chin / jaw above, collarbones below — so it reads as a neck at a glance.
-  const skinMat = parts.skin.material;
-  const jaw = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), skinMat);
-  jaw.scale.set(W * 1.05, 26, 60); jaw.position.set(0, A.neckTop + 14, CRIC.skinZ(N, 0, A.neckTop) - 52);
-  CRIC.paint(jaw.geometry, CRIC.SKIN);
-  group.add(jaw); parts.jaw = jaw;
-  for (const s of [-1, 1]) {
-    const c = new THREE.CatmullRomCurve3([V(s * 10, A.neckBottom + 2, N.tissue - 6), V(s * 45, A.neckBottom + 6, N.tissue - 14), V(s * 85, A.neckBottom + 2, N.tissue - 30)]);
-    const m = new THREE.Mesh(new THREE.TubeGeometry(c, 24, 7, 12), skinMat);
-    CRIC.paint(m.geometry, CRIC.SKIN);
-    group.add(m);
-  }
+  // R2: the rest of the patient (head tilted back, face, jaw, back of the neck, shoulders, collarbones) —
+  // js/cric/body.js. Same material as the skin, so X-ray and cut-away treat it the same way.
+  parts.jaw = CRIC.bodyMesh(N, parts.skin.material);
+  group.add(parts.jaw);
 
   scene.add(group);
   return {
     group, parts,
-    dispose() { scene.remove(group); group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); },
+    dispose() { scene.remove(group); group.traverse((o) => { if (o.geometry && !o.userData.keepGeometry) o.geometry.dispose(); }); },
   };
 };
 
