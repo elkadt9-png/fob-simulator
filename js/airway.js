@@ -47,9 +47,26 @@ FOB.Airway = {
     });
     main.hasChildren = c.bronchi.length > 0;
 
-    // ---- Main bronchi ----
+    // ---- Main bronchi (and, 8c DLT, their lobar + segmental branches) ----
+    // Each entry of c.bronchi may have children: [...] — they split off the END of their parent the same way
+    // the two main bronchi split off the trachea (a Y, or three ways for the right upper lobe).
     const branches = [main];
-    for (const b of c.bronchi) branches.push(this.buildBranch(this.bronchusSpec(main, b, c)));
+    const nE = main.P.length - 1;
+    const body = { L: main.R[nE].clone(), A: main.U[nE].clone(), C: main.T[nE].clone() }; // patient's left, anterior, caudal
+    const grow = (parent, list) => {
+      const kids = list.map((b) => {
+        const br = this.buildBranch(this.bronchusSpec(parent, b, c, body));
+        br.parent = parent; br.spec = b;
+        return br;
+      });
+      kids.forEach((br, i) => {
+        br.siblings = kids.filter((o) => o !== br);
+        br.firstSibling = i === 0;
+        branches.push(br);
+        if (br.spec.children && br.spec.children.length) { br.hasChildren = true; grow(br, br.spec.children); }
+      });
+    };
+    grow(main, c.bronchi);
     // ---- R3b: oesophagus behind the larynx (a scope without enough tip-up flex slides into it) ----
     let oeso = null;
     if (c.oesophagus !== false && c.stations.some((st) => st.id === 'sub2')) {
@@ -62,11 +79,10 @@ FOB.Airway = {
     branches.forEach((br, idx) => {
       // Each wall is hidden where it lies inside another lumen: bronchus vs bronchus, and main vs oesophagus
       // (that cut is the opening of the oesophagus in the posterior pharyngeal wall).
-      const others = br.isMain ? (oeso ? [oeso] : []) : br.isOeso ? [main]
-        : branches.filter((o) => o !== br && !o.isMain && !o.isOeso);
-      // Where the two bronchi walls overlap exactly (just below the trachea), show only
-      // the first bronchus's wall so the two don't flicker against each other.
-      const hideAbove = idx === 1 ? 0.05 : 0.0;
+      const others = br.isMain ? (oeso ? [oeso] : []) : br.isOeso ? [main] : br.siblings;
+      // Where two sibling bronchi walls overlap exactly (just below their split), show only
+      // the first one's wall so the two don't flicker against each other.
+      const hideAbove = br.firstSibling ? 0.05 : 0.0;
       const mesh = this.makeTubeMesh(br, texture, others, hideAbove);
       if (br.isMain) mainMesh = mesh;
       group.add(mesh);
@@ -233,7 +249,7 @@ FOB.Airway = {
       } else if (l.bronchus) {
         const br = branches.find((b) => !b.isMain && b.name.toLowerCase().startsWith(l.bronchus));
         if (!br) continue;
-        p = br.P[ringAt(br, 10 * c.k)].clone();
+        p = br.P[ringAt(br, (l.s ?? 10) * c.k)].clone();
       }
       if (p) out.push({ name: l.name, p });
     }
@@ -286,17 +302,26 @@ FOB.Airway = {
   // narrows to its own size. Where the two bronchi overlap, the wall parts lying inside
   // the other bronchus are hidden (see makeTubeMesh) — what is left is one Y-shaped
   // surface, and the carina ridge forms where the two inner walls meet.
-  bronchusSpec(main, b, c) {
+  // 8c: main = the PARENT branch (the trachea, or a bronchus for a lobar / segmental branch). The direction is
+  // either side + angleDeg (main bronchi), or b.dir = [toward the patient's left, anterior, caudal] in the
+  // body axes at the carina (body = { L, A, C }).
+  bronchusSpec(main, b, c, body) {
     const k = c.k;
     const S = FOB.Shapes;
     const n = main.P.length - 1;
     const C = main.P[n], T = main.T[n], U = main.U[n], R = main.R[n];
-    // Screen-right (R) is the patient's LEFT below the mouth.
-    const sideVec = R.clone().multiplyScalar(b.side === 'left' ? 1 : -1);
-    const ang = (b.angleDeg * Math.PI) / 180;
-    const dir = T.clone().multiplyScalar(Math.cos(ang)).addScaledVector(sideVec, Math.sin(ang));
+    let dir;
+    if (b.dir && body) {
+      dir = body.L.clone().multiplyScalar(b.dir[0]).addScaledVector(body.A, b.dir[1]).addScaledVector(body.C, b.dir[2]).normalize();
+    } else {
+      // Screen-right (R) is the patient's LEFT below the mouth.
+      const sideVec = R.clone().multiplyScalar(b.side === 'left' ? 1 : -1);
+      const ang = (b.angleDeg * Math.PI) / 180;
+      dir = T.clone().multiplyScalar(Math.cos(ang)).addScaledVector(sideVec, Math.sin(ang));
+    }
     const tracheaEnd = main.keyframes[main.keyframes.length - 1].poly;
     const bend = C.clone().addScaledVector(T, 2 * k);
+    const taper = b.taper !== undefined ? b.taper : Math.min(14 * k, 0.6 * b.length);   // parent's end → own size
     return {
       name: b.name,
       points: [
@@ -307,8 +332,8 @@ FOB.Airway = {
       ],
       up: U.clone(),
       keyframes: [
-        { s: 0, poly: tracheaEnd, region: 'Carina', tissue: 'bronchus' },
-        { s: 14 * k, poly: S.ellipse(b.diameter, b.diameter), region: b.name, tissue: 'bronchus' },
+        { s: 0, poly: tracheaEnd, region: main.isMain ? 'Carina' : (b.start || b.name), tissue: 'bronchus' },
+        { s: taper, poly: S.ellipse(b.diameter, b.diameter), region: b.name, tissue: 'bronchus' },
         { s: 1e9, poly: S.ellipse(b.diameter * 0.9, b.diameter * 0.9), region: b.name, tissue: 'bronchus' },
       ],
       isMain: false,

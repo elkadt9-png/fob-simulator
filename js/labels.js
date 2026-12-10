@@ -55,7 +55,7 @@ FOB.Labels = {
 
     const view = FOB.config.view;
     const rCss = FOB.ScopeView.rCss;
-    const w = window.innerWidth, h = window.innerHeight;
+    const { w, h } = FOB.ScopeView.size();
     const k = view.distortion;
     const maxD = this.MAX_DIST_MM * this.k;
     camera.updateMatrixWorld();

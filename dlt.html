@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Double-Lumen Tube Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#101418">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/cric.css">
+  <link rel="stylesheet" href="css/blocks.css">
+  <link rel="stylesheet" href="css/dlt.css">
+</head>
+<body>
+  <!-- 8c-1: place a LEFT double-lumen tube and check it with the scope (js/dlt/*.js).
+       The scope picture is the FOB simulator's (airway.js, scope.js, scopeview.js), with the bronchial tree
+       grown to the lobes and segments. -->
+  <div id="app"></div>
+  <div id="labels"></div>
+  <div id="d-noview"></div>
+  <div id="d-hud"></div>
+  <div id="d-msg"></div>
+
+  <!-- Scope buttons (hold) for mouse / touch. Keyboard: arrows, Shift / Ctrl, as in the FOB simulator -->
+  <div id="d-pad">
+    <button data-p="up" title="Tip up (Shift)">Tip &#9650;</button>
+    <button data-p="adv" title="Advance (&uarr;)">&#9650; Advance</button>
+    <button data-p="rl" title="Rotate anticlockwise (&larr;)">&#10226;</button>
+    <button data-p="rr" title="Rotate clockwise (&rarr;)">&#10227;</button>
+    <button data-p="dn" title="Tip down (Ctrl)">Tip &#9660;</button>
+    <button data-p="wd" title="Withdraw (&darr;)">&#9660; Withdraw</button>
+    <button id="d-labels" title="Labels (L)">&#127991; Labels</button>
+  </div>
+
+  <!-- Top bar -->
+  <div id="c-top">
+    <a class="c-btn" href="index.html" title="Back to the fiberoptic simulator">&larr; FOB</a>
+    <span class="c-title">&#129729; Double-lumen tube <small>left DLT · placement + checking</small></span>
+    <div class="c-group">
+      <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
+    </div>
+    <a class="c-btn" href="blocks.html" title="Airway nerve blocks">&#128137; Blocks</a>
+  </div>
+
+  <!-- Side panel -->
+  <div id="c-panel">
+    <button id="d-panel-toggle" title="Hide / show this panel">&#9776;</button>
+    <div class="c-scroll">
+      <div id="d-setup">
+        <div class="d-pick">
+          <div class="c-label">Patient</div>
+          <div id="d-cases" class="c-chips"></div>
+          <div class="c-label">Difficulty</div>
+          <div id="d-levels" class="b-row"></div>
+        </div>
+        <div class="c-card c-brief" id="d-brief"></div>
+        <div class="d-pick">
+          <div class="c-label">Left DLT size</div>
+          <div id="d-sizes" class="b-row"></div>
+          <div class="c-label">Technique</div>
+          <div id="d-techs" class="c-chips"></div>
+        </div>
+      </div>
+      <div class="c-label">Steps</div>
+      <ol id="d-steps" class="c-steps"></ol>
+      <div id="d-status" class="c-muted"></div>
+      <div id="d-schema-box" hidden>
+        <div class="c-label">Where the tube is (front view)</div>
+        <canvas id="d-schema" width="280" height="250"></canvas>
+      </div>
+      <div id="d-result" class="c-card" hidden></div>
+    </div>
+    <div id="c-actions"></div>
+  </div>
+
+  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
+
+  <!-- Ordinary scripts (double-clicking dlt.html works) -->
+  <script src="js/config.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/anatomy.js"></script>
+  <script src="js/airway.js"></script>
+  <script src="js/scope.js"></script>
+  <script src="js/scopeview.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/dlt/tree.js"></script>
+  <script src="js/dlt/tube.js"></script>
+  <script src="js/dlt/main.js"></script>
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+  <script type="module">
+    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
+      .then((THREE) => { window.THREE = THREE; DLT.Main.start(); })
+      .catch((err) => {
+        console.error(err);
+        document.getElementById('loading').innerHTML = 'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
+      });
+  </script>
+</body>
+</html>

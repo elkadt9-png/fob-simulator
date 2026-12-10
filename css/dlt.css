@@ -1,0 +1,67 @@
+/* dlt.css — double-lumen tube page (8c). Builds on cric.css + blocks.css (same dark style). */
+
+:root { --d-left: calc(min(300px, 34vw) + 24px + env(safe-area-inset-left)); --d-top: 56px; }
+
+/* The scope picture fills the space right of the panel, under the top bar */
+#app, #labels, #d-noview { position: fixed; left: var(--d-left); top: var(--d-top); right: 0; bottom: 0; width: auto; height: auto; }
+#app canvas { width: 100%; height: 100%; }
+body.panel-min { --d-left: 0px; }
+#d-noview { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px; color: #9aa3ab; font-size: 17px; line-height: 1.5; pointer-events: none; }
+#d-noview[hidden] { display: none; }
+#d-noview .d-depth { font-size: 46px; font-weight: 800; color: #e6e8ea; margin-top: 10px; }
+#d-noview small { display: block; color: #737d86; font-size: 13px; margin-top: 4px; }
+
+/* Anatomical labels (same look as the FOB simulator) */
+#labels { pointer-events: none; z-index: 2; display: none; }
+#labels > div { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
+#labels .lm-dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px #000; }
+#labels .lm-tag { padding: 2px 8px; border-radius: 6px; font-size: 13px; white-space: nowrap; background: rgba(15, 20, 25, 0.82); border: 1px solid rgba(255, 255, 255, 0.75); color: #fff; }
+#labels .lm-line { height: 1px; background: rgba(255, 255, 255, 0.85); transform-origin: 0 0; }
+
+/* Scope readout, messages, scope buttons — over the picture */
+#d-hud { position: fixed; z-index: 3; left: calc(var(--d-left) + 10px); bottom: calc(12px + env(safe-area-inset-bottom)); font-size: 13px; line-height: 1.45;
+  color: #c9d2da; background: rgba(16, 20, 24, 0.6); border-radius: 10px; padding: 6px 10px; pointer-events: none; }
+#d-hud:empty { display: none; }
+#d-msg { position: fixed; z-index: 6; left: calc(var(--d-left) + 16px); right: 16px; top: calc(var(--d-top) + 10px); margin: 0 auto; width: fit-content;
+  max-width: 560px; padding: 9px 14px; border-radius: 12px; font-size: 15px; line-height: 1.35;
+  background: rgba(20, 24, 28, 0.95); border: 2px solid #46525d; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+#d-msg.ok { border-color: #9fe39f; } #d-msg.warn { border-color: #ff8a8a; } #d-msg.info { border-color: #f2d27a; }
+#d-pad { position: fixed; z-index: 4; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(2, 92px); gap: 6px; }
+#d-pad button { padding: 9px 4px; font-size: 14px; touch-action: none; }
+#d-pad button.down { background: #2f5a35; border-color: #9fe39f; }
+#d-labels { grid-column: span 2; }
+body.no-scope #d-pad { display: none; }
+
+/* Panel */
+#d-setup.locked .d-pick { display: none; }   /* once started: only the patient card stays */
+#c-panel .c-scroll { overflow-x: hidden; }
+#d-techs.c-chips button small { display: block; color: #aab3ba; font-size: 11.5px; white-space: normal; }
+#d-sizes button, #d-levels button { padding: 6px 4px; }
+#d-brief p { font-size: 13px; margin: 5px 0; }
+#d-brief .d-ct { color: #9fd3ff; }
+#d-status { white-space: normal; }
+#d-status b { color: #fff; }
+#d-schema { width: 100%; max-width: 280px; height: auto; background: #12171c; border-radius: 10px; border: 1px solid #2c343c; }
+#c-actions .b-row button { padding: 7px 4px; font-size: 13px; white-space: normal; line-height: 1.15; }
+#c-actions .c-primary { font-size: 14px; }
+
+/* Result */
+#d-result .d-head { font-size: 17px; font-weight: 800; color: #9fe39f; }
+#d-result .d-head.bad { color: #ff8a8a; }
+.d-score { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
+.d-score span { font-size: 40px; font-weight: 800; }
+.d-score small { color: #b5bec6; font-size: 12.5px; line-height: 1.35; }
+#d-result table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+#d-result td { padding: 3px 2px; border-top: 1px solid #2c343c; vertical-align: top; }
+#d-result td:last-child { text-align: right; white-space: nowrap; color: #9fe39f; }
+#d-result td.neg { color: #ff8a8a; font-weight: 700; }
+#d-result ul { padding-left: 18px; margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: #dfe6ec; }
+#d-result li { margin-bottom: 5px; }
+
+@media (max-height: 500px) {
+  :root { --d-top: 46px; }
+  #d-pad { grid-template-columns: repeat(2, 76px); gap: 4px; }
+  #d-pad button { padding: 6px 2px; font-size: 12px; }
+  #d-msg { font-size: 13px; }
+}

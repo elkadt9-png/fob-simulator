@@ -115,8 +115,13 @@ FOB.ScopeView = {
   },
 
   // Call when the window changes size. Sets the circle size and the camera's field of view.
+  // Size of the scope picture's box in CSS pixels: the whole window, unless a page sets box() (8c: the DLT page
+  // keeps a side panel beside the picture).
+  box: null,
+  size() { return this.box ? this.box() : { w: window.innerWidth, h: window.innerHeight }; },
+
   resize(camera) {
-    const w = window.innerWidth, h = window.innerHeight;
+    const { w, h } = this.size();
     const rCss = (Math.min(w, h) / 2) * this.cfg.circleFill;  // circle radius in CSS pixels
     this.rCss = rCss;                                          // (labels.js needs it)
     const dpr = this.renderer.getPixelRatio();

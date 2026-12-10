@@ -392,6 +392,47 @@ FOB.QUIZ = {
       answer: 0,
       explain: 'Add up every milligram (blocks, topical, sprays): stay under about 9 mg/kg lean body weight and watch for toxicity. A fully numbed larynx loses its protective reflexes — take care with a full stomach and keep the patient nil by mouth afterwards until sensation returns.',
     },
+    // ---------------- Double-lumen tubes (8c) ----------------
+    {
+      topic: 'Double-lumen tubes',
+      q: 'Through the TRACHEAL lumen of a left double-lumen tube, what do you expect to see when it is correctly placed?',
+      options: ['The carina, with the edge of the blue bronchial cuff just inside the left main bronchus (not bulging over the carina)',
+        'The left upper and lower lobe openings', 'The right upper lobe opening with its three segments, blocked by the cuff', 'Only the tracheal wall — the carina should not be visible'],
+      answer: 0,
+      explain: 'The tracheal lumen opens above the carina. The cuff edge should be just visible below the carina (about 0–5 mm). Cuff not visible = too deep; cuff over the carina = too shallow or over-inflated (herniation).',
+    },
+    {
+      topic: 'Double-lumen tubes',
+      q: 'Through the BRONCHIAL lumen of a left DLT you see only one lobar opening ahead. What is the likely problem?',
+      options: ['The tube is too deep — its tip is past the upper / lower lobe split, so one lobe (usually the left upper) is blocked',
+        'The tube is too shallow', 'The tube is in the right main bronchus — this is normal', 'Nothing: you always see only one opening'],
+      answer: 0,
+      explain: 'With the tip in the left main bronchus you look down to the secondary carina with BOTH the upper and lower lobe openings ahead. Seeing only one means the tip has gone into a lobar bronchus. Deflate the cuff, withdraw 0.5 cm at a time, and look again.',
+    },
+    {
+      topic: 'Double-lumen tubes',
+      q: 'Blind placement of a left DLT: after the bronchial tip passes the cords, what helps it enter the LEFT main bronchus?',
+      options: ['Remove the stylet and turn the tube 90° to the left before advancing', 'Keep the stylet in and push firmly',
+        'Turn the tube 90° to the right', 'Extend the head fully'],
+      answer: 0,
+      explain: 'The right main bronchus is wider and more in line with the trachea, so an un-turned tube often goes right. Stylet out (a stiff tube can tear the airway), turn 90° left, advance to the formula depth (about 12 + height/10 cm) or gentle resistance — then confirm with the scope. Never force against resistance.',
+    },
+    {
+      topic: 'Double-lumen tubes',
+      q: 'How much air does the bronchial cuff of a DLT usually need, and how should it be inflated?',
+      options: ['About 1–2 mL, in small steps, watching from the tracheal lumen until the leak stops',
+        '8–10 mL, like the tracheal cuff', 'As much as the syringe holds, to be safe', '1–2 mL blind, without looking'],
+      answer: 0,
+      explain: 'The bronchial cuff is small. Over-filling it raises the pressure on the bronchus and pushes the cuff out over the carina (herniation), where it can block the other side. More than about 3 mL suggests the tube is too small or too shallow.',
+    },
+    {
+      topic: 'Double-lumen tubes',
+      q: 'A small woman, 150 cm, CT shows a 10.4 mm left main bronchus. Which tube is the better choice?',
+      options: ['35 Fr — the bronchial limb (about 9.5 mm) still fits; a bigger tube stops early with the cuff over the carina',
+        '41 Fr — bigger tubes seal better', '39 Fr — the usual size for any adult', 'A right-sided DLT'],
+      answer: 0,
+      explain: 'Size charts by sex and height are only a starting point: measure the left main bronchus on the CT when you can. A bronchial limb close to the bronchus width wedges early (too shallow) and forcing it risks bronchial rupture.',
+    },
     // ---------------- Rescue ----------------
     {
       topic: 'Rescue',
