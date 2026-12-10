@@ -8,6 +8,9 @@
 //   - Blood also tints the distance dark red ("fog"), as blood absorbs the light; suction
 //     clears that for a while too.
 //   - Suction always shows that it is working (in every case), like the real button.
+//   R3b batch 2: bleeding / secretion rate per case (c.dripEvery, c.fogReturn, c.smearMul, c.suctionMul);
+//   thick mucus can BLOCK the suction channel (c.clogs) → saline FLUSH (W key / button) unblocks it and thins
+//   the mucus for 20 s; awake: a drip onto unnumbed cords makes the patient cough (c.dripCough).
 
 window.FOB = window.FOB || {};
 
@@ -24,6 +27,7 @@ FOB.Effects = {
   SUCTION_PER_SEC: 0.9,
   FOG_CLEAR_PER_SEC: 0.6,   // suction clears the blood haze ahead…
   FOG_RETURN_PER_SEC: 0.08, // …which slowly comes back
+  THIN_FOR: 20,             // s a saline flush keeps the mucus thin
 
   init() {
     this.lens = document.getElementById('lens');
@@ -36,9 +40,12 @@ FOB.Effects = {
   setCase(c, scene) {
     this.fluid = c.fluid;
     this.kind = c.fluid;   // what is on the lens: 'blood' / 'secretions' / 'pus' / 'mucus'
-    this.where = c.fluidWhere || null;      // region starts where the fluid is (null = everywhere)
+    this.c = c;
     this.dripEvery = c.dripEvery || this.DRIP_EVERY;
-    this.suctioning = false;
+    this.fogReturn = c.fogReturn || this.FOG_RETURN_PER_SEC;
+    this.smearMul = c.smearMul || 1;
+    this.suctionMul = c.suctionMul || 1;
+    this.restart();
     this.level = 0;
     this.fogClear = 0;
     this.scheduleDrip();
@@ -51,6 +58,42 @@ FOB.Effects = {
     this.render(false);
   },
 
+  // Start / reset of a case: clean lens, channel open, fluid back where it started.
+  restart() {
+    const c = this.c || {};
+    this.level = 0; this.fogClear = 0;
+    this.where = c.fluidWhere || null;      // region starts where the fluid is (null = everywhere)
+    this.suctioning = false;
+    this.time = 0; this.lastFlush = -99; this.flushes = 0;
+    this.clogged = false; this.clogWork = 0; this.clogs = 0;
+    this.clogAt = c.clogs ? 2.5 + Math.random() * 2.5 : Infinity;   // s of suction in thick mucus until it blocks
+    this.scheduleDrip();
+  },
+
+  // Saline flush down the working channel (secretions cases): unblocks the channel, thins the mucus.
+  flush(scope) {
+    const c = this.c;
+    if (!c || !c.flush) return;
+    this.flushes++;
+    this.lastFlush = this.time;
+    const was = this.clogged;
+    this.clogged = false; this.clogWork = 0;
+    this.clogAt = c.clogs ? 3 + Math.random() * 3 : Infinity;
+    this.level = Math.max(0, this.level - 0.3);
+    if (FOB.Session.started && !FOB.Session.done) FOB.Session.time += 3;
+    FX.spray && FX.spray();
+    FOB.Awake.say(was ? 'Saline flushed — the channel is open again. Suction now.' : 'Saline 5 mL flushed — the mucus is thinner for a while. Suction now.', 'ok');
+    if (scope) this.dripCough(scope);
+  },
+
+  // Awake: fluid running onto the unnumbed larynx / cords → cough (child with a cold: maybe laryngospasm).
+  dripCough(scope) {
+    const A = FOB.Awake;
+    if (!this.c || !this.c.dripCough || !A.active || A.cooldown > 0) return;
+    const z = A.zoneOf(scope.location);
+    if (z && (z.zone === 'larynx' || z.zone === 'glottis') && !A.isNumb(z.zone)) A.reflex('cough', z.zone);
+  },
+
   scheduleDrip() {
     const [a, b] = this.dripEvery || this.DRIP_EVERY;
     this.nextDrip = a + Math.random() * (b - a);
@@ -61,16 +104,27 @@ FOB.Effects = {
     if (!this.fluid && this.level <= 0) { this.render(suction); return; }
     const before = this.level;
     this.suctioning = !!suction;
+    this.time += dt;
+    const thin = this.time - this.lastFlush < this.THIN_FOR;
     const loc = scope.location || '';
     const inside = scope.insertionDepth !== null && (!this.where || this.where.some((r) => loc.startsWith(r)));
-    if (inside && scope.wallContact && this.fluid) this.level += this.SMEAR_PER_SEC_ON_WALL * dt;
+    if (inside && scope.wallContact && this.fluid) this.level += this.SMEAR_PER_SEC_ON_WALL * this.smearMul * dt;
     if (inside && this.fluid) {
-      this.nextDrip -= dt;
-      if (this.nextDrip <= 0) { this.level += this.DRIP_AMOUNT; this.scheduleDrip(); }
+      this.nextDrip -= dt * (thin ? 0.5 : 1);
+      if (this.nextDrip <= 0) { this.level += this.DRIP_AMOUNT; this.scheduleDrip(); this.dripCough(scope); }
     }
-    if (suction) this.level -= this.SUCTION_PER_SEC * dt;
+    // Thick mucus blocks the channel after a few seconds of suction (cases with c.clogs).
+    if (suction && !this.clogged && inside && !thin && this.fluid === 'secretions') {
+      this.clogWork += dt;
+      if (this.clogWork >= this.clogAt) {
+        this.clogged = true; this.clogs++;
+        FOB.Awake.say('Suction has stopped working — the channel is BLOCKED with thick mucus. Flush saline (W)', 'warn');
+      }
+    }
+    const sucks = suction && !this.clogged;
+    if (sucks) this.level -= this.SUCTION_PER_SEC * this.suctionMul * (thin ? 1.5 : 1) * dt;
     this.level = Math.max(0, Math.min(1, this.level));
-    this.fogClear += (suction ? this.FOG_CLEAR_PER_SEC : -this.FOG_RETURN_PER_SEC) * dt;
+    this.fogClear += (sucks ? this.FOG_CLEAR_PER_SEC * this.suctionMul : -this.fogReturn) * dt;
     this.fogClear = Math.max(0, Math.min(1, this.fogClear));
     if (this.fog) { // cleared haze = the fog starts further away
       const f = 1 + 3 * this.fogClear;
@@ -87,7 +141,7 @@ FOB.Effects = {
     const px = (l * 7).toFixed(1);
     this.blur.style.backdropFilter = this.blur.style.webkitBackdropFilter = l > 0.01 ? `blur(${px}px)` : 'none';
     this.suctionEl.style.display = suction ? 'block' : 'none';
-    if (suction) this.suctionEl.textContent = this.fluid
+    if (suction) this.suctionEl.textContent = this.clogged ? 'Suction — channel BLOCKED (flush saline: W)' : this.fluid
       ? (l > 0.01 ? 'Suction — clearing the lens…' : 'Suction…')
       : (l > 0.01 ? 'Suction — clearing the lens…' : 'Suction… (nothing to clear)');
   },

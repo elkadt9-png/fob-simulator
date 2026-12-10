@@ -31,8 +31,9 @@ FOB.Monitor = {
     const $ = (id) => document.getElementById(id);
     this.el = $('monitor'); this.spo2El = $('mon-spo2'); this.hrEl = $('mon-hr'); this.heartEl = $('mon-heart');
     this.stateEl = $('mon-state'); this.pleth = $('mon-pleth'); this.ctx = this.pleth.getContext('2d');
-    this.maskBtn = $('mon-mask'); this.cicoBtn = $('mon-cico');
+    this.maskBtn = $('mon-mask'); this.cicoBtn = $('mon-cico'); this.vlBtn = $('mon-vl');
     this.maskBtn.addEventListener('click', () => this.mask());
+    this.vlBtn.addEventListener('click', () => this.vl());
     this.cicoBtn.addEventListener('click', () => this.cico());
   },
 
@@ -53,6 +54,7 @@ FOB.Monitor = {
     this.lastContacts = 0;
     this.maskBtn.style.display = c.awake ? 'none' : '';
     this.cicoBtn.style.display = 'none';
+    this.vlBtn.style.display = 'none';
     this.paint();
   },
 
@@ -99,6 +101,8 @@ FOB.Monitor = {
     }
     this.blip = Math.max(0, this.blip - dt * 5);
 
+    // R3b: bleeding airway — the option to abandon the fiberoptic for a videolaryngoscope + big suction.
+    if (c.vlOption && FOB.Session.started && this.vlBtn.style.display === 'none') this.vlBtn.style.display = '';
     // Alarms and decisions.
     if (s < this.CICO_AT && FOB.Session.started) {
       this.cicoBtn.style.display = '';
@@ -121,14 +125,27 @@ FOB.Monitor = {
     this.attempts++;
     const ph = this.c.physio;
     // R3b: swelling from wall hits makes the mask worse too (up to half as good at the most swelling).
-    const reach = 60 + (this.P_PREOX - 60) * ph.maskable * (1 - this.swell / 0.6);
+    // R3b: in a bleeding airway each attempt works less (c.physio.maskDecay, ~20 % per attempt).
+    const decay = ph.maskDecay ? Math.max(0.2, 1 - ph.maskDecay * (this.attempts - 1)) : 1;
+    const reach = 60 + (this.P_PREOX - 60) * ph.maskable * decay * (1 - this.swell / 0.6);
     this.P = Math.max(this.P, reach);
     FOB.Session.time += this.MASK_TIME;
     FX.click && FX.click();
     if (ph.maskable < 0.4) FOB.Awake.say('Mask ventilation: the chest barely moves — this airway can\'t be ventilated by mask', 'warn');
     else if (ph.maskable < 0.85) FOB.Awake.say('Mask ventilation: difficult, two hands — SpO₂ should recover partly', 'info');
     else FOB.Awake.say('Mask ventilated — re-oxygenating', 'ok');
+    if (this.c.fluid === 'blood' && this.c.level === 'real') {
+      FOB.Effects.where = null;                       // blood now below the cords too
+      setTimeout(() => FOB.Awake.say('The mask drove blood and clots down past the cords', 'warn'), 1500);
+    }
     if (this.attempts >= 3) setTimeout(() => FOB.Awake.say('Third attempt — declare failed intubation: wake the patient, or front of neck if you can\'t oxygenate', 'warn'), 2800);
+  },
+
+  // Abandon the fiberoptic: videolaryngoscope with large-bore suction (bleeding cases).
+  vl() {
+    if (this.ended || FOB.Menu.visible || FOB.Session.visible) return;
+    this.ended = true;
+    this.onEnd('vl');
   },
 
   cico() {

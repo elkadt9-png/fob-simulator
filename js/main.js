@@ -47,6 +47,7 @@ FOB.Main = {
     FOB.Hud.init();
     FOB.Touch.init(cfg.scope);
     FOB.Effects.init();
+    FOB.Debris.init(scene);
     FOB.Awake.init();
     FOB.Contact.init(cfg.contact);
     FOB.Labels.init();
@@ -67,6 +68,8 @@ FOB.Main = {
       tipGlow.intensity = L.intensity * (1 - L.spread) * lk;
       FOB.Hud.setRoute(c.label);
       FOB.Effects.setCase(c, scene);
+      FOB.Debris.setCase(c, airway);
+      document.body.classList.toggle('flush', !!c.flush);
       FOB.Awake.setCase(c, airway);
       FOB.Contact.reset(c);
       FOB.Labels.setCase(airway, c);
@@ -76,7 +79,7 @@ FOB.Main = {
       FOB.debug = { scene, camera, airway, scope, renderer, loadCase, kase: c }; // for the browser console (F12)
     };
 
-    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.level = 0; FOB.Contact.reset(); FOB.Session.reset(); FOB.Monitor.restart(); FOB.Awake.spasm = 0; } };
+    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.restart(); FOB.Debris.reset(); FOB.Contact.reset(); FOB.Session.reset(); FOB.Monitor.restart(); FOB.Awake.spasm = 0; } };
     // Nothing may stay "pressed" across the menu: the operator starts every case hands-off.
     const releaseAll = () => { FOB.Input.clear(); FOB.Touch.releaseAll(); FOB.Main.mouseSuction = false; };
     FOB.Main.releaseAll = releaseAll;   // (the end screen uses it too)
@@ -98,6 +101,11 @@ FOB.Main = {
     // A / Spray button: lidocaine spray (awake patient).
     const spray = () => { if (scope && !FOB.Menu.visible) FOB.Awake.spray(scope); };
     FOB.Input.onPress('KeyA', spray);
+    // W / Flush button: 5 mL saline down the working channel (thick secretions, R3b).
+    const flush = () => { if (scope && !FOB.Menu.visible) FOB.Effects.flush(scope); };
+    FOB.Input.onPress('KeyW', flush);
+    document.getElementById('flush-btn').addEventListener('click', flush);
+    document.getElementById('t-flush').addEventListener('pointerdown', (e) => { e.preventDefault(); flush(); });
     document.getElementById('spray-btn').addEventListener('click', spray);
     document.getElementById('t-spray').addEventListener('pointerdown', (e) => { e.preventDefault(); spray(); });
     // F: fibreoptic honeycomb on / off (off looks like a video scope).
@@ -137,6 +145,7 @@ FOB.Main = {
         const cmd = FOB.Main.combine(FOB.Input.getCommand(), FOB.Touch.getCommand());
         if (FOB.Main.mouseSuction) cmd.suction = true;
         scope.update(dt, cmd);
+        FOB.Debris.update(dt, scope, cmd.suction);
         FOB.Effects.update(dt, scope, cmd.suction);
         FX.suction(!!cmd.suction);                 // hiss + gurgle while suction is held (fx.js)
         FOB.Awake.update(dt, scope);

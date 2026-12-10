@@ -319,6 +319,12 @@ body.menu-open #labels-btn, body.menu-open #labels, body.end-open #labels { disp
   #m-scenarios button { font-size: 12.5px; padding: 6px 8px; }
   #m-desc { font-size: 12px; margin: 8px 0 6px; min-height: 3em; }
   #menu #m-start { font-size: 15px; }
+  /* R3b: an extra choice row (drying agent) must still leave Start on screen */
+  .m-left .m-label { margin: 3px 0 2px; }
+  .m-left .m-choices button { padding: 4px 8px; }
+  #m-desc { margin: 5px 0 4px; }
+  #m-glyco-row .m-label { display: none; }          /* the buttons say it: "Glycopyrrolate" / "Not given" */
+  #m-glyco-row { margin-top: 5px; }
 }
 
 /* Menu button (top right; on touch screens it sits left of Reset) */
@@ -458,6 +464,30 @@ body.touch #suction-btn, body.menu-open #suction-btn { display: none; }
 #spray-btn:active { background: rgba(80, 160, 220, 0.6); }
 body.awake #spray-btn { display: flex; }
 body.touch #spray-btn, body.menu-open #spray-btn { display: none; }
+/* R3b: saline flush (thick secretions) — above suction, or above the spray button when awake */
+#flush-btn {
+  display: none; position: fixed; right: 16px; bottom: 128px; z-index: 3;
+  flex-direction: column; align-items: center; padding: 10px 16px; border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.5); color: #fff;
+  font-family: inherit; font-size: 16px; cursor: pointer;
+}
+#flush-btn small { font-size: 11px; color: #ccc; margin-top: 2px; }
+#flush-btn:active { background: rgba(80, 160, 220, 0.6); }
+body.flush #flush-btn { display: flex; }
+body.flush.awake #flush-btn { bottom: 204px; }
+body.touch #flush-btn, body.menu-open #flush-btn { display: none; }
+#t-flush { display: none; }
+body.touch.flush #t-flush {
+  display: flex; position: fixed;
+  right: calc(14px + 74px + 8px + env(safe-area-inset-right));
+  bottom: calc(14px + 3 * 74px + 2 * 4px + 12px + env(safe-area-inset-bottom));
+  width: 74px; height: 64px;
+}
+body.touch.flush.awake #t-flush { right: calc(14px + 2 * (74px + 8px) + env(safe-area-inset-right)); }
+@media (max-height: 430px) {
+  body.touch.flush #t-flush { right: calc(14px + 64px + 8px + env(safe-area-inset-right)); bottom: calc(14px + 3 * 64px + 8px + 10px + env(safe-area-inset-bottom)); width: 64px; height: 54px; }
+  body.touch.flush.awake #t-flush { right: calc(14px + 2 * (64px + 8px) + env(safe-area-inset-right)); }
+}
 #t-spray { display: none; }
 body.touch.awake #t-spray {
   display: flex;

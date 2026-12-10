@@ -7,7 +7,7 @@ window.FOB = window.FOB || {};
 
 FOB.Menu = {
   visible: false,
-  choice: { route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal', level: 'real' },
+  choice: { route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal', level: 'real', glyco: 'no' },
 
   // onStart(choice) is called when Start is pressed; onResume() when Resume is pressed.
   init(onStart, onResume) {
@@ -79,6 +79,8 @@ FOB.Menu = {
     // Difficulty (R3): only for scenarios that have a real-life and a learning version.
     const sc = S.get(ch.scenario);
     document.getElementById('m-level-row').style.display = sc.levels ? '' : 'none';
+    // R3b: preparation choice (thick secretions, real-life): was a drying agent given?
+    document.getElementById('m-glyco-row').style.display = sc.dryChoice && ch.level === 'real' ? '' : 'none';
     this.descEl.textContent = sc.levels && ch.level === 'learn' && sc.descLearn ? sc.descLearn : sc.desc;
   },
 };

@@ -130,6 +130,11 @@ FOB.Scope = {
           }
         }
       }
+      // R3b: a clot or mucus plug lying in the lumen (debris.js) stops the tip too.
+      if (distance > 0 && FOB.Debris && FOB.Debris.blocks(target, cfg.tipRadius) && !FOB.Debris.blocks(scope.tip, cfg.tipRadius)) {
+        target.copy(scope.tip);
+        scope.wallContact = true; scope.blocked = true;
+      }
       if (scope.wallContact) {
         scope.contactWith = airway.lastHit || 'wall';
         // How much of the forward push actually happened?

@@ -56,6 +56,7 @@
   <!-- Suction button for mouse users (computer); touch screens use the one in #touch -->
   <button id="suction-btn" type="button">&#9673; Suction<small>hold, or hold S</small></button>
   <button id="spray-btn" type="button">&#128167; Spray lidocaine<small>or press A</small></button>
+  <button id="flush-btn" type="button">&#128166; Flush saline<small>or press W</small></button>
 
   <!-- Menu button (top right) -->
   <button id="menu-btn" type="button">&#9776; Menu</button>
@@ -122,6 +123,8 @@
     <div class="t-btn" id="t-suction" data-btn="suction"><span>&#9673;</span><small>Suction</small></div>
     <!-- Lidocaine spray — only for the awake patient -->
     <div class="t-btn" id="t-spray"><span>&#128167;</span><small>Spray</small></div>
+    <!-- Saline flush — only in the thick-secretions real-life case -->
+    <div class="t-btn" id="t-flush"><span>&#128166;</span><small>Flush</small></div>
 
     <button id="t-reset" type="button">&#8634; Reset</button>
   </div>
@@ -134,6 +137,7 @@
     <canvas id="mon-pleth" width="150" height="30"></canvas>
     <div id="mon-state"></div>
     <button id="mon-mask" type="button">&#128168; Mask ventilate <small>O</small></button>
+    <button id="mon-vl" type="button" style="display:none">&#128249; Switch to videolaryngoscope</button>
     <button id="mon-cico" type="button" style="display:none">&#9888;&#65039; Declare CICO &rarr; front of neck</button>
   </div>
 
@@ -200,6 +204,12 @@
             <button data-value="real">Real-life</button><button data-value="learn">Learning</button>
           </div>
         </div>
+        <div id="m-glyco-row">
+          <div class="m-label">Drying agent (20 min before)</div>
+          <div class="m-choices" data-key="glyco">
+            <button data-value="yes">Glycopyrrolate</button><button data-value="no">Not given</button>
+          </div>
+        </div>
         <div id="m-desc"></div>
         <div class="m-actions">
           <button id="m-resume" type="button">Resume</button>
@@ -233,6 +243,7 @@
   <script src="js/hud.js"></script>
   <script src="js/scopeview.js"></script>
   <script src="js/effects.js"></script>
+  <script src="js/debris.js"></script>
   <script src="js/awake.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/contact.js"></script>

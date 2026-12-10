@@ -31,6 +31,9 @@
 // tips(c) (optional) = extra teaching notes for the end screen.
 // c.fluid = 'blood' / 'secretions' / 'pus'; c.fluidWhere = region starts where it is (default: everywhere);
 // c.dripEvery = [a, b] s between drips (effects.js).
+// R3b batch 2: c.clot / c.wallClots / c.strands / c.plug (debris.js); c.bleedRate, c.fogReturn, c.smearMul,
+// c.suctionMul, c.clogs, c.flush, c.dripCough (effects.js); c.vlOption (monitor.js); dryChoice: true = menu
+// asks whether glycopyrrolate was given (c.glyco).
 //
 //   Angles on the screen: 0 = right, 90 = up, 180 = left, 270 = down. Below the mouth:
 //   up = ANTERIOR, down = POSTERIOR, left = patient RIGHT, right = patient LEFT.
@@ -438,10 +441,16 @@ window.FOB = window.FOB || {};
 
     // ------------------------------------------------------------------ Blood & secretions
     {
-      id: 'blood', name: 'Blood in the airway', group: 'Blood & secretions',
-      desc: 'Bleeding (trauma, after surgery, or a nosebleed). Blood pools on the posterior wall and '
+      id: 'blood', name: 'Blood in the airway', group: 'Blood & secretions', levels: true,
+      desc: 'REAL-LIFE: active bleeding — after surgery or trauma (adult), or a bleeding tonsil bed after '
+          + 'tonsillectomy (child: pale, fast pulse, a stomach full of swallowed blood). The blood keeps welling up: '
+          + 'suction clears the view only for seconds. A clot may hide the inlet — it looks like tissue. Masking pushes '
+          + 'blood down. How fast it bleeds varies: sometimes the fiberoptic is the wrong tool — switching to a '
+          + 'videolaryngoscope with big suction is the right call. Decide.',
+      descLearn: 'LEARNING: bleeding (trauma, after surgery, or a nosebleed). Blood pools on the posterior wall and '
           + 'smears the lens when you touch the wall or it drips. Hold SUCTION (S key) to clear the view.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         c.fluid = 'blood';
         const pooled = T.range(c.nasal ? 'naso1' : 'oro1', 'sub2');
         T.bulge(pooled, POST, 0.01, 75);          // tiny bulge: just marks where the blood pools
@@ -450,17 +459,103 @@ window.FOB = window.FOB || {};
         T.tint(pooled, 0x9a2420, 0.2);
         Object.assign(c.physio, { safeApnoea: c.age === 'child' ? 120 : 280, maskable: 0.8, hrBase: c.awake ? 104 : 90 });
       },
+      // Real-life: bleeding rate 0…1 (1 run in 3 heavy: 0.75–1, where a videolaryngoscope with big suction is
+      // the right tool; otherwise 0.25–0.55). Drips, haze returning after suction, smear on wall contact all scale
+      // with the rate. A clot sits in the laryngeal inlet (debris.js); a few decoy clots on the walls.
+      // The child's 2.8 mm scope has a tiny suction channel (clears at 45 %). Each mask attempt works ~20 % less
+      // and drives blood below the cords.
+      real(c, T) {
+        const child = c.age === 'child';
+        c.heavyBleed = Math.random() < 1 / 3;
+        const rate = c.heavyBleed ? c.rand(0.75, 1) : c.rand(0.25, 0.55);
+        c.bleedRate = rate;
+        c.bleedSource = child ? 'tonsil' : (c.nasal && Math.random() < 0.5 ? 'nose' : 'pharynx');
+        c.fluid = 'blood';
+        const pooled = T.range(c.nasal ? 'naso1' : 'oro1', 'vest');
+        T.bulge(pooled, POST, 0.01, 75);
+        T.lesion(pooled, BLOOD);
+        T.tint(T.range('nasalAnt', 'choana'), 0x8a1a18, c.bleedSource === 'nose' ? 0.55 : 0.3);
+        T.tint(pooled, 0x9a2420, 0.2 + 0.25 * rate);
+        if (c.bleedSource === 'tonsil') {
+          const side = Math.random() < 0.5 ? PT_RIGHT : PT_LEFT;
+          c.bleedSide = side === PT_RIGHT ? 'right' : 'left';
+          T.bulge(['oro1', 'oro2'], side, 2.5, 40);             // clot-filled tonsil bed
+          T.rough(['oro1', 'oro2'], 0.5);
+        }
+        c.fluidWhere = ['Nostril', 'Nasal', 'Choana', 'Oral', 'Soft palate', 'Nasopharynx', 'Oropharynx', 'Epiglottis', 'Laryngeal', 'False vocal'];
+        c.dripEvery = [5 - 3.8 * rate, 11 - 8 * rate];          // s: heavy ≈ every 1–3 s
+        c.fogReturn = 0.08 + 0.35 * rate;                       // the red haze comes back fast
+        c.smearMul = 1 + rate;
+        c.suctionMul = child ? 0.45 : 1;
+        c.clot = { at: 'vest', life: child ? 3 : 2.2 };         // in the vestibule, just behind the inlet; s of suction held close
+        c.wallClots = 4;
+        c.vlOption = true;                                      // monitor: "Switch to videolaryngoscope"
+        Object.assign(c.physio, child
+          ? { safeApnoea: 90, maskable: 0.75, maskDecay: 0.2, hrBase: 140 + 20 * rate, stress: 0.6 }   // hypovolaemic, anaemic
+          : { safeApnoea: 240, maskable: 0.8, maskDecay: 0.2, hrBase: (c.awake ? 104 : 92) + 15 * rate, stress: 0.4 });
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        const how = c.bleedRate > 0.75 ? 'brisk (heavy)' : c.bleedRate > 0.45 ? 'moderate' : 'slow (ooze)';
+        const t = [`The bleeding was ${how}. ${c.heavyBleed
+          ? 'At this rate the fiberoptic lens is red-out within seconds: the best plan is a videolaryngoscope (or direct laryngoscope) with a large-bore rigid suction, and front of neck ready.'
+          : 'At this rate the fiberoptic can work: suction close, keep off the walls, and clear the clot before you look for the cords.'}`];
+        if (c.bleedSource === 'tonsil') t.push(`Post-tonsillectomy bleed (${c.bleedSide} tonsil bed): the child is more hypovolaemic than they look and has `
+          + 'swallowed blood (full stomach). Resuscitate first, most experienced anaesthetist, two suctions, RSI, a tube ½ size smaller than last time.');
+        if (FOB.Monitor.attempts) t.push('Mask ventilation in a bleeding airway drives blood and clots into the lungs — each attempt helped less. Clear and secure the airway instead.');
+        return t;
+      },
     },
     {
-      id: 'secretions', name: 'Thick secretions', group: 'Blood & secretions',
-      desc: 'Copious thick secretions pool in the pharynx and around the larynx and coat the lens. '
+      id: 'secretions', name: 'Thick secretions', group: 'Blood & secretions', levels: true, dryChoice: true,
+      desc: 'REAL-LIFE: a smoker with a chest infection (adult), or a child with a runny nose and a cold (twitchy '
+          + 'airway). Thick, sticky secretions keep collecting, strands bridge the lumen and the lens goes white. Thick '
+          + 'mucus can BLOCK the suction channel — flush saline (W) to thin it. A mucus plug may hide the carina. '
+          + 'Was a drying agent given 20 minutes before? (choose below)',
+      descLearn: 'LEARNING: copious thick secretions pool in the pharynx and around the larynx and coat the lens. '
           + 'Hold SUCTION (S key) to clear the view.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         c.fluid = 'secretions';
         const pooled = T.range(c.nasal ? 'naso1' : 'oro1', 'sub1');
         T.bulge(pooled, POST, 0.01, 80);
         T.rough(pooled, 0.4);
         T.lesion(pooled, MUCUS);
+      },
+      // Real-life: no glycopyrrolate = about twice the secretions (drips twice as often, more smear, more strands,
+      // the channel clogs more often). The channel clogs after 2.5–5 s of suction (65 % of runs without a drying
+      // agent, 35 % with); a saline flush (W) unblocks it and thins the mucus for 20 s. A mucus plug fills the lower
+      // trachea or the carina: suction clears it in 5 s, 3× faster just after a flush.
+      real(c, T) {
+        const dry = c.glyco, child = c.age === 'child';
+        c.fluid = 'secretions';
+        const pooled = T.range(c.nasal ? 'naso1' : 'oro1', 'sub1');
+        T.bulge(pooled, POST, 0.01, 80);
+        T.rough(pooled, dry ? 0.4 : 0.7);
+        T.lesion(pooled, MUCUS);
+        T.tint(pooled, MUCUS, dry ? 0.1 : 0.25);
+        c.dripEvery = dry ? [5, 10] : [2.5, 5];
+        c.smearMul = dry ? 1 : 1.6;
+        c.clogs = Math.random() < (dry ? 0.35 : 0.65);
+        c.flush = true;                                         // saline flush button / W key (effects.js)
+        const pick = (list, n) => list.filter(() => Math.random() < n / list.length);
+        c.strands = pick(c.nasal ? ['naso2', 'oroN', 'epi', 'inlet', 'tr1'] : ['oro1', 'oro2', 'epi', 'inlet', 'tr1'], dry ? 1.5 : 3.5);
+        c.plug = { at: Math.random() < 0.5 ? 'tr2' : 'car1', life: 5 };
+        c.dripCough = true;                                     // awake: secretions dripping onto unnumbed cords → cough
+        Object.assign(c.physio, child
+          ? { safeApnoea: 120, maskable: 0.8, obstruction: 0.1, spasm: true, hrBase: 120 }   // URTI: laryngospasm risk
+          : { safeApnoea: 260, maskable: 0.85, obstruction: 0.06, hrBase: c.awake ? 96 : 80 });
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        const t = [];
+        t.push(c.glyco
+          ? 'Glycopyrrolate was given 20 minutes before: fewer secretions, better topical anaesthesia and a clearer view.'
+          : 'No drying agent: about twice the secretions. Glycopyrrolate (adult ~0.2 mg IV, child ~5 µg/kg) 15–30 minutes before an awake FOB dries the airway, so the local anaesthetic touches the mucosa and the lens stays clear.');
+        if (FOB.Effects.clogs) t.push(`The suction channel blocked ${FOB.Effects.clogs}× with thick mucus. Flush 2–5 mL saline down the channel, then suction; if it stays blocked, withdraw and clear it outside.`);
+        if (FOB.Debris.cleared && FOB.Debris.cleared.includes('plug')) t.push('Mucus plug: saline to loosen it, then suction close to it. After intubation, suction through the tube and think about physiotherapy.');
+        if (c.age === 'child') t.push('A child with a cold has an irritable airway for weeks: secretions on the cords trigger coughing and laryngospasm. Numb, dry and suction before passing the cords.');
+        return t;
       },
     },
   ];

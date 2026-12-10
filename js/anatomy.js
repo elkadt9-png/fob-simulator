@@ -289,6 +289,7 @@ window.FOB = window.FOB || {};
         fluid: null,        // 'blood' / 'secretions' (scenarios.js)
         // Difficulty (R3): 'real' = as hard as real life (varies a little each run), 'learn' = milder.
         level: opts.level === 'learn' ? 'learn' : 'real',
+        glyco: opts.glyco === 'yes',   // R3b: glycopyrrolate given before (thick secretions case)
         rand: (a, b) => a + Math.random() * (b - a),
         // Physiology for the monitor (monitor.js). Scenarios change these. ASSUMPTIONS — see CLAUDE.md.
         physio: {

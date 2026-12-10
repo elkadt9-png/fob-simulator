@@ -34,7 +34,8 @@ FOB.Session = {
 
   setCase(c) {
     this.kase = c;
-    this.key = `${c.route}/${c.nasal ? c.side : '-'}/${c.age}/${c.awake ? 'awake' : 'asleep'}/${c.scenario.id}${c.scenario.levels ? '/' + c.level : ''}`;
+    this.key = `${c.route}/${c.nasal ? c.side : '-'}/${c.age}/${c.awake ? 'awake' : 'asleep'}/${c.scenario.id}${c.scenario.levels ? '/' + c.level : ''}`
+      + (c.scenario.dryChoice && c.level === 'real' ? (c.glyco ? '/glyco' : '/no-glyco') : '');
     this.reset();
   },
 
@@ -44,7 +45,7 @@ FOB.Session = {
     this.done = false;
     this.endTimer = null;
     this.passedCords = false;
-    this.outcome = null;        // null (carina reached) | 'cico' | 'arrest'  (monitor.js)
+    this.outcome = null;        // null (carina reached) | 'cico' | 'arrest' | 'vl'  (monitor.js)
     if (FOB.TubeStep) FOB.TubeStep.result = null;   // forget the last attempt's tube
     this.hide();
   },
@@ -153,6 +154,15 @@ FOB.Session = {
       total = 0; grade = 'Patient arrested'; head = 'Hypoxic cardiac arrest ✖';
       tips.unshift('The saturation fell too far for too long. When you cannot intubate and cannot oxygenate, declare CICO early — '
         + 'front-of-neck access before the heart slows. <a href="cric.html">Practise it in the cricothyrotomy simulator</a>.');
+    } else if (this.outcome === 'vl') {
+      if (c.heavyBleed) {
+        total = Math.min(total, 85); grade = 'Right call'; head = 'Switched to videolaryngoscope + big suction ✔';
+        tips.unshift(`Right call${this.time > 90 ? ' — but it took ' + this.clock() + '; in a bleed this fast, decide in the first minute' : ''}: `
+          + 'bleeding this brisk blinds the fiberoptic. A videolaryngoscope with a large-bore rigid suction, two suctions, and front-of-neck kit open.');
+      } else {
+        total = Math.min(total, 40); grade = 'Too early?'; head = 'Switched to videolaryngoscope';
+        tips.unshift('This bleed was slow enough for the fiberoptic: suction close, clear the clot, stay off the walls. Switching plan is right when the view can\'t be kept — not at the first red-out.');
+      }
     } else if (this.outcome === 'cico') {
       const s = Math.round(Mo.shown);
       if (s < Mo.CICO_AT) {
@@ -179,7 +189,7 @@ FOB.Session = {
 
     const q = (id) => this.el.querySelector(id);
     q('.e-head').textContent = r.head;
-    q('.e-head').classList.toggle('bad', !!this.outcome);
+    q('.e-head').classList.toggle('bad', !!this.outcome && !(this.outcome === 'vl' && this.kase.heavyBleed));
     q('#e-case').textContent = this.kase.label + (this.kase.scenario.levels ? (this.kase.level === 'learn' ? ' · Learning' : ' · Real-life') : '');
     q('#e-score').textContent = r.total;
     q('#e-grade').textContent = r.grade;
