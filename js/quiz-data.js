@@ -314,6 +314,45 @@ FOB.QUIZ = {
       answer: 0,
       explain: 'A loose foreign body in the pharynx can be aspirated, especially once the tube passes and the patient is asleep. Retrieve it. In a patient with polyps and asthma, also ask about aspirin/NSAID sensitivity.',
     },
+    // ---------------- Airway preparation (R4a) ----------------
+    {
+      topic: 'Airway preparation',
+      q: 'When should glycopyrrolate be given before an awake fiberoptic intubation?',
+      options: ['15–30 minutes before topicalisation', 'Just as the scope goes in', 'After the tube is in', 'It is never useful'],
+      answer: 0,
+      explain: 'Glycopyrrolate needs 15–30 min to dry the mouth. A dry mucosa takes up the local anaesthetic (saliva dilutes it and washes it away) and the lens stays clear. Given just before, it has not started working.',
+    },
+    {
+      topic: 'Airway preparation',
+      q: 'What is a commonly quoted maximum dose of TOPICAL lidocaine for airway anaesthesia?',
+      options: ['About 9 mg/kg lean body weight', 'About 3 mg/kg', 'About 20 mg/kg', 'There is no maximum for topical use'],
+      answer: 0,
+      explain: 'Guidance (e.g. the DAS awake tracheal intubation guidelines) suggests not exceeding 9 mg/kg lean body weight. Count everything: nebulised, gargled, atomised, gel AND every spray through the scope. In a 12 kg child that is only about 108 mg.',
+    },
+    {
+      topic: 'Airway preparation',
+      q: 'A patient with a large supraglottic tumour needs an awake intubation. Which sedation is safest?',
+      options: ['None or minimal, titrated so the patient stays awake, breathing and cooperative',
+        'Deep propofol sedation so they do not remember', 'A generous bolus of midazolam to stop them moving', 'General anaesthesia with a mask first'],
+      answer: 0,
+      explain: 'In a narrowed airway, muscle tone keeps it open. Deep sedation removes it: snoring, obstruction, apnoea — the awake technique turns into a can’t-intubate-can’t-oxygenate emergency. Topicalisation does the work; sedation is only a small extra.',
+    },
+    {
+      topic: 'Airway preparation',
+      q: 'Before a nasal fiberoptic intubation you dilate the nostril with lubricated nasal airways of increasing size. Besides opening the nose, what does this tell you?',
+      options: ['The largest size that passes predicts the largest tube that will pass the nose',
+        'Which vocal cord is paralysed', 'Whether the patient is fasted', 'The depth to insert the tube'],
+      answer: 0,
+      explain: 'If only the 6 mm airway passes, a large tube will stick in the nose — choose a smaller (softened) tube or the other nostril before you start. Advance each one gently along the floor and stop at the size that will not pass: forcing causes a nosebleed.',
+    },
+    {
+      topic: 'Airway preparation',
+      q: 'Nebulised lidocaine alone often leaves the patient coughing at the cords. Why?',
+      options: ['Nebulisation is patchy: much of the dose is exhaled or swallowed, so the larynx and cords may be only partly numb',
+        'Nebulised lidocaine does not work on mucosa', 'It numbs only the nose', 'It causes laryngospasm'],
+      answer: 0,
+      explain: 'Nebulisation is comfortable but uneven. Most techniques add a targeted method (atomised lidocaine to the tongue base and pharynx) and spray-as-you-go through the scope at the cords — within the total dose limit.',
+    },
     // ---------------- Rescue ----------------
     {
       topic: 'Rescue',

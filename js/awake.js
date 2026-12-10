@@ -64,6 +64,18 @@ FOB.Awake = {
     this.spasms = 0;
     this.nextMove = 6;         // s until the anxious patient moves again
     this.lastPhase = 0;
+    // R4a: the preparation (prep.js) — zones already numb, partly numb zones, lidocaine already used, sedation.
+    const pr = c.prep;
+    this.partial = {};         // zone → numbness 0 … 0.8 (a touch sets off the reflex with chance 1 − numbness)
+    this.reflexMul = pr ? pr.reflex : 1;
+    this.tolerated = 0;
+    if (pr) {
+      this.mg = pr.mg;
+      for (const z in pr.numb) {
+        if (pr.numb[z] >= FOB.Prep.NUMB_AT) this.numb[z] = 0;
+        else this.partial[z] = pr.numb[z];
+      }
+    }
     if (this.msgEl) this.msgEl.style.opacity = 0;
     document.body.classList.toggle('awake', this.active);
   },
@@ -76,6 +88,9 @@ FOB.Awake = {
 
   isNumb(zone) { return this.numb[zone] !== undefined && this.numb[zone] <= 0; },
 
+  // R4a: chance that a touch in an unnumbed zone sets off the reflex (1 without any preparation).
+  reflexChance(zone) { return (1 - (this.partial[zone] || 0)) * (this.reflexMul ?? 1); },
+
   // Lidocaine spray: numbs this zone and the next one ahead.
   spray(scope) {
     if (!this.active) return;
@@ -86,7 +101,8 @@ FOB.Awake = {
     if (!z || scope.insertionDepth === null) { this.say('Spray — but the tip is outside the patient', 'info'); return; }
     const i = this.ORDER.indexOf(z.zone);
     for (const zone of [this.ORDER[i], this.ORDER[i + 1]]) {
-      if (zone && !this.isNumb(zone)) this.numb[zone] = Math.min(this.numb[zone] ?? Infinity, this.NUMB_DELAY);
+      // (an area already partly numb from the preparation goes numb twice as fast)
+      if (zone && !this.isNumb(zone)) this.numb[zone] = Math.min(this.numb[zone] ?? Infinity, this.NUMB_DELAY * (this.partial[zone] >= 0.25 ? 0.5 : 1));
     }
     if (this.spasm > 0 && (z.zone === 'larynx' || z.zone === 'glottis')) { this.spasm = Math.min(this.spasm, 2); this.say('Lidocaine on the cords — the spasm is easing', 'ok'); return; }
     if (this.mg > this.maxMg) this.say(`Lidocaine ${this.mg} mg — above the maximum (${this.maxMg} mg)!`, 'warn');
@@ -114,7 +130,15 @@ FOB.Awake = {
     const inside = scope.insertionDepth !== null;
     if (inside && z && !this.isNumb(z.zone) && this.cooldown <= 0) {
       const passedCords = (z.zone === 'glottis' || z.zone === 'trachea') && this.lastZone !== z.zone;
-      if (scope.wallContact || passedCords) this.reflex(z.reflex, z.zone);
+      if (scope.wallContact || passedCords) {
+        // R4a: partly numb (preparation) or sedated — the touch may be tolerated.
+        if (Math.random() < this.reflexChance(z.zone)) this.reflex(z.reflex, z.zone);
+        else {
+          this.cooldown = 1.5; this.tolerated++;
+          this.shake = Math.max(this.shake, 0.12);
+          if (this.tolerated === 1) this.say('The patient flinches but tolerates it — partly numb. Spraying here (A) would finish the job', 'info');
+        }
+      }
     }
     this.lastZone = z ? z.zone : null;
     // R3b: suction in an irritable, unnumbed larynx (epiglottitis) sets off the reflex too.

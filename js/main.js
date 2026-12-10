@@ -83,7 +83,7 @@ FOB.Main = {
       FOB.debug = { scene, camera, airway, scope, renderer, loadCase, kase: c }; // for the browser console (F12)
     };
 
-    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.restart(); FOB.Debris.reset(); FOB.Jaw.reset(); FOB.Contact.reset(); FOB.Lesion.reset(); FOB.Session.reset(); FOB.Monitor.restart(); FOB.Awake.spasm = 0; } };
+    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.restart(); FOB.Debris.reset(); FOB.Jaw.reset(); FOB.Contact.reset(); FOB.Lesion.reset(); FOB.Session.reset(); FOB.Monitor.restart(); FOB.Awake.setCase(FOB.debug.kase, airway); } };   // (Awake: counters, numbness and the prepared dose start again)
     // Nothing may stay "pressed" across the menu: the operator starts every case hands-off.
     const releaseAll = () => { FOB.Input.clear(); FOB.Touch.releaseAll(); FOB.Main.mouseSuction = false; };
     FOB.Main.releaseAll = releaseAll;   // (the end screen uses it too)
@@ -114,6 +114,7 @@ FOB.Main = {
     FOB.Session.init(() => { releaseAll(); reset(); }, openMenu);
 
     FOB.Menu.init((choice) => { releaseAll(); loadCase(choice); }, releaseAll);
+    FOB.Prep.init();   // R4a: preparation screen before an awake case (opened by the menu's Start)
     // Manual / anatomy panel: nothing stays pressed while reading; the loop below pauses.
     FOB.Docs.init(releaseAll);
     FOB.Input.onPress('KeyR', () => { if (!FOB.Menu.visible) reset(); });

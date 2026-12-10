@@ -66,6 +66,7 @@ FOB.Effects = {
     const c = this.c, scene = this.scene;
     if (!scene) return;
     if (kind === 'blood') scene.fog = new THREE.Fog(0x2a0302, 25 * c.k, 140 * c.k);
+    else if (kind === 'secretions' && c.fluidMild) scene.fog = null;   // R4a: a little saliva (no drying agent) — lens only
     else if (kind === 'secretions' || kind === 'pus') scene.fog = new THREE.Fog(kind === 'pus' ? 0x2a2410 : 0x1a1712, 35 * c.k, 180 * c.k);
     else scene.fog = null;
     this.fog = scene.fog;

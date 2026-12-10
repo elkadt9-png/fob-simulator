@@ -34,6 +34,9 @@ FOB.Menu = {
     });
     document.getElementById('m-start').addEventListener('click', () => {
       try { localStorage.setItem('fobChoice', JSON.stringify(this.choice)); } catch (e) { /* ignore */ }
+      // R4a: an awake case goes through the preparation screen first (prep.js); the menu stays open until
+      // "Start scoping" there.
+      if (this.choice.state === 'awake' && FOB.Prep) { FOB.Prep.open({ ...this.choice }, onStart); return; }
       this.hide();
       onStart({ ...this.choice });
     });
@@ -42,6 +45,7 @@ FOB.Menu = {
 
   show(canResume = false) {
     this.visible = true;
+    if (FOB.Prep && FOB.Prep.box) FOB.Prep.close();   // always open on the main page
     this.resumeBtn.style.display = canResume ? '' : 'none';
     this.el.style.display = 'flex';
     document.body.classList.add('menu-open');
@@ -80,8 +84,11 @@ FOB.Menu = {
     const sc = S.get(ch.scenario);
     document.getElementById('m-level-row').style.display = sc.levels ? '' : 'none';
     // R3b: preparation choice (thick secretions, real-life): was a drying agent given?
-    document.getElementById('m-glyco-row').style.display = sc.dryChoice && ch.level === 'real' ? '' : 'none';
-    document.getElementById('m-vaso-row').style.display = sc.vasoChoice && ch.level === 'real' && ch.route === 'nasal' ? '' : 'none';
+    // (Awake: the preparation screen asks these instead — R4a, prep.js.)
+    const asleep = ch.state !== 'awake';
+    document.getElementById('m-glyco-row').style.display = asleep && sc.dryChoice && ch.level === 'real' ? '' : 'none';
+    document.getElementById('m-vaso-row').style.display = asleep && sc.vasoChoice && ch.level === 'real' && ch.route === 'nasal' ? '' : 'none';
+    document.getElementById('m-start').innerHTML = asleep ? 'Start &#9654;' : 'Next: preparation &#9654;';
     this.descEl.textContent = sc.levels && ch.level === 'learn' && sc.descLearn ? sc.descLearn : sc.desc;
   },
 };

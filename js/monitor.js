@@ -47,7 +47,8 @@ FOB.Monitor = {
 
   restart() {
     const c = this.c, ph = c.physio;
-    this.P = c.awake ? this.awakeTarget(ph.obstruction) : this.P_PREOX;
+    // (R4a deep sedation: starts from before the sedation took hold, then drifts down — prep.js)
+    this.P = c.awake ? this.awakeTarget(c.prep && c.prep.deep ? c.prep.obstrBefore : ph.obstruction) : this.P_PREOX;
     this.shown = this.sat(this.P);
     this.hr = ph.hrBase + 18 * ph.stress * (c.awake ? 1 : 0);
     this.swell = 0; this.attempts = 0; this.lowFor = 0; this.ended = false; this.warned = 0;
@@ -68,6 +69,7 @@ FOB.Monitor = {
     const loc = scope.location || '';
     if (ph.cork && ph.cork.regions.some((r) => loc.startsWith(r))) o += ph.cork.add;
     o += FOB.Jaw.obstruction();                          // R3b: awake obese pharynx falls in on breaths in
+    if (this.c.prep && this.c.prep.deep) o -= 0.6 * this.c.prep.sedObstr * FOB.Jaw.amount;   // R4a: jaw thrust lifts the sedated tongue
     if (FOB.Awake.spasm > 0) o = 1;                       // laryngospasm: nothing gets through
     return Math.min(1, o);
   },

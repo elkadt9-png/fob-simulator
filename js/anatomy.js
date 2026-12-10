@@ -321,6 +321,9 @@ window.FOB = window.FOB || {};
       const scen = FOB.Scenarios.get(opts.scenario);
       scen.apply(c, FOB.Scenarios.tools(c));
       c.scenario = scen;
+      // R4a: the airway preparation chosen before an awake case (prep.js) — numbness, dose, sedation, nose.
+      c.prep = null;
+      if (c.awake && opts.prep && FOB.Prep) FOB.Prep.apply(c, opts.prep);
 
       // 4. Left nostril = mirror image of the right one (nose stations only).
       if (side === 'left') {

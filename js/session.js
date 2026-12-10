@@ -130,6 +130,12 @@ FOB.Session = {
       rows.push({ label: `Lidocaine ${st.lido}`, points: -pDose });
       if (st.over) tips.push('The lidocaine dose went above the maximum — risk of local anaesthetic toxicity. Spray only where needed.');
     }
+    // R4a: the airway preparation (prep.js) — its own rows and tips.
+    let pPrep = 0;
+    if (c.awake && c.prep) {
+      for (const r of c.prep.rows) { rows.push(r); pPrep -= r.points; }
+      tips.push(...c.prep.tips);
+    }
     // Oxygenation (monitor.js).
     const Mo = FOB.Monitor, low = Math.round(Mo.minSpo2);
     const pSat = Math.min(20, Math.max(0, 92 - low));
@@ -162,7 +168,7 @@ FOB.Session = {
     // Case teaching notes (scenarios.js, R3b), e.g. which side was worse, or what the diagnosis really was.
     if (c.scenario.tips) tips.push(...c.scenario.tips(c));
 
-    let total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose - pSat - pMask - tb.points - Math.min(12, oe * 4) - pRup);
+    let total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose - pPrep - pSat - pMask - tb.points - Math.min(12, oe * 4) - pRup);
     let grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
     let head = 'Carina reached ✔';
     if (this.outcome === 'arrest') {
