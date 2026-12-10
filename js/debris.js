@@ -5,6 +5,8 @@
 //   c.wallClots = n                                        small dark clots stuck on the pharyngeal walls (decoys).
 //   c.strands   = [station ids]                            thick mucus strands across the lumen; they snap (and coat
 //                                                          the lens) when the scope pushes through.
+//   dropPolyp()  (R3b batch 4, called by lesion.js): a nasal polyp torn off by the scope falls back onto the
+//                 posterior pharyngeal wall — a loose piece that could be aspirated; suction removes it.
 //   c.plug      = { at: station id, life: s }              a mucus plug filling the lower trachea / carina. Suction
 //                                                          clears it slowly; after a saline flush (effects.js) much faster.
 //
@@ -38,6 +40,7 @@ FOB.Debris = {
       return main.P[i].clone().addScaledVector(main.R[i], r * Math.cos(th)).addScaledVector(main.U[i], r * Math.sin(th));
     };
     const minR = (i) => Math.min(...main.prof[i]);
+    this.h = { ringOf, wallPoint, minR, blob: null };        // for dropPolyp() later in the case
 
     // A lumpy blob (clot / plug): an icosphere pushed in and out a little.
     // (A sphere, not an icosahedron: its corners are shared, so the surface shades smoothly.)
@@ -53,6 +56,7 @@ FOB.Debris = {
       return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: shine ? 0.25 : 0.6, metalness: 0.05 }));
     };
 
+    this.h.blob = blob;
     const blocker = (spec, kind, color) => {
       const i = ringOf(spec.at);
       if (i < 0) return;
@@ -95,7 +99,26 @@ FOB.Debris = {
     }
   },
 
+  // A torn-off polyp lands on the posterior pharyngeal wall below the nose.
+  dropPolyp() {
+    const h = this.h;
+    if (!h || !this.c) return;
+    const i = h.ringOf(this.c.nasal ? 'oroN' : 'oro1');
+    if (i < 0) return;
+    const r = h.minR(i) * (0.25 + Math.random() * 0.1);
+    const center = h.wallPoint(i, 270 + (Math.random() * 60 - 30), 0.6);
+    const mesh = h.blob(r, 0xd9d2c8, 0.2, true);
+    mesh.position.copy(center);
+    this.group.add(mesh);
+    this.items.push({ kind: 'polyp', mesh, center, r, life: 1.2, work: 0, gone: false, seen: false, spawned: true });
+  },
+
+  // Loose pieces still in the airway (end screen).
+  loose() { return this.items.filter((it) => it.kind === 'polyp' && !it.gone).length; },
+
   reset() {
+    for (const it of this.items.filter((x) => x.spawned)) { this.group.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); }
+    this.items = this.items.filter((x) => !x.spawned);
     for (const it of this.items) { it.gone = false; it.work = 0; it.seen = false; it.mesh.visible = true; it.mesh.scale.setScalar(1); }
     for (const s of this.strands) { s.gone = false; s.mesh.visible = true; }
     this.cleared = [];
@@ -116,6 +139,7 @@ FOB.Debris = {
       if (!it.seen && d < 28 * k && scope.insertionDepth !== null) {
         it.seen = true;
         FOB.Awake.say(it.kind === 'clot' ? 'A dark, glistening mass where the inlet should be — tissue, or clot?'
+          : it.kind === 'polyp' ? 'A pale, grape-like lump lies LOOSE on the posterior pharyngeal wall — the torn-off polyp. Suction it out.'
           : 'Something pale and sticky fills the lumen ahead…', 'info');
       }
       // Suction close to it, with the channel working, pulls it away bit by bit.
@@ -130,6 +154,7 @@ FOB.Debris = {
           (this.cleared = this.cleared || []).push(it.kind);
           FOB.Effects.splash(0.35, it.kind === 'clot' ? 'blood' : 'mucus');
           FOB.Awake.say(it.kind === 'clot' ? 'It comes away into the suction — it was a CLOT. The inlet is behind it.'
+            : it.kind === 'polyp' ? 'The loose piece of polyp is sucked out — it can no longer be aspirated.'
             : 'The mucus plug breaks up and is sucked away — the way is open.', 'ok');
         }
       }

@@ -10,6 +10,8 @@
 //   3. At the narrowing the tube passes only if its outer diameter ≤ the limit (goitre: the narrowest width
 //    + 2.8 mm — the soft, compressed trachea gives a little). Too big → it stops there; forcing it tears the
 //    mucosa. The narrowing is the swollen laryngeal INLET (epiglottitis), the CRICOID ring (croup) or the TRACHEA.
+// R3b batch 4: c.tube.nose = the largest outer diameter that passes the NOSE (nasal cases). That comes first:
+// too big → it sticks in the nose; forcing it tears the turbinate and it bleeds.
 // The result goes into the score (session.js).
 
 window.FOB = window.FOB || {};
@@ -45,8 +47,8 @@ FOB.TubeStep = {
     this.c = c; this.done = done;
     this.list = c.age === 'child' ? this.TUBES_CHILD : this.TUBES;
     this.listEl.innerHTML = this.list.map((t) => `<button data-id="${t.id}">${t.name}<small>outer ${t.od} mm</small></button>`).join('');
-    this.tube = null; this.stage = 0; this.rotated = false; this.catches = 0; this.stops = 0; this.forced = 0;
-    this.tries = []; this.blockedHere = false;
+    this.tube = null; this.stage = this.startStage(); this.rotated = false; this.catches = 0; this.stops = 0; this.forced = 0;
+    this.tries = []; this.blockedHere = false; this.noseStops = 0; this.noseForced = 0;
     this.say('The scope is at the carina. Choose a tube, then railroad it over the scope.');
     this.paint();
     FOB.Main.releaseAll && FOB.Main.releaseAll();
@@ -55,7 +57,7 @@ FOB.TubeStep = {
 
   choose(id) {
     this.tube = this.list.find((t) => t.id === id);
-    this.stage = 0; this.rotated = false; this.blockedHere = false;
+    this.stage = this.startStage(); this.rotated = false; this.blockedHere = false;
     this.tries.push(this.tube.name);
     this.say(`${this.tube.name} loaded on the scope. Advance it.`);
     this.paint();
@@ -70,6 +72,12 @@ FOB.TubeStep = {
   advance() {
     const t = this.tube;
     if (!t) { this.say('Choose a tube first.'); return; }
+    if (this.stage === -1) {                       // R3b batch 4: through the nose first
+      if (t.od > this.c.tube.nose) { this.blocked('nose'); return; }
+      this.stage = 0; this.blockedHere = false;
+      this.say('Through the nose ✔ (warmed, lubricated, bevel facing the septum) … now down to the glottis.');
+      return;
+    }
     if (this.stage === 0) {
       if (!this.rotated && Math.random() < this.CATCH_CHANCE) {
         this.catches++;
@@ -89,24 +97,33 @@ FOB.TubeStep = {
     if (this.where() !== 'inlet' && !this.fits()) { this.blocked(); return; }
     FX.success && FX.success();
     this.result = { tube: t, kinkRisk: !!this.c.tube.kink && !t.reinforced };
-    this.say(`${t.name} ${this.where() === 'inlet' ? 'in' : 'past the narrowing'}, tip 3 cm above the carina ✔`);
+    this.say(`${t.name} ${this.where() === 'inlet' || this.limit() > 50 ? 'in' : 'past the narrowing'}, tip 3 cm above the carina ✔`);
     setTimeout(() => this.close(), 1300);
   },
 
   where() { return this.c.tube.where || 'trachea'; },
+  startStage() { return this.c && this.c.tube && this.c.tube.nose ? -1 : 0; },
   limit() { return this.c.tube.limit != null ? this.c.tube.limit : this.c.tube.tight + this.GIVE; },
   fits() { return this.tube.od <= this.limit(); },
 
   // The tube is too big for the narrowing: it stops; pushing again = forcing it.
-  blocked() {
+  blocked(at) {
     if (this.blockedHere) {
       this.forced++;
       FOB.Contact.injuries++;
-      this.say('You forced it: the mucosa tears and bleeds. Withdraw and choose a SMALLER tube.');
+      if (at === 'nose') { this.noseForced = (this.noseForced || 0) + 1; FOB.Effects.splash(0.5, 'blood'); }
+      this.say(at === 'nose' ? 'You forced it: the turbinate tears — brisk NOSEBLEED, blood runs down the back of the throat. Withdraw and choose a smaller tube (or the other nostril).'
+        : 'You forced it: the mucosa tears and bleeds. Withdraw and choose a SMALLER tube.');
       FX.squish && FX.squish();
       return;
     }
     this.stops++; this.blockedHere = true;
+    if (at === 'nose') {
+      this.noseStops = (this.noseStops || 0) + 1;
+      this.say('The tube sticks in the nose — it won\'t pass between the septum and the turbinate. Don\'t force it.');
+      FX.bump && FX.bump(0.6);
+      return;
+    }
     const w = this.where();
     this.say(w === 'inlet' ? 'The tube hangs up on the swollen arytenoids and aryepiglottic folds — it won\'t enter the larynx. Don\'t force it.'
       : w === 'cricoid' ? 'Tight just below the cords — the tube won\'t pass the swollen cricoid ring. Don\'t force it.'
@@ -124,6 +141,9 @@ FOB.TubeStep = {
     if (!this.c || !this.c.tube || !this.result) return { rows: [], tips: [], points: 0 };
     const rows = [], tips = [];
     const pWrong = Math.min(15, this.stops * 5 + this.forced * 10);
+    if (this.noseStops) tips.push('The tube stuck in the nose: the scope (5 mm) passes where a tube (8–10 mm) will not. Look at the narrowest part of the nose '
+      + 'on the way in and choose the tube for it — a smaller, softened (warmed) tube, the wider nostril, or a vasoconstrictor beforehand.');
+    if (this.noseForced) tips.push('Forcing a tube through the nose tears the turbinate: a brisk bleed into the pharynx, and pieces of turbinate can be pushed down.');
     rows.push({ label: `Tube: ${this.result.tube.name}${this.tries.length > 1 ? ` (tried ${this.tries.join(', ')})` : ''}`, points: -pWrong });
     const w = this.where();
     if (this.stops) tips.push(w === 'inlet' ? 'The tube hung up on the swollen supraglottis: in epiglottitis load a tube ½–1 size smaller than usual (adult 6.0–6.5) from the start.'

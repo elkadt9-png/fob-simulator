@@ -142,6 +142,7 @@
     <div id="mon-state"></div>
     <button id="mon-mask" type="button">&#128168; Mask ventilate <small>O</small></button>
     <button id="mon-vl" type="button" style="display:none">&#128249; Switch to videolaryngoscope</button>
+    <button id="mon-nose" type="button" style="display:none">&#8596; Try the other nostril</button>
     <button id="mon-cico" type="button" style="display:none">&#9888;&#65039; Declare CICO &rarr; front of neck</button>
   </div>
 
@@ -212,6 +213,13 @@
           <div class="m-label">Drying agent (20 min before)</div>
           <div class="m-choices" data-key="glyco">
             <button data-value="yes">Glycopyrrolate</button><button data-value="no">Not given</button>
+          </div>
+        </div>
+        <!-- R3b batch 4: nasal vasoconstrictor before a nasal case (shrinks the turbinates, less bleeding) -->
+        <div id="m-vaso-row">
+          <div class="m-label">Nasal vasoconstrictor (10 min before)</div>
+          <div class="m-choices" data-key="vaso">
+            <button data-value="yes">Phenylephrine</button><button data-value="no">Not given</button>
           </div>
         </div>
         <div id="m-desc"></div>

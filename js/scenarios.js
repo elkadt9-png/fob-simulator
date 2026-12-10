@@ -66,6 +66,18 @@ window.FOB = window.FOB || {};
     });
   }
 
+  // R3b batch 4: the nose bleeds at a touch — much less after a vasoconstrictor (c.vaso). Lesion.js keeps it oozing.
+  const NASAL_REGIONS = ['Nasal', 'Choana', 'Nasopharynx', 'Oropharynx', 'Epiglottis'];
+  function nasalFriable(c, vaso) {
+    c.friable = { re: /^(Nostril|Nasal|Choana)/, seconds: vaso ? 2.2 : 0.9,
+                  msg: vaso ? 'Nosebleed — less than it could have been: the vasoconstrictor helps.' : 'NOSEBLEED — the congested mucosa bleeds at a touch.' };
+    c.bleedStarts = { where: NASAL_REGIONS, dripEvery: vaso ? [7, 12] : [3, 6], fogReturn: vaso ? 0.08 : 0.15,
+                      msg: vaso ? 'A slow ooze from the nose — suction now and then.' : 'Blood keeps running back from the nose into the pharynx — suction, and keep off the walls.' };
+  }
+  // Largest tube outer diameter that passes a nose (adult mm); a 2-year-old's nose takes ~0.62 × that.
+  const noseLimit = (c, mm) => mm * (c.age === 'child' ? 0.62 : 1);
+  const NOSE4 = ['nasalAnt', 'nasalMid', 'nasalMid2', 'nasalPost'];
+
   const LIST = [
     // ------------------------------------------------------------------------ Normal
     {
@@ -605,38 +617,126 @@ window.FOB = window.FOB || {};
 
     // ------------------------------------------------------------------ Nasal problems
     {
-      id: 'septum', name: 'Deviated septum', group: 'Nasal problems', routes: ['nasal'],
-      desc: 'The septum bows into this side of the nose with a bony spur further back. Squeeze '
+      id: 'septum', name: 'Deviated septum', group: 'Nasal problems', routes: ['nasal'], levels: true, vasoChoice: true, otherNostril: true,
+      desc: 'REAL-LIFE: a crooked septum — but which side is the narrow one? On that side it bows in with a bony spur: the '
+          + 'scope may squeeze past where a TUBE will not. The other side is wider, with a bigger inferior turbinate. Every '
+          + 'touch makes the nose bleed. Look first; if this is the narrow side, switch nostrils (↔ on the monitor).',
+      descLearn: 'LEARNING: the septum bows into this side of the nose with a bony spur further back. Squeeze '
           + 'between septum and inferior turbinate, or try the other nostril.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.bulge(['nasalAnt'], SEPTUM, 3, 60);
         T.bulge(['nasalMid'], SEPTUM, 3.5, 55);
         T.bulge(['nasalMid2'], SEPTUM + 20, 3, 35);   // spur
       },
+      real(c, T) {
+        const other = c.side === 'right' ? 'left' : 'right';
+        // Kept when switching nostrils (main.js): the same septum, seen from the other side.
+        c.carry = c.carry || { badSide: Math.random() < 1 / 3 ? c.side : other, spurAt: Math.random() < 0.5 ? 'nasalMid' : 'nasalMid2', spur: c.rand(4.5, 5.5) };
+        const cr = c.carry, v = c.vaso;
+        c.badHere = cr.badSide === c.side;
+        if (c.badHere) {                                     // convex side: septum bulges in, bony spur
+          T.bulge(['nasalAnt'], SEPTUM, 4, 60);
+          T.bulge(['nasalMid', 'nasalMid2'], SEPTUM, 4.5, 55);
+          T.bulge([cr.spurAt], SEPTUM + 20, cr.spur, 30);
+          T.bulge(['nasalAnt', 'nasalMid', 'nasalMid2'], LATERAL + 15, v ? 1 : 2.5, 70);
+          if (!v) T.size(NOSE4, 0.9, 0.8);
+          c.tube = { where: 'trachea', limit: 99, nose: noseLimit(c, c.rand(8.4, 8.9) + (v ? 0.4 : 0)) };   // only the 6.0 is sure to pass
+        } else {                                             // concave side: wide, but a compensatory big turbinate
+          T.size(['nasalAnt', 'nasalMid', 'nasalMid2'], 1.15, 1);
+          if (!v) T.size(NOSE4, 0.85, 0.8);                // congested mucosa without a vasoconstrictor
+          T.bulge(NOSE4, LATERAL + 15, v ? 1.5 : 3.5, 80);
+          c.tube = { where: 'trachea', limit: 99, nose: noseLimit(c, v ? c.rand(9.8, 10.4) : c.rand(9.0, 9.7)) };
+        }
+        T.tint(NOSE4, v ? 0xf0c8c0 : BOGGY, v ? 0.25 : 0.15);
+        nasalFriable(c, v);
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        const t = [];
+        if (c.switches) t.push(`You switched nostrils${c.badHere ? ' — but ended on the NARROW side' : ' to the wider side ✔'}. `
+          + 'Checking both sides (ask which side breathes better, look with the scope) before choosing saves time and bleeding.');
+        else t.push(c.badHere ? 'You stayed on the narrow, spurred side: the scope got through, but the tube had less room. The other nostril was wider.'
+          : 'You were on the wider (concave) side — the right choice. The big inferior turbinate there is the compensation for the crooked septum.');
+        t.push(c.vaso ? 'The vasoconstrictor shrank the turbinates and reduced the bleeding.'
+          : 'No vasoconstrictor: congested turbinates, less room and more bleeding. Phenylephrine or oxymetazoline 10 minutes before helps a lot.');
+        return t;
+      },
     },
     {
-      id: 'turbinates', name: 'Enlarged turbinates', group: 'Nasal problems', routes: ['nasal'],
-      desc: 'Swollen, boggy, dark-red inferior turbinates (rhinitis) fill the nose. Stay low, along the '
+      id: 'turbinates', name: 'Enlarged turbinates', group: 'Nasal problems', routes: ['nasal'], levels: true, vasoChoice: true,
+      desc: 'REAL-LIFE: allergic rhinitis. Boggy, dark-red inferior turbinates almost touch the septum — only a slit along the '
+          + 'nasal FLOOR is left, and the congested mucosa bleeds at a touch. A vasoconstrictor given 10 minutes before '
+          + 'shrinks them (menu choice). The tube must fit through the same slit.',
+      descLearn: 'LEARNING: swollen, boggy, dark-red inferior turbinates (rhinitis) fill the nose. Stay low, along the '
           + 'nasal FLOOR (tip slightly up), where there is still a channel.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.bulge(['nasalAnt', 'nasalMid', 'nasalMid2', 'nasalPost'], LATERAL + 15, 4, 80);
         T.bulge(['nasalAnt', 'nasalMid', 'nasalMid2'], LATERAL + 60, 3, 50);
         T.rough(['nasalMid', 'nasalMid2'], 0.5);
         T.lesion(['nasalAnt', 'nasalMid', 'nasalMid2', 'nasalPost'], BOGGY);
         T.tint(['nasalAnt', 'nasalMid', 'nasalMid2', 'nasalPost'], BOGGY, 0.25);
       },
+      // Vasoconstrictor: the turbinates shrink to ~45 % of the swelling, the nose bleeds much less.
+      real(c, T) {
+        const v = c.vaso, f = v ? 0.45 : 1;
+        // Congested mucosa shrinks the whole cavity (no vasoconstrictor: about half the cross-section left).
+        if (v) T.size(NOSE4, 0.95, 0.9); else T.size(NOSE4, 0.75, 0.65);
+        T.bulge(NOSE4, LATERAL + 15, c.rand(5.5, 6.5) * f, 100);                 // inferior turbinate onto the septum
+        T.bulge(['nasalAnt', 'nasalMid', 'nasalMid2'], LATERAL + 60, 4.5 * f, 60); // middle turbinate
+        T.bulge(['nasalMid', 'nasalMid2', 'nasalPost'], 270, 5 * f, 50);          // the upper nose filled: a slit along the floor
+        T.rough(['nasalMid', 'nasalMid2'], v ? 0.3 : 0.7);
+        T.lesion(NOSE4, v ? 0xe8b4ae : BOGGY);
+        T.tint(NOSE4, v ? 0xf0c8c0 : BOGGY, v ? 0.25 : 0.35);
+        c.tube = { where: 'trachea', limit: 99, nose: noseLimit(c, v ? c.rand(9.8, 10.4) : c.rand(8.5, 9.2)) };
+        nasalFriable(c, v);
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        return [c.vaso ? 'The vasoconstrictor shrank the boggy turbinates: more room for the scope and the tube, and less bleeding.'
+          : 'Without a vasoconstrictor the turbinates filled the nose and bled at a touch. Phenylephrine / oxymetazoline (with the topical '
+            + 'local anaesthetic) 10 minutes before is part of preparing a nose — and gently dilating it with lubricated nasal airways.',
+          'In the nose stay LOW: along the floor, under the inferior turbinate, tip slightly up.'];
+      },
     },
     {
-      id: 'polyps', name: 'Nasal polyps', group: 'Nasal problems', routes: ['nasal'],
-      desc: 'Pale grey, glistening, grape-like polyps hang from the middle meatus into the nasal cavity '
+      id: 'polyps', name: 'Nasal polyps', group: 'Nasal problems', routes: ['nasal'], levels: true,
+      desc: 'REAL-LIFE: an asthmatic with nasal polyps (where they hang changes each run). Pale, glistening, grape-like masses '
+          + 'fill the middle meatus and the choana. Find the gap between them — push against one and it may TEAR OFF and '
+          + 'drop into the pharynx, where it could be aspirated.',
+      descLearn: 'LEARNING: pale grey, glistening, grape-like polyps hang from the middle meatus into the nasal cavity '
           + 'and choana. Find the gap between them.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.bulge(['nasalMid', 'nasalMid2'], LATERAL + 50, 3, 40);
         T.bulge(['nasalMid2', 'nasalPost'], LATERAL + 100, 2.5, 35);
         T.bulge(['nasalPost', 'choana'], 300, 4, 45);
         T.bulge(['choana'], LATERAL + 40, 4, 40);
         T.rough(['nasalMid', 'nasalMid2', 'nasalPost', 'choana'], 1.4);
         T.lesion(['nasalMid', 'nasalMid2', 'nasalPost', 'choana'], POLYP);
+      },
+      real(c, T) {
+        T.bulge(['nasalMid', 'nasalMid2'], LATERAL + 50 + c.rand(-15, 15), c.rand(3.5, 4.5), 40);
+        T.bulge(['nasalMid2', 'nasalPost'], LATERAL + 100 + c.rand(-15, 15), c.rand(3, 4), 35);
+        T.bulge(['nasalPost', 'choana'], 300 + c.rand(-20, 20), c.rand(4, 5.5), 45);
+        T.bulge(['choana'], LATERAL + 40, c.rand(4, 5), 40);
+        T.bulge(['nasalMid'], SEPTUM + 60, c.rand(2, 3), 30);
+        T.rough(['nasalMid', 'nasalMid2', 'nasalPost', 'choana'], 1.6);
+        T.lesion(['nasalMid', 'nasalMid2', 'nasalPost', 'choana'], POLYP);
+        c.breaks = { re: /^(Nasal cavity|Choana)/, chance: 0.35, max: 2 };
+        c.friable = { re: /^(Nasal|Choana)/, seconds: 1.2, msg: 'The polyp bed bleeds.' };
+        c.tube = { where: 'trachea', limit: 99, nose: noseLimit(c, c.rand(8.6, 9.3)) };
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        const t = [];
+        const loose = FOB.Debris.loose ? FOB.Debris.loose() : 0;
+        if (FOB.Lesion.broken) t.push(`${FOB.Lesion.broken} polyp${FOB.Lesion.broken > 1 ? 's' : ''} tore off. `
+          + (loose ? `${loose} loose piece${loose > 1 ? 's were' : ' was'} LEFT in the pharynx — it can be aspirated. Suction it out before you leave.`
+            : 'Every piece was suctioned out ✔.'));
+        t.push('Nasal polyps + asthma: ask about aspirin/NSAID sensitivity (aspirin-exacerbated respiratory disease). The oral route avoids the polyps altogether.');
+        return t;
       },
     },
 

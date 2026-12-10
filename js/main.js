@@ -56,8 +56,9 @@ FOB.Main = {
     FOB.TubeStep.init();
 
     // ---- One "case" = route + nostril + patient + scenario, chosen in the menu ----
-    let airway = null, scope = null;
+    let airway = null, scope = null, lastChoice = null;
     const loadCase = (choice) => {
+      lastChoice = choice;
       if (airway) airway.dispose();
       const c = FOB.Anatomy.build(choice);
       airway = FOB.Airway.create(scene, c);
@@ -86,7 +87,28 @@ FOB.Main = {
     // Nothing may stay "pressed" across the menu: the operator starts every case hands-off.
     const releaseAll = () => { FOB.Input.clear(); FOB.Touch.releaseAll(); FOB.Main.mouseSuction = false; };
     FOB.Main.releaseAll = releaseAll;   // (the end screen uses it too)
-    FOB.Main.debug = () => ({ scope, airway });   // for testing from the browser console only
+    FOB.Main.debug = () => ({ scope, airway });
+    // R3b batch 4 (deviated septum): withdraw and go through the OTHER nostril. Same patient (c.carry keeps the
+    // septum's side), same clock, same score so far; +30 s to withdraw, re-lubricate and spray the other side.
+    FOB.Main.switchNostril = () => {
+      if (!scope || !lastChoice || !FOB.debug.kase.nasal) return;
+      const S = FOB.Session, C = FOB.Contact, Mo = FOB.Monitor, A = FOB.Awake, old = FOB.debug.kase;
+      const keep = { time: S.time + 30, started: S.started, contacts: C.contacts, injuries: C.injuries, P: Mo.P, shown: Mo.shown,
+        minSpo2: Mo.minSpo2, attempts: Mo.attempts, mg: A.mg, coughs: A.coughs, gags: A.gags, numb: { ...A.numb },
+        oeso: FOB.Jaw.oesoEntries, switches: (old.switches || 0) + 1 };
+      releaseAll();
+      loadCase({ ...lastChoice, side: old.side === 'right' ? 'left' : 'right', carry: old.carry });
+      const c = FOB.debug.kase;
+      c.switches = keep.switches;
+      Object.assign(S, { time: keep.time, started: keep.started });
+      Object.assign(C, { contacts: keep.contacts, injuries: keep.injuries });
+      Object.assign(FOB.Lesion, { contacts: keep.contacts, injuries: keep.injuries });
+      Object.assign(Mo, { P: keep.P, shown: keep.shown, minSpo2: keep.minSpo2, attempts: keep.attempts, lastContacts: keep.contacts });
+      delete keep.numb.nose;                                  // the other nostril is not numb yet
+      Object.assign(A, { mg: keep.mg, coughs: keep.coughs, gags: keep.gags, numb: keep.numb });
+      FOB.Jaw.oesoEntries = keep.oeso;
+      A.say(`Scope out — lubricated and into the ${c.side.toUpperCase()} nostril (+30 s)`, 'info');
+    };   // for testing from the browser console only
     const openMenu = () => { if (!FOB.Menu.visible) { releaseAll(); FOB.Session.hide(); FOB.Menu.show(!!scope); } };
     // End screen buttons: Try again = reset the same case; New case = menu.
     FOB.Session.init(() => { releaseAll(); reset(); }, openMenu);

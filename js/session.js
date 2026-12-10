@@ -35,7 +35,8 @@ FOB.Session = {
   setCase(c) {
     this.kase = c;
     this.key = `${c.route}/${c.nasal ? c.side : '-'}/${c.age}/${c.awake ? 'awake' : 'asleep'}/${c.scenario.id}${c.scenario.levels ? '/' + c.level : ''}`
-      + (c.scenario.dryChoice && c.level === 'real' ? (c.glyco ? '/glyco' : '/no-glyco') : '');
+      + (c.scenario.dryChoice && c.level === 'real' ? (c.glyco ? '/glyco' : '/no-glyco') : '')
+      + (c.scenario.vasoChoice && c.level === 'real' ? (c.vaso ? '/vaso' : '/no-vaso') : '');
     this.reset();
   },
 

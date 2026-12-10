@@ -7,7 +7,7 @@ window.FOB = window.FOB || {};
 
 FOB.Menu = {
   visible: false,
-  choice: { route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal', level: 'real', glyco: 'no' },
+  choice: { route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal', level: 'real', glyco: 'no', vaso: 'no' },
 
   // onStart(choice) is called when Start is pressed; onResume() when Resume is pressed.
   init(onStart, onResume) {
@@ -81,6 +81,7 @@ FOB.Menu = {
     document.getElementById('m-level-row').style.display = sc.levels ? '' : 'none';
     // R3b: preparation choice (thick secretions, real-life): was a drying agent given?
     document.getElementById('m-glyco-row').style.display = sc.dryChoice && ch.level === 'real' ? '' : 'none';
+    document.getElementById('m-vaso-row').style.display = sc.vasoChoice && ch.level === 'real' && ch.route === 'nasal' ? '' : 'none';
     this.descEl.textContent = sc.levels && ch.level === 'learn' && sc.descLearn ? sc.descLearn : sc.desc;
   },
 };

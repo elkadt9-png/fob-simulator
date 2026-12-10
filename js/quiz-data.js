@@ -273,6 +273,47 @@ FOB.QUIZ = {
       answer: 0,
       explain: 'Woody, fixed tissue does not move with a jaw thrust or a laryngoscope, the mask seals badly, and the glottis may be scarred narrow. Plan awake, use a small tube, and check that the front of the neck can actually be accessed.',
     },
+    // ---------------- Nasal problems (R3b batch 4) ----------------
+    {
+      topic: 'Nasal problems',
+      q: 'The scope passes a narrow, deviated side of the nose, but the 7.0 tube sticks in the nostril. Best next step?',
+      options: ['Don’t force it: withdraw, then use a smaller (softened) tube or the other, wider nostril',
+        'Push firmly and twist — the tube will open the nose', 'Cut the tube shorter', 'Inflate the cuff to dilate the nose'],
+      answer: 0,
+      explain: 'A 5 mm scope passes where an 8–10 mm tube will not. Forcing the tube tears the turbinate: brisk bleeding, and pieces can be pushed into the airway. Choose the tube for the narrowest part, or change nostril.',
+    },
+    {
+      topic: 'Nasal problems',
+      q: 'How do you choose the nostril for a nasal fiberoptic intubation?',
+      options: ['The side that breathes better (block each side in turn and ask), confirmed by looking with the scope',
+        'Always the right nostril', 'Always the left nostril', 'The side the patient sleeps on'],
+      answer: 0,
+      explain: 'A deviated septum narrows one side and widens the other. A quick sniff test, plus a look with the scope before committing, saves time, trauma and bleeding.',
+    },
+    {
+      topic: 'Nasal problems',
+      q: 'Why give a nasal vasoconstrictor (phenylephrine or oxymetazoline) about 10 minutes before a nasal intubation?',
+      options: ['It shrinks the congested mucosa and turbinates — more room for the scope and tube, and less bleeding',
+        'It numbs the nose completely', 'It dries the secretions in the trachea', 'It dilates the nostril cartilage'],
+      answer: 0,
+      explain: 'Vasoconstriction shrinks the swollen turbinates (often about doubling the space) and reduces bleeding. Combine it with topical local anaesthetic, and use it carefully in severe hypertension or coronary disease.',
+    },
+    {
+      topic: 'Nasal problems',
+      q: 'Which path through the nose is usually the widest for the scope and the tube?',
+      options: ['Along the nasal floor, under the inferior turbinate (inferior meatus)', 'High up, under the cribriform plate',
+        'Between the middle and superior turbinates', 'Through the middle meatus'],
+      answer: 0,
+      explain: 'Stay low along the floor with the tip slightly up, aiming straight back toward the nasopharynx. Going high risks the turbinates and, in base-of-skull injury, the cribriform plate.',
+    },
+    {
+      topic: 'Nasal problems',
+      q: 'A nasal polyp tears off during scoping and drops into the pharynx. What should you do?',
+      options: ['Find it and suction it out before intubating — a loose piece can be aspirated',
+        'Leave it — it will be swallowed', 'Push it down into the oesophagus with the scope', 'Ignore it and continue to the carina'],
+      answer: 0,
+      explain: 'A loose foreign body in the pharynx can be aspirated, especially once the tube passes and the patient is asleep. Retrieve it. In a patient with polyps and asthma, also ask about aspirin/NSAID sensitivity.',
+    },
     // ---------------- Rescue ----------------
     {
       topic: 'Rescue',

@@ -325,6 +325,8 @@ body.menu-open #labels-btn, body.menu-open #labels, body.end-open #labels { disp
   #m-desc { margin: 5px 0 4px; }
   #m-glyco-row .m-label { display: none; }          /* the buttons say it: "Glycopyrrolate" / "Not given" */
   #m-glyco-row { margin-top: 5px; }
+  #m-vaso-row .m-label { display: none; }           /* "Phenylephrine" / "Not given" */
+  #m-vaso-row { margin-top: 5px; }
 }
 
 /* Menu button (top right; on touch screens it sits left of Reset) */

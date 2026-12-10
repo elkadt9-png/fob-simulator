@@ -31,7 +31,8 @@ FOB.Monitor = {
     const $ = (id) => document.getElementById(id);
     this.el = $('monitor'); this.spo2El = $('mon-spo2'); this.hrEl = $('mon-hr'); this.heartEl = $('mon-heart');
     this.stateEl = $('mon-state'); this.pleth = $('mon-pleth'); this.ctx = this.pleth.getContext('2d');
-    this.maskBtn = $('mon-mask'); this.cicoBtn = $('mon-cico'); this.vlBtn = $('mon-vl');
+    this.maskBtn = $('mon-mask'); this.cicoBtn = $('mon-cico'); this.vlBtn = $('mon-vl'); this.noseBtn = $('mon-nose');
+    this.noseBtn.addEventListener('click', () => { if (!FOB.Menu.visible && !FOB.Session.visible) FOB.Main.switchNostril(); });
     this.maskBtn.addEventListener('click', () => this.mask());
     this.vlBtn.addEventListener('click', () => this.vl());
     this.cicoBtn.addEventListener('click', () => this.cico());
@@ -55,6 +56,8 @@ FOB.Monitor = {
     this.maskBtn.style.display = c.awake ? 'none' : '';
     this.cicoBtn.style.display = 'none';
     this.vlBtn.style.display = 'none';
+    // R3b batch 4: deviated septum — the option to withdraw and use the other nostril.
+    this.noseBtn.style.display = c.nasal && c.scenario.otherNostril && c.level === 'real' ? '' : 'none';
     this.paint();
   },
 
