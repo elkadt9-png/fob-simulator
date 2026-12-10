@@ -18,7 +18,7 @@
 window.DLT = window.DLT || {};
 
 DLT.Main = {
-  choice: { kase: 'std', level: 'real', fr: 37, tech: 'blind' },
+  choice: { kase: 'std', level: 'real', fr: 37, tech: 'blind', task: 'place' },
 
   start() {
     const $ = (id) => document.getElementById(id);
@@ -54,10 +54,11 @@ DLT.Main = {
 
     // ---- Panel ----
     this.el = {
-      cases: $('d-cases'), levels: $('d-levels'), sizes: $('d-sizes'), techs: $('d-techs'), brief: $('d-brief'),
+      tasks: $('d-tasks'), cases: $('d-cases'), levels: $('d-levels'), sizes: $('d-sizes'), techs: $('d-techs'), brief: $('d-brief'),
       steps: $('d-steps'), status: $('d-status'), actions: $('c-actions'), result: $('d-result'), schema: $('d-schema'),
       schemaBox: $('d-schema-box'), msg: $('d-msg'), noview: $('d-noview'), hud: $('d-hud'), pad: $('d-pad'), setup: $('d-setup'),
     };
+    this.el.tasks.innerHTML = DLT.Tree.TASKS.map((k) => `<button data-v="${k.id}">${k.name}</button>`).join('');
     this.el.cases.innerHTML = DLT.Tree.CASES.map((k) => `<button data-v="${k.id}">${k.name}</button>`).join('');
     this.el.levels.innerHTML = '<button data-v="learn">Learning</button><button data-v="real">Real-life</button>';
     this.el.sizes.innerHTML = [35, 37, 39, 41].map((f) => `<button data-v="${f}">${f} Fr</button>`).join('');
@@ -69,7 +70,7 @@ DLT.Main = {
       if (key === 'kase' || key === 'level') this.newPatient();
       this.save(); this.refresh();
     });
-    chips(this.el.cases, 'kase'); chips(this.el.levels, 'level'); chips(this.el.sizes, 'fr', true); chips(this.el.techs, 'tech');
+    chips(this.el.tasks, 'task'); chips(this.el.cases, 'kase'); chips(this.el.levels, 'level'); chips(this.el.sizes, 'fr', true); chips(this.el.techs, 'tech');
     this.el.actions.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return;
       this.act(b.dataset.a);
@@ -112,6 +113,7 @@ DLT.Main = {
 
   // Build the airway for this patient (and a fresh tube of the chosen size); back to the setup step.
   reset() {
+    if (DLT.OLV) DLT.OLV.reset();
     if (this.tube) { this.tube.dispose(); this.tube = null; }
     if (this.airway) this.airway.dispose();
     const pt = this.pt;
@@ -130,7 +132,7 @@ DLT.Main = {
     this.mode = 'off'; this.scope = null;
     this.phase = 'setup';
     this.st = {};
-    this.el.result.hidden = true;
+    this.el.result.hidden = true; this.placeScore = null;
     this.say('');
     this.refresh();
   },
@@ -146,6 +148,17 @@ DLT.Main = {
       sideTries: 0, everRight: false };
     this.phase = ch.tech === 'blind' ? 'blind' : 'fob';
     this.el.setup.classList.add('locked');
+    if (ch.task === 'olv') {                          // 8c-2: tube already in, checked, cuff sealed
+      const T = this.tube;
+      T.side = 'left'; T.setChain(T.chainFor('left'));
+      T.u = DLT.Tube.CUFF_DIST + DLT.Tube.CUFF_LEN + 3; T.cuffB = Math.ceil(T.need * 2) / 2; T.rebuild();
+      Object.assign(this.st, { cords: true, stylet: false, rotated: true, checkedT: true, checkedB: true });
+      this.phase = 'olv';
+      DLT.OLV.start('olv');
+      this.refresh();
+      return;
+    }
+    if (ch.task === 'bleed') DLT.OLV.start('bleed');
     this.say(ch.tech === 'blind'
       ? 'Laryngoscope in. The DLT is held with its bronchial tip curving ANTERIORLY. Pass the tip through the cords.'
       : 'Laryngoscope in. Pass the bronchial tip just through the cords; then the scope goes down the BRONCHIAL lumen.', 'info');
@@ -188,6 +201,7 @@ DLT.Main = {
       case 'cuffdown': this.cuff(-0.5); break;
       case 'cuff0': this.cuff(-T.cuffB); break;
       case 'finish': this.finish(); return;
+      default: if (DLT.OLV.act(a)) return;       // 8c-2: ventilation, clamps, turning, the end (olv.js)
     }
     this.refresh();
   },
@@ -313,6 +327,7 @@ DLT.Main = {
   frame(dt) {
     const sc = this.scope;
     if (this.phase !== 'setup' && this.phase !== 'done') this.st.t += dt;
+    if (DLT.OLV.on) DLT.OLV.update(dt);
     if (sc) {
       const k = FOB.Input.getCommand(), p = this.padHeld;
       const cmd = {
@@ -349,7 +364,7 @@ DLT.Main = {
       if (this.carinaVisible) { st.seenT += dt; if (st.seenT > 1 && !st.checkedT) { st.checkedT = true; this.refresh(); } }
     } else if (this.mode === 'bronch') {
       st.timeB += dt;
-      if (st.timeB > 1.5 && !st.checkedB && this.phase === 'check') { st.checkedB = true; this.refresh(); }
+      if (st.timeB > 1.5 && !st.checkedB && (this.phase === 'check' || this.phase === 'olv')) { st.checkedB = true; this.refresh(); }
     }
   },
 
@@ -376,15 +391,17 @@ DLT.Main = {
   refresh() {
     const ch = this.choice, pt = this.pt, e = this.el;
     const mark = (el, v) => el.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
-    mark(e.cases, ch.kase); mark(e.levels, ch.level); mark(e.sizes, ch.fr); mark(e.techs, ch.tech);
+    mark(e.tasks, ch.task); mark(e.cases, ch.kase); mark(e.levels, ch.level); mark(e.sizes, ch.fr); mark(e.techs, ch.tech);
     e.setup.classList.toggle('locked', this.phase !== 'setup');
     const kase = DLT.Tree.CASES.find((k) => k.id === ch.kase);
     const real = ch.level === 'real';
     const who = `${pt.sex === 'F' ? 'Woman' : 'Man'}, ${pt.h} cm, ${pt.kg} kg`;
-    e.brief.innerHTML = `<b>${kase.op}</b> · ${who}<p>${kase.desc}</p>`
+    const task = DLT.Tree.TASKS.find((k) => k.id === ch.task);
+    e.brief.innerHTML = `<b>${ch.task === 'bleed' ? 'Massive haemoptysis' : kase.op}</b> · ${who}<p>${ch.task === 'bleed' ? 'Massive haemoptysis (bronchiectasis); intubated in the emergency room, now in theatre for lung separation.' : kase.desc}</p>`
+      + `<p class="d-task">${task.name}: ${task.desc}</p>`
       + `<p class="d-ct">CT: left main bronchus ${pt.lmbD.toFixed(1)} mm wide${real ? '' : `, ${Math.round(pt.lmbLen)} mm long`}.`
       + (real ? '' : ` Usual chart size: <b>${pt.chartFr} Fr</b>; depth formula 12 + height/10 = <b>${pt.formulaCm} cm</b>.`) + '</p>'
-      + (this.phase !== 'setup' ? `<p><b>${ch.fr} Fr</b> left DLT · ${ch.tech === 'blind' ? 'blind' : 'fibreoptic-guided'} · ${real ? 'Real-life' : 'Learning'}</p>` : '');
+      + (this.phase !== 'setup' ? `<p><b>${ch.fr} Fr</b> left DLT${ch.task === 'olv' ? ' (already placed)' : ` · ${ch.tech === 'blind' ? 'blind' : 'fibreoptic-guided'}`} · ${real ? 'Real-life' : 'Learning'}</p>` : '');
     e.schemaBox.hidden = !(ch.level === 'learn' && this.phase !== 'setup') && this.phase !== 'done';
     e.noview.innerHTML = this.phase === 'setup' ? 'Choose the patient, the tube and the technique, then <b>Start</b>.'
       : this.phase === 'blind' ? 'Laryngoscopy — no scope view.<br><small>Place the tube by feel and by the depth at the teeth.</small>'
@@ -414,7 +431,10 @@ DLT.Main = {
       s.push(`<li${done(st.checkedT)}>Tracheal lumen: carina, blue cuff edge just inside the left main bronchus</li>`);
       s.push(`<li${done(T && T.sealed() && !T.classify().hern)}>Bronchial cuff 1–2 mL under vision, no bulge</li>`);
       s.push(`<li${done(st.checkedB)}>Bronchial lumen: the upper / lower lobe split ahead, open</li>`);
-      s.push(`<li${done(ph === 'done')}>Position confirmed → finish</li>`);
+      s.push(`<li${done(ph === 'done' || ph === 'olv')}>Position confirmed → ${ch.task === 'case' ? 'on to the operation' : 'finish'}</li>`);
+      // During / after the operation show only its steps (the placement list is done by then).
+      if (ch.task === 'olv' || (ch.task === 'case' && this.placeScore && (DLT.OLV.on || ph === 'done'))) s = [];
+      if (DLT.OLV.on || (ph === 'done' && ch.task !== 'place')) s.push(...DLT.OLV.steps());
       e(s); return;
     }
     e(s.map((x) => `<li>${x}</li>`));
@@ -429,7 +449,9 @@ DLT.Main = {
       this.el.noview.innerHTML = `Laryngoscopy — no scope view<div class="d-depth">${this.teeth(T.u)} cm</div>`
         + `<small>at the teeth${this.st.rotated ? ' · turned 90° left' : ''}</small>`;
     }
-    el.innerHTML = `Depth at the teeth: <b>${this.teeth(T.u)} cm</b> · ${T.fr} Fr<br>`
+    const O = DLT.OLV;
+    el.innerHTML = (O.on ? `Clamped: <b>${O.clampT ? 'tracheal' : ''}${O.clampT && O.clampB ? ' + ' : ''}${O.clampB ? 'bronchial' : ''}${!O.clampT && !O.clampB ? 'none' : ''}</b><br>` : '')
+      + `Depth at the teeth: <b>${this.teeth(T.u)} cm</b> · ${T.fr} Fr<br>`
       + `Bronchial cuff: <b>${T.cuffB} mL</b>${T.cuffB ? (T.sealed() ? ' (sealed)' : ' (leak)') : ''}<br>`
       + `Scope: ${this.mode === 'off' ? 'out' : this.mode === 'trach' ? 'tracheal lumen' : 'bronchial lumen'} · `
       + `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -442,7 +464,10 @@ DLT.Main = {
     let h = '';
     if (ph === 'setup') h = row(B('start', 'Start &#9654;', { cls: 'c-primary' })) + row(B('newpt', '&#8635; New patient'));
     else if (ph === 'done') h = row(B('again', '&#8634; Same patient again'), B('newpt', 'New patient'));
-    else {
+    else if (ph === 'olv' || (this.choice.task === 'bleed' && ph === 'check')) {
+      h = DLT.OLV.actions(B, row);
+      if (this.choice.task === 'bleed') h += row(B('finish', 'Finish now'));
+    } else {
       if (!st.cords || st.stylet) h += row(B('cords', 'Through the cords', { dis: st.cords }), B('stylet', 'Stylet out', { dis: !st.cords || !st.stylet }));
       const scopeRow = row(B('trach', 'Scope: tracheal', { cls: m === 'trach' ? 'on' : '' }), B('bronch', 'Scope: bronchial', { cls: m === 'bronch' ? 'on' : '' }), B('scopeout', 'Scope out', { dis: m === 'off' }));
       if (ph === 'blind') {
@@ -457,17 +482,50 @@ DLT.Main = {
         h += row(B('out10', '&#9650; Out 1'), B('out5', 'Out 0.5'), B('in5', 'In 0.5'), B('in10', '&#9660; In 1'));
         h += row(B('rotate', '&#8634; Turn left', { dis: st.rotated, title: 'Turn the tube 90° to the left (for re-advancing from the trachea)' }),
           B('rail', '&#10140; Railroad', { dis: m !== 'bronch', title: 'Slide the tube over the scope (scope in the bronchial lumen, ahead of the tube)' }));
-        h += row(B('finish', '&#10004; Position confirmed — finish', { cls: 'c-primary' }));
+        if (this.choice.task !== 'bleed') h += row(B('finish', this.choice.task === 'case' ? '&#10004; Position confirmed — on to the operation &#9654;' : '&#10004; Position confirmed — finish', { cls: 'c-primary' }));
       }
     }
     this.el.actions.innerHTML = h;
   },
 
   // ==== Score =================================================================================================
+  // 8c-2: the whole case / haemoptysis = placement rows + one-lung ventilation rows (olv.js).
   finish() {
-    const T = this.tube, st = this.st, pt = this.pt, pos = T.classify();
+    const task = this.choice.task, T = this.tube, O = DLT.OLV;
+    if (task === 'case' && this.phase === 'check') {        // placement done → on to the operation
+      this.placeScore = this.scorePlacement();
+      this.setMode('off', true);
+      this.phase = 'olv';
+      O.start('case');
+      this.refresh();
+      return;
+    }
+    let rows = [], tips = [], cap = 100, head = '';
+    const pos = T.classify();
+    if (task !== 'olv') {
+      const p = task === 'case' ? this.placeScore : this.scorePlacement();
+      if (task !== 'place') rows.push({ label: 'Placement', points: null });
+      rows.push(...p.rows); tips.push(...p.tips); cap = p.cap; head = p.head;
+    }
+    if (task !== 'place') {
+      const o = O.score();
+      rows.push({ label: task === 'bleed' ? 'Haemoptysis' : 'One-lung ventilation', points: null }, ...o.rows);
+      tips.push(...o.tips); cap = Math.min(cap, o.cap);
+      if (task !== 'bleed' && pos.pos !== 'ideal' && pos.pos !== 'ok') rows.push({ label: `Tube position at the end: ${pos.pos === 'right' ? 'right main bronchus' : pos.pos}`, points: -10 });
+      const total = Math.min(cap, 100 - rows.reduce((a, r) => a - (r.points || 0), 0));
+      const trouble = cap < 100 || total < 75;
+      head = task === 'bleed' ? (O.s.isolatedAt === null ? 'Lungs NOT separated ✖' : trouble ? 'Lungs separated — with problems' : 'Lungs separated ✔')
+        : trouble ? 'Operation over — with problems' : 'Operation over ✔';
+    }
     this.setMode('off', true);
     this.phase = 'done';
+    O.on = false;
+    this.showScore(head, rows, tips, cap, pos);
+  },
+
+  // Placement rows (8c-1).
+  scorePlacement() {
+    const T = this.tube, st = this.st, pt = this.pt, pos = T.classify();
     const rows = [], tips = [];
     const pen = (label, p) => rows.push({ label, points: -p });
     const ok = (label) => rows.push({ label, points: 0 });
@@ -518,19 +576,24 @@ DLT.Main = {
       head = pos.hern ? 'Right depth — but the cuff herniated ✖' : 'Right depth — but the cuff does not seal ✖';
       cap = 80;
     }
-    const lost = rows.reduce((a, r) => a - r.points, 0);
-    const total = Math.max(0, Math.min(cap, 100 - lost));
     if (!tips.length) tips.push('Clean placement: ideal depth, sealed cuff, both lumens checked. Try a harder patient (short left main bronchus, or the small woman) next.');
+    return { rows, tips, cap, head, pos };
+  },
+
+  showScore(head, rows, tips, cap, pos) {
+    const lost = rows.reduce((a, r) => a - (r.points || 0), 0);
+    const total = Math.max(0, Math.min(cap, 100 - lost));
     const grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
     let best = {};
     try { best = JSON.parse(localStorage.getItem('fobDltBest') || '{}'); } catch (e) { /* ignore */ }
-    const key = `${this.choice.kase}-${this.choice.level}`, prev = best[key];
+    const key = `${this.choice.kase}-${this.choice.level}${this.choice.task === 'place' ? '' : '-' + this.choice.task}`, prev = best[key];
     if (prev === undefined || total > prev) { best[key] = total; try { localStorage.setItem('fobDltBest', JSON.stringify(best)); } catch (e) { /* ignore */ } }
     const r = this.el.result;
     r.hidden = false;
     r.innerHTML = `<div class="d-head${cap < 100 ? ' bad' : ''}">${head}</div>`
       + `<div class="d-score"><span>${total}</span><small>${grade}<br>${prev === undefined ? 'First score for this patient type' : total > prev ? `New best! (was ${prev})` : `Your best: ${prev}`}</small></div>`
-      + `<table>${rows.map((x) => `<tr><td>${x.label}</td><td class="${x.points < 0 ? 'neg' : ''}">${x.points < 0 ? x.points : '✔'}</td></tr>`).join('')}</table>`
+      + `<table>${rows.map((x) => (x.points === null ? `<tr class="d-sec"><td colspan="2">${x.label}</td></tr>`
+        : `<tr><td>${x.label}</td><td class="${x.points < 0 ? 'neg' : ''}">${x.points < 0 ? x.points : '✔'}</td></tr>`)).join('')}</table>`
       + `<ul>${tips.map((x) => `<li>${x}</li>`).join('')}</ul>`;
     this.lastScore = { total, rows, tips, pos };
     this.refresh();

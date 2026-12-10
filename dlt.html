@@ -21,6 +21,9 @@
   <div id="labels"></div>
   <div id="d-noview"></div>
   <div id="d-hud"></div>
+  <!-- 8c-2: monitor (saturation, heart rate, ventilator) during one-lung ventilation -->
+  <div id="d-vitals" hidden></div>
+  <div id="d-bloodlens" hidden></div>
   <div id="d-msg"></div>
 
   <!-- Scope buttons (hold) for mouse / touch. Keyboard: arrows, Shift / Ctrl, as in the FOB simulator -->
@@ -37,7 +40,7 @@
   <!-- Top bar -->
   <div id="c-top">
     <a class="c-btn" href="index.html" title="Back to the fiberoptic simulator">&larr; FOB</a>
-    <span class="c-title">&#129729; Double-lumen tube <small>left DLT · placement + checking</small></span>
+    <span class="c-title">&#129729; Double-lumen tube <small>left DLT · placement · one-lung ventilation</small></span>
     <div class="c-group">
       <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
     </div>
@@ -50,6 +53,8 @@
     <div class="c-scroll">
       <div id="d-setup">
         <div class="d-pick">
+          <div class="c-label">Practise</div>
+          <div id="d-tasks" class="c-chips"></div>
           <div class="c-label">Patient</div>
           <div id="d-cases" class="c-chips"></div>
           <div class="c-label">Difficulty</div>
@@ -90,6 +95,7 @@
   <script src="js/fx.js"></script>
   <script src="js/dlt/tree.js"></script>
   <script src="js/dlt/tube.js"></script>
+  <script src="js/dlt/olv.js"></script>
   <script src="js/dlt/main.js"></script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {

@@ -55,16 +55,24 @@ DLT.Tree = {
     { name: 'LLL', bronchus: 'left lower', s: 8 },
   ],
 
+  // ---- What to practise (8c-2) ----
+  TASKS: [
+    { id: 'place', name: 'Placement', desc: 'Place the tube and prove its position.' },
+    { id: 'case', name: 'Whole case', desc: 'Place it, then clamp-and-listen, turn to lateral, one-lung ventilation, a falling saturation, and the end of the operation.' },
+    { id: 'olv', name: 'One-lung ventilation', desc: 'The tube is already in (supine, checked). Clamp-and-listen, turn, one-lung ventilation and its problems.' },
+    { id: 'bleed', name: 'Massive haemoptysis', desc: 'Blood pouring up the airway: place the DLT fast and separate the lungs before the saturation is gone.' },
+  ],
+
   // ---- The patients ----------------------------------------------------------------------------
   // Each Real-life run varies within the type; Learning uses the middle values.
   CASES: [
-    { id: 'std', name: 'Standard adult', op: 'Left lower lobectomy (VATS)',
+    { id: 'std', name: 'Standard adult', op: 'Left lower lobectomy (VATS)', opSide: 'left',
       desc: 'An average adult. Choose the size from sex and height, place a LEFT double-lumen tube and prove its position with the scope.' },
-    { id: 'small', name: 'Small woman', op: 'Right upper lobectomy',
+    { id: 'small', name: 'Small woman', op: 'Right upper lobectomy', opSide: 'right',
       desc: 'Short, slim woman. Her left main bronchus is NARROW — read the CT measurement. A tube that is too big stops early with the cuff over the carina, and forcing it tears the bronchus.' },
-    { id: 'short', name: 'Short left main bronchus', op: 'Oesophagectomy (right thoracotomy)',
+    { id: 'short', name: 'Short left main bronchus', op: 'Oesophagectomy (right thoracotomy) — stays ventilated in ICU', opSide: 'right',
       desc: 'The left upper lobe comes off early: the left main bronchus is only about 3.5 cm long. The safety margin is under 1 cm — a few mm too deep and the left upper lobe is blocked.' },
-    { id: 'tall', name: 'Tall man', op: 'Left upper lobectomy',
+    { id: 'tall', name: 'Tall man', op: 'Left upper lobectomy', opSide: 'left',
       desc: 'A very tall man. The depth formula gives over 31 cm, his bronchi are wide and long. A small tube needs a lot of cuff air.' },
   ],
 

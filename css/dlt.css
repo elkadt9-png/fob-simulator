@@ -65,3 +65,35 @@ body.no-scope #d-pad { display: none; }
   #d-pad button { padding: 6px 2px; font-size: 12px; }
   #d-msg { font-size: 13px; }
 }
+
+/* ---- 8c-2: the monitor + ventilator (top-right of the scope picture; the messages move left to make room) ---- */
+#d-vitals { position: fixed; z-index: 4; right: 10px; top: calc(var(--d-top) + 8px); width: 236px;
+  padding: 7px 10px; border-radius: 10px; background: rgba(4, 10, 14, 0.88); border: 1px solid #23424f;
+  font: 12px/1.45 ui-monospace, Consolas, monospace; color: #cfe7d6; }
+#d-vitals .v-sp { font-size: 14px; color: #7ff0a0; }
+#d-vitals .v-sp b { font-size: 28px; }
+#d-vitals .warn, #d-vitals .v-sp.warn { color: #ffd166; }
+#d-vitals .bad, #d-vitals .v-sp.bad { color: #ff6b6b; }
+#d-vitals .v-vent { margin: 5px 0; padding-top: 5px; border-top: 1px solid #23424f; }
+#d-vitals .v-t { color: #8fb9c9; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+#d-vitals .v-knob { display: flex; align-items: center; gap: 5px; margin: 2px 0; }
+#d-vitals .v-knob span { width: 42px; color: #9fb; }
+#d-vitals .v-knob b { min-width: 34px; text-align: center; color: #fff; }
+#d-vitals .v-knob small { color: #8aa; }
+#d-vitals button { font: inherit; min-width: 26px; padding: 1px 6px; border-radius: 6px; border: 1px solid #3c5a66; background: #12242c; color: #dff; cursor: pointer; }
+#d-vitals button:hover { background: #1d3843; }
+#d-vitals .v-max { margin-top: 3px; width: 100%; }
+#d-vitals .v-kg { font-size: 10.5px; color: #8aa; margin: -1px 0 2px 47px; }
+#d-vitals .v-kg.warn { color: #ffd166; }
+#d-vitals .v-clock { color: #8aa; font-size: 11px; }
+#d-result tr.d-sec td { padding-top: 8px; font-weight: 700; color: #9fd3ff; border-bottom: 1px solid #2a3a44; }
+#d-brief .d-task { color: #ffd9a0; margin-top: 4px; }
+body.d-olv #d-msg { right: 262px; }
+@media (max-width: 700px) { body.d-olv #d-msg { right: 214px; } #d-vitals { width: 200px; font-size: 10.5px; padding: 5px 7px; } #d-vitals .v-sp b { font-size: 20px; } }
+/* Haemoptysis: blood on the lens (opacity set by olv.js). The scope circle is centred in the picture area. */
+#d-bloodlens { position: fixed; z-index: 2; pointer-events: none; border-radius: 50%; transition: opacity 1.5s;
+  background:
+    radial-gradient(ellipse 30% 22% at 22% 78%, rgba(70, 0, 2, 0.95), transparent 70%),
+    radial-gradient(ellipse 18% 26% at 80% 30%, rgba(90, 4, 6, 0.8), transparent 70%),
+    radial-gradient(ellipse 40% 14% at 55% 92%, rgba(60, 0, 0, 0.95), transparent 75%),
+    radial-gradient(circle at 50% 50%, rgba(120, 8, 10, 0.28) 30%, rgba(70, 0, 2, 0.9) 100%); }

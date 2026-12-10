@@ -433,6 +433,47 @@ FOB.QUIZ = {
       answer: 0,
       explain: 'Size charts by sex and height are only a starting point: measure the left main bronchus on the CT when you can. A bronchial limb close to the bronchus width wedges early (too shallow) and forcing it risks bronchial rupture.',
     },
+    // ---------------- One-lung ventilation (8c-2) ----------------
+    {
+      topic: 'Double-lumen tubes',
+      q: 'Left DLT, the LEFT lung is to be collapsed for surgery. Which lumen do you clamp?',
+      options: ['The bronchial lumen (and open its cap, so the left lung can empty)', 'The tracheal lumen',
+        'Both lumens', 'Neither — the surgeon collapses the lung'],
+      answer: 0,
+      explain: 'In a left DLT the bronchial lumen goes to the left lung, the tracheal lumen to the right. Clamp the lumen of the lung you want to collapse, on the tube side of the Y-connector, and open its cap so the air can escape.',
+    },
+    {
+      topic: 'Double-lumen tubes',
+      q: 'The DLT was perfect supine. After turning the patient to the lateral position, what should you do before one-lung ventilation?',
+      options: ['Look again through the tracheal lumen with the scope — the tube often moves when the patient is turned (usually out)',
+        'Nothing — once checked, a DLT does not move', 'Add 2 mL to the bronchial cuff to stop it moving', 'Push the tube in 2 cm as a routine'],
+      answer: 0,
+      explain: 'Moving the head and neck while turning shifts the tube by 1–2 cm or more. A tube that came out puts the cuff over the carina (blocking the ventilated lung); one that went in blocks the left upper lobe. Always re-check with the scope.',
+    },
+    {
+      topic: 'Double-lumen tubes',
+      q: 'Which ventilator settings suit the ventilated lung during one-lung ventilation?',
+      options: ['Tidal volume 4–6 mL/kg PREDICTED body weight, PEEP about 5, plateau under 25 cmH₂O, higher rate',
+        'The same tidal volume as for two lungs (8–10 mL/kg), no PEEP', 'Tidal volume by actual body weight', 'PEEP 15 and the lowest possible rate'],
+      answer: 0,
+      explain: 'One lung now gets the whole tidal volume: big volumes over-stretch it and cause lung injury. Use small volumes by predicted (height-based) weight, modest PEEP, and raise the rate; some extra CO₂ is acceptable.',
+    },
+    {
+      topic: 'Double-lumen tubes',
+      q: 'During one-lung ventilation the SpO₂ falls to 88 %. What is the best FIRST pair of steps?',
+      options: ['FiO₂ 1.0, then check the tube position with the scope', 'Ask the surgeon to finish quickly',
+        'Immediately back to two-lung ventilation as the first step', 'Increase the tidal volume to 10 mL/kg'],
+      answer: 0,
+      explain: 'Raise the oxygen and look: a moved tube is a common, fixable cause. Then recruit the ventilated lung and keep PEEP, then CPAP (oxygen) to the operated lung. Two-lung ventilation is the rescue if the fall is severe or sudden.',
+    },
+    {
+      topic: 'Double-lumen tubes',
+      q: 'Massive haemoptysis from the RIGHT lung. You have a LEFT DLT in the left main bronchus, cuff sealed. What do you clamp?',
+      options: ['The tracheal lumen (it opens towards the bleeding right side; suction through it) — ventilate the left lung through the bronchial lumen',
+        'The bronchial lumen', 'Nothing — ventilate both lungs to keep the saturation up', 'Deflate the bronchial cuff so the blood drains'],
+      answer: 0,
+      explain: 'The goal is to protect the healthy lung. With the bronchial cuff sealing the left main bronchus, the left lung is ventilated alone through the bronchial lumen; the right (bleeding) side is reached by the tracheal lumen — clamp it and suction through it. Keep the DLT until bleeding is controlled (embolisation or surgery).',
+    },
     // ---------------- Rescue ----------------
     {
       topic: 'Rescue',
