@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Airway Nerve Blocks Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#101418">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/cric.css">
+  <link rel="stylesheet" href="css/blocks.css">
+</head>
+<body>
+  <!-- R4b: airway nerve blocks for an awake intubation (js/blocks/*.js).
+       Superior laryngeal + transtracheal on the 3D neck (shared with the cric simulator);
+       glossopharyngeal in a drawn view into the open mouth (js/blocks/mouth.js). -->
+  <div id="app"></div>
+  <canvas id="b-mouth" hidden></canvas>
+
+  <!-- Needle depth gauge -->
+  <div id="b-gauge" hidden>
+    <div class="g-title">Needle</div>
+    <div class="b-bar"><div id="b-g-fill"></div></div>
+    <div id="b-g-val" class="g-val">0 mm</div>
+    <div id="b-g-tip" class="g-state">—</div>
+  </div>
+  <div id="b-msg"></div>
+
+  <!-- Top bar -->
+  <div id="c-top">
+    <a class="c-btn" href="index.html" title="Back to the fiberoptic simulator">&larr; FOB</a>
+    <span class="c-title">&#128137; Airway nerve blocks <small id="b-sub">for an awake intubation</small></span>
+    <div id="b-views" class="c-group">
+      <button data-view="front">Front</button><button data-view="oblique">Angle</button><button data-view="side">Side</button>
+    </div>
+    <div class="c-group">
+      <button id="b-xray" title="See through the skin (X)">&#129659; X-ray</button>
+      <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
+    </div>
+    <a class="c-btn" href="cric.html" title="Cricothyrotomy simulator">&#9986;&#65039; Cric</a>
+  </div>
+
+  <!-- Side panel -->
+  <div id="c-panel">
+    <button id="c-panel-toggle" title="Hide / show this panel">&#9776;</button>
+    <div class="c-scroll">
+      <div id="b-tabs" class="c-tabs">
+        <button data-block="gp" title="Glossopharyngeal nerve block">Glosso&shy;pharyngeal</button><button data-block="sln" title="Superior laryngeal nerve block">Sup. laryngeal</button><button data-block="tt" title="Transtracheal (cricothyroid) injection">Trans&shy;tracheal</button>
+      </div>
+      <div class="c-card c-brief" id="b-brief"></div>
+      <div id="b-equip-box">
+        <div class="c-label" id="b-equip-label">Technique</div>
+        <div id="b-equip" class="c-chips"></div>
+      </div>
+      <div id="b-neckbox">
+        <div class="c-label">Neck</div>
+        <div id="b-necks" class="b-row"></div>
+      </div>
+      <div class="c-label" id="b-feel-label">You feel</div>
+      <div id="b-feel" class="c-feel"><b id="b-feel-name">—</b><span id="b-feel-text">Put your finger on the neck.</span></div>
+      <div class="c-label">Steps</div>
+      <ol id="b-steps" class="c-steps"></ol>
+      <div id="b-result" class="c-card" hidden><b id="b-res-title"></b><p id="b-res-text"></p>
+        <div class="c-row"><button id="b-again">&#8634; Do this block again</button></div></div>
+      <div class="c-label">All blocks</div>
+      <div id="b-summary" class="c-muted"></div>
+      <a id="b-use" class="c-btn b-use" href="index.html">Use these blocks in an awake case &rarr;</a>
+    </div>
+    <!-- Needle controls (keys: &uarr;/&darr; advance / withdraw, Shift+arrows redirect, A aspirate, I inject, O needle out) -->
+    <div id="c-actions">
+      <div class="b-row" id="b-moves">
+        <button id="b-back" title="Withdraw (&darr;)">&#9650; Withdraw</button><button id="b-adv" title="Advance (&uarr;)">&#9660; Advance</button>
+      </div>
+      <div class="b-row">
+        <button id="b-asp" title="Aspirate (A)">&#8635; Aspirate</button><button id="b-inj" title="Inject (I)">&#128137; Inject</button>
+      </div>
+      <div class="b-row">
+        <button id="b-extra" hidden></button><button id="b-out" title="Needle out (O)">&#10006; Needle out</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-hint"><div>&#10227;</div>Turn your phone sideways</div>
+  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
+
+  <!-- Ordinary scripts (double-clicking blocks.html works) -->
+  <script src="js/fx.js"></script>
+  <script src="js/cric/neck.js"></script>
+  <script src="js/cric/body.js"></script>
+  <script src="js/blocks/tissue.js"></script>
+  <script src="js/blocks/mouth.js"></script>
+  <script src="js/blocks/main.js"></script>
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+  <script type="module">
+    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
+      .then((THREE) => { window.THREE = THREE; BLK.Main.start(); })
+      .catch((err) => {
+        console.error(err);
+        document.getElementById('loading').innerHTML = 'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
+      });
+  </script>
+</body>
+</html>

@@ -353,6 +353,45 @@ FOB.QUIZ = {
       answer: 0,
       explain: 'Nebulisation is comfortable but uneven. Most techniques add a targeted method (atomised lidocaine to the tongue base and pharynx) and spray-as-you-go through the scope at the cords — within the total dose limit.',
     },
+    // ---------------- Airway nerve blocks (R4b) ----------------
+    {
+      topic: 'Airway nerve blocks',
+      q: 'Which nerve block abolishes the GAG reflex for an awake intubation?',
+      options: ['Glossopharyngeal nerve block', 'Superior laryngeal nerve block', 'Transtracheal injection', 'Recurrent laryngeal nerve block'],
+      answer: 0,
+      explain: 'The glossopharyngeal nerve supplies the posterior third of the tongue, the tonsillar area and the pharynx (afferent limb of the gag). The superior laryngeal (internal branch) supplies the larynx above the cords; the transtracheal injection covers the cords and trachea.',
+    },
+    {
+      topic: 'Airway nerve blocks',
+      q: 'Superior laryngeal nerve block: which landmark do you walk the needle off?',
+      options: ['The lower border of the greater horn of the hyoid', 'The cricoid cartilage', 'The thyroid notch in the midline', 'The tip of the mastoid'],
+      answer: 0,
+      explain: 'Touch the greater horn of the hyoid (displaced toward the side being blocked), walk off its inferior border and advance 2–3 mm through the thyrohyoid membrane (a give). Aspirate (air = too deep, in the airway; blood = the superior laryngeal artery), then inject 2 mL.',
+    },
+    {
+      topic: 'Airway nerve blocks',
+      q: 'During a glossopharyngeal block you aspirate bright red blood. What is the most likely structure, and what do you do?',
+      options: ['The internal carotid artery — do not inject; withdraw and redirect more superficially',
+        'A tonsillar vein — inject slowly', 'The lingual vein — it is safe to inject', 'Nothing important — continue'],
+      answer: 0,
+      explain: 'The internal carotid lies about 1 cm lateral and behind the tonsillar bed. Even a tiny intra-arterial dose goes straight to the brain and causes an immediate seizure. Stay 2–5 mm submucosal at the base of the anterior pillar, and aspirate every time.',
+    },
+    {
+      topic: 'Airway nerve blocks',
+      q: 'Transtracheal injection: how do you confirm the needle tip is in the airway before injecting?',
+      options: ['Air bubbles freely into the saline-filled syringe on aspiration', 'The patient stops breathing',
+        'Blood is aspirated', 'There is resistance to injection'],
+      answer: 0,
+      explain: 'Through the cricothyroid membrane (a pop), aspirate: free air confirms the lumen. Inject 4 mL of 4 % lidocaine at end-expiration — the cough spreads it onto the cords and down the trachea. A cannula (needle removed) avoids injury during the cough; the back wall is only about 2 cm deep.',
+    },
+    {
+      topic: 'Airway nerve blocks',
+      q: 'After airway blocks plus topical lidocaine, what is the main safety concern in an awake patient?',
+      options: ['The total local anaesthetic dose — and that the numbed larynx can no longer protect against aspiration',
+        'The patient will be unable to breathe on their own', 'The vocal cords will be paralysed', 'There are no concerns once the tube is in'],
+      answer: 0,
+      explain: 'Add up every milligram (blocks, topical, sprays): stay under about 9 mg/kg lean body weight and watch for toxicity. A fully numbed larynx loses its protective reflexes — take care with a full stomach and keep the patient nil by mouth afterwards until sensation returns.',
+    },
     // ---------------- Rescue ----------------
     {
       topic: 'Rescue',

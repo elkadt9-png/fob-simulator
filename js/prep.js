@@ -41,7 +41,18 @@ FOB.Prep = {
   NPA_OD: (id) => id + 2.3,  // nasal airway: outer diameter (mm) from the size (inner diameter)
   TUBES: [['6.0', 8.4], ['6.5', 8.9], ['7.0', 9.6], ['7.5', 10.2]],   // adult tube size, outer diameter (mm)
 
-  choice: { glyco: 'yes', sed: 'light', topical: ['atom'], vaso: 'yes', dil: 'none' },
+  choice: { glyco: 'yes', sed: 'light', topical: ['atom'], vaso: 'yes', dil: 'none', blocks: 'yes' },
+  BLOCKS_LAST: 60,           // R4b: nerve blocks done on the blocks page count for 60 min
+
+  // R4b: the nerve blocks saved by blocks.html (if recent enough), or null.
+  savedBlocks() {
+    try {
+      const b = JSON.parse(localStorage.getItem('fobBlocks') || 'null');
+      if (!b || !b.mg) return null;
+      const min = (Date.now() - b.t) / 60000;
+      return min <= this.BLOCKS_LAST ? { ...b, min: Math.max(0, Math.round(min)) } : null;
+    } catch (e) { return null; }
+  },
 
   init(onPrepare) {
     this.box = document.getElementById('prep-box');
@@ -96,6 +107,8 @@ FOB.Prep = {
     let mg = 0;
     for (const k of ch.topical) if (this.allowed(k) && !(this.menu.age === 'child' && this.TOPICAL[k].adultOnly)) mg += this.topicalMg(k);
     if (this.dilationAllowed() && ch.dil !== 'none') mg += this.GEL_MG;
+    const nb = this.menu.age !== 'child' && ch.blocks === 'yes' ? this.savedBlocks() : null;
+    if (nb) mg += nb.mg;
     return mg;
   },
 
@@ -107,6 +120,8 @@ FOB.Prep = {
       topical: ch.topical.filter((k) => this.allowed(k) && !(child && this.TOPICAL[k].adultOnly)),
       vaso: nasal ? ch.vaso : 'no',
       dil: this.dilationAllowed() ? ch.dil : 'none',
+      // R4b: nerve blocks from the blocks page (adults).
+      blockData: !child && ch.blocks === 'yes' ? this.savedBlocks() : null,
     };
   },
 
@@ -133,6 +148,13 @@ FOB.Prep = {
       left += row('vaso', 'Nose — vasoconstrictor (oxymetazoline / phenylephrine)', [['no', 'Not given'], ['yes', 'Given 10 min before']]);
       if (this.dilationAllowed()) left += row('dil', 'Nose — dilate with lubricated nasal airways (lidocaine gel)', [
         ['none', 'No'], ['67', '6 → 7 mm'], ['678', '6 → 7 → 8 mm']]);
+    }
+    // R4b: nerve blocks (practised / done on the blocks page).
+    if (!child) {
+      const nb = this.savedBlocks();
+      if (nb) left += row('blocks', 'Nerve blocks (from the blocks page)', [['no', 'Don’t use'], ['yes', 'Use them']])
+        + `<div class="p-nb">Done ${nb.min} min ago: ${nb.text} — ${nb.mg} mg</div>`;
+      left += `<a class="p-blocks-link" href="blocks.html">&#128137; ${nb ? 'Redo the' : 'Do the'} airway nerve blocks (glossopharyngeal, superior laryngeal, transtracheal) &rarr;</a>`;
     }
     document.getElementById('p-left').innerHTML = left;
 
@@ -207,11 +229,18 @@ FOB.Prep = {
       if (real) q *= 0.88 + Math.random() * 0.2;      // patchy: not every spray lands where it should
       pr.numb[z] = Math.min(1, q);
     }
+    // R4b: nerve blocks — injected, so not diluted by a wet airway; they add to the topical numbness.
+    if (p.blockData) {
+      const z = p.blockData.zones;
+      for (const k of Object.keys(z)) if (z[k] > 0) pr.numb[k] = 1 - (1 - (pr.numb[k] || 0)) * (1 - Math.min(1, z[k]));
+      pr.mg += p.blockData.mg;
+      log.push(['ok', `Nerve blocks (${p.blockData.text}) — ${p.blockData.mg} mg.`]);
+    }
     const names = { nose: 'nose', pharynx: 'pharynx', larynx: 'larynx', glottis: 'cords', trachea: 'trachea' };
     const numbNow = Object.keys(pr.numb).filter((z) => pr.numb[z] >= this.NUMB_AT).map((z) => names[z]);
     const partly = Object.keys(pr.numb).filter((z) => pr.numb[z] < this.NUMB_AT && pr.numb[z] >= 0.25).map((z) => names[z]);
     const maxMg = 9 * (child ? 12 : 70);
-    if (!p.topical.length && p.dil === 'none') {
+    if (!p.topical.length && p.dil === 'none' && !p.blockData) {
       log.push(['warn', 'No topical anaesthesia — every area must be sprayed through the scope as you go.']);
       tips.push('Topicalise before you start (nebulised, atomised or gargled lidocaine): spray-as-you-go alone means a coughing, gagging patient.');
     } else {

@@ -274,6 +274,9 @@ body.touch #readout {
 .p-line { margin: 4px 0; }
 .p-line.ok { color: #b8f0b8; }
 .p-line.warn { color: #ffcf8a; }
+.p-nb { font-size: 12.5px; color: #aab3ba; margin-top: 4px; }
+.p-blocks-link { display: block; margin: 10px 0 4px; padding: 7px 10px; border-radius: 10px; border: 1px dashed #f2d27a; color: #f7e3a8; text-decoration: none; font-size: 13.5px; }
+.p-blocks-link:hover { background: rgba(242, 210, 122, 0.1); color: #fff; }
 #menu #p-go { flex: 1; background: #2f6a3a; border-color: #9fe39f; font-size: 17px; font-weight: 600; }
 #menu button {
   font-family: inherit;
