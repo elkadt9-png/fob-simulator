@@ -75,6 +75,10 @@ DLT.Main = {
       const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return;
       this.act(b.dataset.a);
     });
+    // The big scope buttons drawn in the view area when the scope is out.
+    this.el.noview.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-a]'); if (b) this.act(b.dataset.a);
+    });
     $('d-panel-toggle').addEventListener('click', () => { document.body.classList.toggle('panel-min'); this.onResize(); });
     FX.init();   // sound + vibration button (fx.js)
     // 8c-3: manual, clinical guide and quiz in the slide-in panel (js/docs.js). Opening it lets go of held buttons;
@@ -415,12 +419,65 @@ DLT.Main = {
     // The front-view drawing gives the answer away: in the challenge it appears only after you have answered.
     const chHide = ch.task === 'fix' && !(DLT.Challenge.cur && DLT.Challenge.cur.dx);
     e.schemaBox.hidden = (!(ch.level === 'learn' && this.phase !== 'setup') || chHide) && this.phase !== 'done';
-    e.noview.innerHTML = this.phase === 'setup' ? 'Choose the patient, the tube and the technique, then <b>Start</b>.'
-      : this.phase === 'blind' ? 'Laryngoscopy — no scope view.<br><small>Place the tube by feel and by the depth at the teeth.</small>'
-      : this.phase === 'done' ? 'Finished — see the score in the panel.'
-      : 'Scope out of the tube.<br><small>Choose a lumen for the scope: tracheal or bronchial.</small>';
+    e.noview.innerHTML = this.noviewHTML();
     this.steps(); this.status(); this.actions();
     this.drawSchema();
+  },
+
+  // Fix 2026-12-10: the view area used to be a dark screen with small grey text whenever the scope was out
+  // (users took it for a broken page). Now it shows a picture and the next thing to press.
+  noviewHTML() {
+    const ph = this.phase, T = this.tube, st = this.st;
+    const big = (a, label, sub) => `<button class="d-nv-btn" data-a="${a}">${label}<small>${sub}</small></button>`;
+    if (ph === 'setup') return '<div class="d-nv-ico">&#129729;</div>Choose the patient, the tube and the technique, then press <b>Start &#9654;</b> in the panel.';
+    if (ph === 'done') return '<div class="d-nv-ico">&#127937;</div>Finished — see the score in the panel.';
+    if (ph === 'blind' && T) {
+      const cm = parseFloat(this.teeth(T.u));
+      const next = !st.cords ? 'Press <b>Through the cords</b>' : st.stylet ? 'Press <b>Stylet out</b>'
+        : !st.rotated ? 'Press <b>Turn 90° left</b>' : 'Advance with <b>In 1 cm / In 0.5</b>, then <b>Tracheal cuff up</b>';
+      return `<div class="d-nv-title">Laryngoscopy — no scope yet</div>${this.blindPic(cm, st.cords, st.rotated)}`
+        + `<div class="d-depth">${st.cords ? cm.toFixed(1) + ' cm' : '—'}</div><small>${st.cords ? 'at the teeth' + (st.rotated ? ' · turned 90° left' : '') : 'tube not yet through the cords'}</small>`
+        + `<div class="d-nv-next">Next: ${next}</div>`;
+    }
+    if (ph === 'fob' && (!st.cords || st.stylet)) {   // fibreoptic route: tube through the cords first
+      return `<div class="d-nv-title">Laryngoscopy — scope not in yet</div>${this.lumenPic()}`
+        + `<div class="d-nv-next">Next: Press <b>${!st.cords ? 'Through the cords' : 'Stylet out'}</b> in the panel, then the scope goes down the bronchial lumen.</div>`;
+    }
+    // Scope out of the tube (fibreoptic route, checks, one-lung ventilation, challenge).
+    return `<div class="d-nv-title">Scope out of the tube</div>${this.lumenPic()}`
+      + '<div class="d-nv-next">Put the scope down one lumen to see inside:</div>'
+      + `<div class="d-nv-row">${big('trach', '&#128301; Tracheal lumen', 'look at the carina and the blue cuff')}${big('bronch', '&#128301; Bronchial lumen', 'look past the tube tip')}</div>`;
+  },
+
+  // Side drawing of the tube at the teeth, with its centimetre marks (outside the mouth = readable).
+  blindPic(cm, through, rotated) {
+    const Y = 92, k = 7;                       // teeth line, pixels per cm
+    let marks = '';
+    for (let c = 10; c <= 36; c++) {
+      const y = Y + (c - (through ? cm : 12)) * k * -1;   // marks above the teeth are outside the patient
+      if (y < 8 || y > 176) continue;
+      const out = y < Y;
+      marks += `<line x1="150" x2="${c % 5 ? 158 : 164}" y1="${y}" y2="${y}" stroke="${out ? '#1d2a33' : '#5d6b75'}" stroke-width="${c % 5 ? 1 : 2}"/>`;
+      if (c % 5 === 0) marks += `<text x="168" y="${y + 4}" font-size="11" fill="${out ? '#e6e8ea' : '#5d6b75'}">${c}</text>`;
+    }
+    const tip = through ? `<text x="210" y="150" font-size="11" fill="#c9a6a0">tip → ${rotated ? 'LEFT' : 'anterior'}</text>` : '';
+    return `<svg class="d-nv-pic" viewBox="0 0 300 196" width="300" height="196" aria-hidden="true">
+      <rect x="0" y="${Y}" width="300" height="104" fill="#3a2a2a" opacity=".55"/>
+      <text x="8" y="${Y + 16}" font-size="11" fill="#c9a6a0">patient (mouth)</text>
+      <rect x="140" y="4" width="22" height="188" rx="6" fill="#dfe8ee" opacity=".92"/>
+      <rect x="140" y="${Y}" width="22" height="100" fill="#3a2a2a" opacity=".55"/>
+      ${marks}
+      <line x1="96" x2="206" y1="${Y}" y2="${Y}" stroke="#f0c36a" stroke-width="3"/>
+      <text x="210" y="${Y + 4}" font-size="12" fill="#f0c36a">teeth</text>${tip}</svg>`;
+  },
+
+  // End-on drawing of the two lumens (where the scope can go).
+  lumenPic() {
+    return `<svg class="d-nv-pic" viewBox="0 0 200 110" width="200" height="110" aria-hidden="true">
+      <ellipse cx="100" cy="55" rx="70" ry="44" fill="#dfe8ee" opacity=".9"/>
+      <path d="M100 17 A36 38 0 0 0 100 93 Z" fill="#20303b"/><path d="M104 17 A36 38 0 0 1 104 93 Z" fill="#1f3a5f"/>
+      <text x="78" y="59" font-size="9" fill="#e6e8ea" text-anchor="middle">tracheal</text>
+      <text x="124" y="59" font-size="9" fill="#cfe2ff" text-anchor="middle">bronchial</text></svg>`;
   },
 
   steps() {
@@ -458,10 +515,7 @@ DLT.Main = {
     const T = this.tube, el = this.el.status;
     if (!T || this.phase === 'setup') { el.innerHTML = ''; return; }
     const t = Math.round(this.st.t);
-    if (this.phase === 'blind' && this.st.cords) {
-      this.el.noview.innerHTML = `Laryngoscopy — no scope view<div class="d-depth">${this.teeth(T.u)} cm</div>`
-        + `<small>at the teeth${this.st.rotated ? ' · turned 90° left' : ''}</small>`;
-    }
+    if (this.phase === 'blind') this.el.noview.innerHTML = this.noviewHTML();
     const O = DLT.OLV;
     el.innerHTML = (O.on ? `Clamped: <b>${O.clampT ? 'tracheal' : ''}${O.clampT && O.clampB ? ' + ' : ''}${O.clampB ? 'bronchial' : ''}${!O.clampT && !O.clampB ? 'none' : ''}</b><br>` : '')
       + `Depth at the teeth: <b>${this.teeth(T.u)} cm</b> · ${T.fr} Fr<br>`
