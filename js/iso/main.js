@@ -12,11 +12,21 @@
 //   6. finish → score.
 // Reuses the FOB scope picture, the DLT page's bronchial tree (js/dlt/tree.js) and patients.
 // Scope keys as in the FOB simulator: ↑/↓ advance/withdraw, ←/→ rotate, Shift/Ctrl tip up/down, L labels.
+// 8e-2: two more devices — the RIGHT double-lumen tube (js/iso/rdlt.js + rtube.js) and a single-lumen tube pushed
+// into one main bronchus (js/iso/slt.js). They are "device controllers": when one is chosen, this file hands
+// it the device-specific parts (cases, buttons, steps, status, checks, score) and keeps the shared parts
+// (3D scene, scope, panel, messages, score card, front-view drawing). The blocker code below stays as it was.
 
 window.ISO = window.ISO || {};
 
 ISO.Main = {
-  choice: { kase: 'left', level: 'real', tech: 'steer' },
+  choice: { kase: 'left', level: 'real', tech: 'steer', dev: 'blocker', fr: 39 },
+  // The device controller in use (null = the bronchial blocker, handled in this file).
+  dev() {
+    const D = { rdlt: ISO.RDLT, slt: ISO.SLT }[this.choice.dev] || null;
+    if (D) D.M = this;
+    return D;
+  },
 
   CASES: [
     { id: 'left', name: 'Left lung', op: 'Left upper lobectomy (VATS)', target: 'left', pt: 'std', ett: 8.0,
@@ -33,7 +43,8 @@ ISO.Main = {
     const $ = (id) => document.getElementById(id);
     $('loading').style.display = 'none';
     try { Object.assign(this.choice, JSON.parse(localStorage.getItem('fobIso') || '{}')); } catch (e) { /* ignore */ }
-    if (!this.CASES.find((k) => k.id === this.choice.kase)) this.choice.kase = 'left';
+    if (!this.dev() && this.choice.dev !== 'blocker') this.choice.dev = 'blocker';
+    if (!this.cases().find((k) => k.id === this.choice.kase)) this.choice.kase = this.cases()[0].id;
     const cfg = FOB.config;
     this.app = $('app');
     const box = () => ({ w: this.app.clientWidth || 1, h: this.app.clientHeight || 1 });
@@ -62,20 +73,27 @@ ISO.Main = {
     this.el = {
       cases: $('d-cases'), levels: $('d-levels'), techs: $('d-techs'), brief: $('d-brief'), steps: $('d-steps'), status: $('d-status'),
       actions: $('c-actions'), result: $('d-result'), schema: $('d-schema'), schemaBox: $('d-schema-box'), msg: $('d-msg'),
-      hud: $('d-hud'), pad: $('d-pad'), setup: $('d-setup'), noview: $('d-noview'),
+      hud: $('d-hud'), pad: $('d-pad'), setup: $('d-setup'), noview: $('d-noview'), devs: $('d-devs'),
+      techLabel: $('d-tech-label'), title: $('i-sub'), schemaLabel: $('d-schema-label'),
     };
-    this.el.cases.innerHTML = this.CASES.map((k) => `<button data-v="${k.id}">${k.name}</button>`).join('');
     this.el.levels.innerHTML = '<button data-v="learn">Learning</button><button data-v="real">Real-life</button>';
-    this.el.techs.innerHTML = '<button data-v="steer">Steerable tip<small>rotate the angled tip toward the bronchus</small></button>'
-      + '<button data-v="loop">Wire loop<small>scope into the bronchus, slide the blocker off it</small></button>';
+    this.buildChips();
     const chips = (el, key) => el.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b || this.phase !== 'setup') return;
-      this.choice[key] = b.dataset.v;
-      if (key !== 'tech') this.newPatient();
+      const b = e.target.closest('button'); if (!b || b.disabled || this.phase !== 'setup') return;
+      const k = b.dataset.k || key;
+      this.choice[k] = k === 'fr' ? Number(b.dataset.v) : b.dataset.v;
+      if (k === 'dev') {                       // new device: its first patient and technique
+        this.choice.kase = this.cases()[0].id;
+        const D = this.dev();
+        this.choice.tech = D ? D.TECHS[0].v : 'steer';
+        this.buildChips();
+      }
+      if (k !== 'tech' && k !== 'fr') this.newPatient();
       this.save(); this.reset();
     });
-    chips(this.el.cases, 'kase'); chips(this.el.levels, 'level'); chips(this.el.techs, 'tech');
+    chips(this.el.devs, 'dev'); chips(this.el.cases, 'kase'); chips(this.el.levels, 'level'); chips(this.el.techs, 'tech');
     this.el.actions.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) this.act(b.dataset.a); });
+    this.el.noview.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) this.act(b.dataset.a); });
     $('d-panel-toggle').addEventListener('click', () => { document.body.classList.toggle('panel-min'); this.onResize(); });
     FX.init();
     this.padHeld = {};
@@ -97,9 +115,31 @@ ISO.Main = {
 
   save() { try { localStorage.setItem('fobIso', JSON.stringify(this.choice)); } catch (e) { /* ignore */ } },
   onResize() { const { w, h } = FOB.ScopeView.size(); this.renderer.setSize(w, h); FOB.ScopeView.resize(this.camera); },
-  kase() { return this.CASES.find((k) => k.id === this.choice.kase); },
+  cases() { const D = this.dev(); return D ? D.CASES : this.CASES; },
+  kase() { return this.cases().find((k) => k.id === this.choice.kase) || this.cases()[0]; },
+
+  // Device / patient / technique chips for the chosen device.
+  buildChips() {
+    const D = this.dev(), e = this.el;
+    e.devs.innerHTML = [['blocker', 'Bronchial blocker'], ['rdlt', 'Right DLT'], ['slt', 'Tube into one bronchus']]
+      .map(([v, n]) => `<button data-v="${v}">${n}</button>`).join('');
+    e.cases.innerHTML = this.cases().map((k) => `<button data-v="${k.id}">${k.name}</button>`).join('');
+    let t;
+    if (!D) t = '<button data-v="steer">Steerable tip<small>rotate the angled tip toward the bronchus</small></button>'
+      + '<button data-v="loop">Wire loop<small>scope into the bronchus, slide the blocker off it</small></button>';
+    else {
+      t = D.TECHS.map((x) => `<button data-k="${x.k}" data-v="${x.v}">${x.html}</button>`).join('');
+      if (D.SIZES) t += '<div class="c-label" style="width:100%">Right DLT size</div>' + D.SIZES.map((f) => `<button data-k="fr" data-v="${f}">${f} Fr</button>`).join('');
+    }
+    e.techs.innerHTML = t;
+    e.techLabel.textContent = !D ? 'Blocker type' : 'Technique';
+    e.title.textContent = !D ? 'bronchial blocker · through a single-lumen tube' : D.sub;
+    e.schemaLabel.textContent = `Where the ${!D ? 'blocker' : 'tube'} is (front view)`;
+  },
 
   newPatient() {
+    const D = this.dev();
+    if (D) { D.newPatient(); return; }
     const k = this.kase(), real = this.choice.level === 'real';
     this.pt = DLT.Tree.patient(k.pt, this.choice.level);
     // Tube tip above the carina (mm): an oral tube ~4 cm, a tracheostomy tube a little closer.
@@ -108,10 +148,18 @@ ISO.Main = {
 
   reset() {
     if (this.blk) { this.blk.dispose(); this.blk = null; }
+    ISO.RDLT.dispose(); ISO.SLT.dispose();
     if (this.airway) this.airway.dispose();
     const pt = this.pt;
     const c = FOB.Anatomy.build({ route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal', level: 'learn' });
     c.bronchi = DLT.Tree.build({ s: pt.s, lmbLen: pt.lmbLen, lmbD: pt.lmbD, rmbLen: pt.rmbLen });
+    if (this.choice.dev === 'rdlt') {
+      // 8e-2: a right DLT's limb sits ~1.5 cm into the bronchus intermedius. The tree's default narrows it fast
+      // (11.5 → 8 mm); here it keeps 12 → 10 mm (man), closer to adult CT values (ASSUMPTION), so size still matters
+      // without making the chart size impossible.
+      const bi = c.bronchi[0].children.find((b) => /intermedius/i.test(b.name));
+      bi.diameter = 12 * pt.s; bi.taper = 10 * pt.s;
+    }
     c.oesophagus = false;
     c.landmarks = DLT.Tree.LANDMARKS.map((l) => ({ ...l }));
     c.label = 'Bronchial blocker';
@@ -129,6 +177,8 @@ ISO.Main = {
 
   // ==== Flow =============================================================================================
   begin() {
+    const D = this.dev();
+    if (D) { D.begin(); this.refresh(); return; }
     const k = this.kase();
     this.blk = ISO.Blocker.create(this.scene, this.airway, { ettU: this.pt.ettU, ettID: k.ett, tech: this.choice.tech });
     this.st = { t: 0, checked: false, seen: 0, blindInflate: false, emptied: false, emptiedLate: false, listened: false,
@@ -141,11 +191,14 @@ ISO.Main = {
   },
 
   act(a) {
-    const B = this.blk, st = this.st;
+    const B = this.blk, st = this.st, D = this.dev();
+    if (a === 'start') { this.begin(); return; }
+    if (a === 'newpt') { this.newPatient(); this.reset(); return; }
+    if (a === 'again') { this.reset(); return; }
+    if (a === 'finish') { if (this.phase === 'place' || this.phase === 'check') this.finish(); return; }
+    if (D) { if (this.phase !== 'setup' && this.phase !== 'done' && D.act(a)) this.refresh(); return; }
+    if (!B) return;
     switch (a) {
-      case 'start': this.begin(); return;
-      case 'newpt': this.newPatient(); this.reset(); return;
-      case 'again': this.reset(); return;
       case 'home': this.scopeHome(); break;
       case 'in10': this.move(10); break;
       case 'in5': this.move(5); break;
@@ -280,14 +333,24 @@ ISO.Main = {
   changed() { this.st.checked = false; this.st.seen = 0; this.st.listened = false; },
 
   scopeHome(quiet) {
-    const a = this.airway, B = this.blk, v = B.tubeView();
+    if (this.dev()) { this.dev().act('home'); return; }
+    this.makeScope(this.blk.tubeView());
+    if (!quiet) this.say('Scope back at the tip of the tube.', 'info');
+  },
+
+  // What the scope can't pass through: the blocker, or the right DLT's limb when looking out of the tracheal lumen.
+  collider() { const D = this.dev(); return D ? D.collider() : this.blk; },
+
+  // Start the scope at view v = { p, T, U }.
+  makeScope(v) {
+    const a = this.airway;
     a.startPoint = v.p; a.startDirection = v.T; a.startUp = v.U;
-    // The scope can't pass through the blocker or its balloon (once, wrap the airway's own limits).
+    // The scope can't pass through the device (once, wrap the airway's own limits).
     if (!a.isoWrapped) {
       const base = a.constrain;
       a.constrain = function (p, r, prev) {
         let hit = base.call(a, p, r, prev);
-        const blk = ISO.Main.blk;
+        const blk = ISO.Main.collider();
         if (blk && blk.push(p, r)) {
           a.constrainLumen(p, r);
           if (prev && blk.push(p.clone(), r)) p.copy(prev);
@@ -299,13 +362,13 @@ ISO.Main = {
     }
     this.scope = FOB.Scope.create(a, this.scopeCfg);
     this.st.wasHit = false;
-    if (!quiet) this.say('Scope back at the tip of the tube.', 'info');
   },
 
   frame(dt) {
     if (FOB.Docs && FOB.Docs.visible) dt = 0;
-    const sc = this.scope, st = this.st;
-    if (this.phase === 'place') { st.t += dt; if (st.occlNow) st.occl += dt; }
+    const sc = this.scope, st = this.st, D = this.dev();
+    if (this.phase === 'place' || this.phase === 'check') { st.t += dt; if (st.occlNow) st.occl += dt; }
+    if (D && D.frame) D.frame(dt);
     if (sc) {
       const k = FOB.Input.getCommand(), p = this.padHeld;
       sc.update(dt, {
@@ -316,32 +379,41 @@ ISO.Main = {
       const hit = sc.wallContact && sc.contactWith === 'wall' && sc.pressure > 0.3;
       if (hit && !st.wasHit) st.hits = (st.hits || 0) + 1;
       st.wasHit = hit;
-      if (this.phase === 'place') this.watch(dt);
+      if (this.phase === 'place' || this.phase === 'check') { this.sight(dt); if (D) D.watch(dt); else this.watch(dt); }
       sc.applyToCamera(this.camera);
       FOB.Labels.update(dt, this.camera);
-      this.hud();
+      this.el.hud.innerHTML = D ? D.hud() : this.hudHTML();
       FOB.ScopeView.render(this.scene, this.camera);
     } else { FOB.Labels.render(null); this.el.hud.innerHTML = ''; }
     this.el.noview.hidden = !!sc;
     this.renderer.domElement.style.visibility = sc ? 'visible' : 'hidden';
     this.tick = (this.tick || 0) + dt;
-    if (this.tick > 0.25) { this.tick = 0; this.status(); if (this.choice.level === 'learn' || this.phase === 'done') this.drawSchema(); }
+    if (this.tick > 0.25) {
+      this.tick = 0; this.status();
+      if (this.choice.level === 'learn' || this.phase === 'done') this.drawSchema();
+      if (D && !sc && this.phase !== 'setup' && this.phase !== 'done') this.el.noview.innerHTML = D.noview();
+    }
   },
 
-  // Looking at the balloon: the carina in view, close, with the blocker in a bronchus, for 1 s.
-  watch(dt) {
-    const st = this.st, sc = this.scope, B = this.blk;
+  // Is the carina in view, close (< 45 mm), in front of the scope? (checked 5× a second)
+  sight(dt) {
+    const sc = this.scope;
     const car = this.airway.landmarks.find((l) => l.name === 'Carina');
     const to = car.p.clone().sub(sc.tip), d = to.length();
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(sc.viewQuat);
     this.sightT = (this.sightT || 0) - dt;
     if (this.sightT <= 0) { this.sightT = 0.2; this.carinaVisible = d < 45 && to.normalize().dot(fwd) > Math.cos(0.75) && this.airway.canSee(sc.tip, car.p); }
+  },
+
+  // Looking at the balloon: the carina in view, close, with the blocker in a bronchus, for 1 s.
+  watch(dt) {
+    const st = this.st, B = this.blk;
     if (this.carinaVisible && B.side && B.ml > 0) { st.seen += dt; if (st.seen > 1 && !st.checked) { st.checked = true; this.refresh(); } }
   },
 
-  hud() {
+  hudHTML() {
     const sc = this.scope, f = Math.round(sc.flexDeg), r = Math.round(sc.rotDeg);
-    this.el.hud.innerHTML = `<b>Scope (through the tube)</b><br>${sc.location}<br>`
+    return `<b>Scope (through the tube)</b><br>${sc.location}<br>`
       + `Tip ${f === 0 ? 'neutral' : Math.abs(f) + '° ' + (f > 0 ? 'up' : 'down')} · rotation ${r === 0 ? '0°' : Math.abs(r) + '° ' + (r > 0 ? 'cw' : 'acw')}<br>`
       + `${(Math.max(0, sc.depth) / 10).toFixed(1)} cm out of the tube`;
   },
@@ -358,10 +430,20 @@ ISO.Main = {
 
   // ==== Panel ===========================================================================================
   refresh() {
-    const ch = this.choice, pt = this.pt, e = this.el, k = this.kase(), real = ch.level === 'real';
+    const ch = this.choice, pt = this.pt, e = this.el, k = this.kase(), real = ch.level === 'real', D = this.dev();
     const mark = (el, v) => el.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
-    mark(e.cases, ch.kase); mark(e.levels, ch.level); mark(e.techs, ch.tech);
+    mark(e.devs, ch.dev); mark(e.cases, ch.kase); mark(e.levels, ch.level);
+    e.techs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(ch[b.dataset.k || 'tech'])));
     e.setup.classList.toggle('locked', this.phase !== 'setup');
+    if (D) {
+      e.brief.innerHTML = `<b>${k.op}</b> · ${pt.sex === 'F' ? 'Woman' : 'Man'}, ${pt.h} cm, ${pt.kg} kg<p>${k.desc}</p><p class="d-ct">${D.brief()}</p>`
+        + (this.phase !== 'setup' ? `<p>${D.line()} · ${real ? 'Real-life' : 'Learning'}</p>` : '');
+      e.schemaBox.hidden = !(ch.level === 'learn' && this.phase !== 'setup') && this.phase !== 'done';
+      e.noview.innerHTML = this.phase === 'setup' ? '<div class="d-nv-ico">&#127880;</div>Choose the device, the patient and the technique, then press <b>Start &#9654;</b> in the panel.'
+        : this.phase === 'done' ? 'Finished — see the score in the panel.' : D.noview();
+      this.steps(); this.status(); this.actions(); this.drawSchema();
+      return;
+    }
     e.brief.innerHTML = `<b>${k.op}</b> · ${pt.sex === 'F' ? 'Woman' : 'Man'}, ${pt.h} cm, ${pt.kg} kg`
       + `<p>${k.desc}</p>`
       + `<p class="d-ct">${k.trach ? 'Tracheostomy tube' : `${k.ett.toFixed(1)} single-lumen tube`}, tip ${Math.round(-pt.ettU / 5) * 0.5} cm above the carina${real ? ' (about)' : ''}.`
@@ -375,6 +457,7 @@ ISO.Main = {
   steps() {
     const st = this.st, B = this.blk, k = this.kase(), ph = this.phase;
     const done = (x) => (x ? ' class="done"' : '');
+    if (this.dev()) { this.el.steps.innerHTML = this.dev().steps().join(''); return; }
     if (ph === 'setup') { this.el.steps.innerHTML = '<li>Choose the patient and the blocker type</li><li>Press Start</li>'; return; }
     const c = B.classify(k.target), inSide = B.side === k.target;
     const s = [
@@ -394,7 +477,13 @@ ISO.Main = {
   },
 
   status() {
-    const B = this.blk, el = this.el.status;
+    const B = this.blk, el = this.el.status, D = this.dev();
+    if (D) {
+      if (!D.T || this.phase === 'setup') { el.innerHTML = ''; return; }
+      const t = Math.round(this.st.t);
+      el.innerHTML = D.status() + `<br>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+      return;
+    }
     if (!B || this.phase === 'setup') { el.innerHTML = ''; return; }
     const t = Math.round(this.st.t), k = this.kase();
     const where = !B.side ? (B.u < B.ettU ? 'inside the tube' : 'in the trachea') : `${B.side} ${B.u > (B.side === 'left' ? B.lmbLen : B.rmbLen) ? 'lobar bronchus' : 'main bronchus'}`;
@@ -412,6 +501,7 @@ ISO.Main = {
     let h = '';
     if (ph === 'setup') h = row(Bt('start', 'Start &#9654;', { cls: 'c-primary' })) + row(Bt('newpt', '&#8635; New patient'));
     else if (ph === 'done') h = row(Bt('again', '&#8634; Same patient again'), Bt('newpt', 'New patient'));
+    else if (this.dev()) h = this.dev().actions(Bt, row);
     else {
       h += '<div class="c-label">Blocker</div>';
       h += row(Bt('out10', '&#9650; Out 1'), Bt('out5', 'Out 0.5'), Bt('in5', 'In 0.5'), Bt('in10', '&#9660; In 1'));
@@ -429,6 +519,8 @@ ISO.Main = {
 
   // ==== Score ===========================================================================================
   finish() {
+    const D = this.dev();
+    if (D) { if (!D.T) return; const r = D.finish(); this.phase = 'done'; this.scope = null; this.showScore(r.head, r.rows, r.tips, r.cap); return; }
     const B = this.blk, st = this.st, k = this.kase(), pt = this.pt;
     const c = B.classify(k.target);
     const rows = [], tips = [];
@@ -485,7 +577,7 @@ ISO.Main = {
     const grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
     let best = {};
     try { best = JSON.parse(localStorage.getItem('fobIsoBest') || '{}'); } catch (e) { /* ignore */ }
-    const key = `blocker-${this.choice.kase}-${this.choice.level}`, prev = best[key];
+    const key = `${this.dev() ? this.dev().id : 'blocker'}-${this.choice.kase}-${this.choice.level}`, prev = best[key];
     if (prev === undefined || total > prev) { best[key] = total; try { localStorage.setItem('fobIsoBest', JSON.stringify(best)); } catch (e) { /* ignore */ } }
     const r = this.el.result;
     r.hidden = false;
@@ -517,7 +609,9 @@ ISO.Main = {
       const d = br.isMain ? 2 * rad(br) : (br.spec ? br.spec.diameter : 10);
       line(pts, (d + (pass ? 0 : 2.4)) * S, pass ? '#1b2228' : '#7f8f9b');
     }
-    if (B && this.phase !== 'setup') {
+    const D = this.dev();
+    if (D && this.phase !== 'setup') D.schema(line, (p, col) => { g.fillStyle = col; g.beginPath(); g.arc(sx(p), sy(p), 3.2, 0, 7); g.fill(); });
+    if (B && !D && this.phase !== 'setup') {
       const T = []; for (let u = B.ettU; u >= B.ettU - 60; u -= 3) T.push(B.at(u).p);
       line(T, B.ettOD * S, 'rgba(226,234,238,0.45)');
       const C = []; for (let u = B.ettU - 20; u <= B.u; u += 1.5) C.push(B.center(u));
@@ -528,6 +622,6 @@ ISO.Main = {
     g.fillStyle = '#c9d2da'; g.font = '11px sans-serif'; g.textAlign = 'center';
     g.fillText('R', 10, 14); g.fillText('L', W - 10, 14);
     g.textAlign = 'left'; g.font = '10px sans-serif';
-    g.fillText('grey = tube · cream = blocker · blue = balloon · yellow = scope', 5, H - 6);
+    g.fillText(D ? D.legend : 'grey = tube · cream = blocker · blue = balloon · yellow = scope', 5, H - 6);
   },
 };
