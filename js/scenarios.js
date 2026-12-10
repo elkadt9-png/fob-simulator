@@ -386,10 +386,14 @@ window.FOB = window.FOB || {};
       },
     },
     {
-      id: 'tumor', name: 'Supraglottic tumour', group: 'Distorted anatomy', ages: ['adult'],
-      desc: 'An irregular mass on the RIGHT aryepiglottic fold and false cord pushes into the inlet '
+      id: 'tumor', name: 'Supraglottic tumour', group: 'Distorted anatomy', ages: ['adult'], levels: true,
+      desc: 'REAL-LIFE: a 64-year-old smoker with a hoarse voice and noisy breathing. An ulcerated, friable mass on one '
+          + 'side of the supraglottis (which side, and how big, changes) fills the inlet and leaves only a SLIT of glottis. '
+          + 'It bleeds at a touch and keeps oozing. Asleep, this airway may close and the mask may fail. A small tube only.',
+      descLearn: 'LEARNING: an irregular mass on the RIGHT aryepiglottic fold and false cord pushes into the inlet '
           + 'and hides part of the glottis. Steer around it without touching it (it bleeds).',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.bulge(['oro2'], PT_RIGHT + 20, 3, 50);
         T.bulge(['epi'], PT_RIGHT + 15, 6, 60);
         T.bulge(['inlet'], PT_RIGHT + 10, 9, 65);
@@ -402,29 +406,107 @@ window.FOB = window.FOB || {};
         Object.assign(c.physio, { obstruction: 0.2, swellOnContact: 0.02, maskable: 0.35, safeApnoea: 300,
                                   cork: { regions: ['Laryngeal', 'False vocal'], add: 0.25 } });
       },
+      real(c, T) {
+        const side = Math.random() < 0.5 ? PT_RIGHT : PT_LEFT, m = side === PT_RIGHT ? 1 : -1, s = c.rand(0.85, 1.25);
+        c.tumSide = side === PT_RIGHT ? 'right' : 'left'; c.tumBig = s > 1.1;
+        T.bulge(['oro2'], side + 20 * m, 3 * s, 50);
+        T.bulge(['epi'], side + 15 * m, 6 * s, 60);
+        T.bulge(['inlet'], side + 10 * m, 9 * s, 65);
+        T.bulge(['vest'], side, 7 * s, 70);
+        T.bulge(['falseCords'], side, 5 * s, 60);
+        T.bulge(['cords', 'glottis'], side, c.rand(2.5, 3.5), 55);          // only a slit of glottis is left
+        T.rough(['epi', 'inlet', 'vest', 'falseCords'], 1.6);
+        T.lesion(T.range('oro2', 'glottis'), TUMOR);
+        c.friable = { re: /^(Epiglottis|Laryngeal|False vocal|Vocal)/, seconds: 0.4, msg: 'The tumour BLEEDS at a touch — an ulcerated, friable surface.' };
+        c.bleedStarts = { where: ['Oropharynx', 'Epiglottis', 'Laryngeal', 'False vocal', 'Vocal'], dripEvery: [3, 6],
+                          msg: 'The tumour keeps oozing — blood pools in the inlet. Suction, and stay off it.' };
+        Object.assign(c.physio, { obstruction: c.rand(0.2, 0.28), swellOnContact: 0.02, stress: 0.6, hrBase: 92,
+                                  maskable: 0.15, safeApnoea: 240,                // asleep: the airway may close, mask fails
+                                  cork: { regions: ['Laryngeal', 'False vocal'], add: 0.3 } });
+        // The narrowed inlet takes a 6.0 (8.4 mm); a 6.5 (8.9 mm) only sometimes.
+        c.tube = { where: 'inlet', limit: c.rand(8.5, 9.0) };
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        const t = [`The tumour was on the ${c.tumSide.toUpperCase()}${c.tumBig ? ' and large' : ''}: the slit of glottis lay to the `
+          + `${c.tumSide === 'right' ? 'left' : 'right'}. Pass on the free side, and never push the scope or tube against the mass.`];
+        t.push(c.awake ? 'Awake fiberoptic intubation was the right plan: the patient keeps breathing and keeps the airway open while you work.'
+          : 'Asleep, a supraglottic tumour can close the airway completely and the mask may fail. Plan awake (fiberoptic or '
+            + 'awake tracheostomy under local), with the front of neck marked and a surgeon in the room.');
+        return t;
+      },
     },
     {
-      id: 'peritonsillar', name: 'Peritonsillar abscess', group: 'Distorted anatomy',
-      desc: 'A tense, red swelling above and beside the RIGHT tonsil pushes the soft palate and uvula across '
+      id: 'peritonsillar', name: 'Peritonsillar abscess', group: 'Distorted anatomy', levels: true,
+      desc: 'REAL-LIFE: quinsy. A tense, red, shiny swelling above one tonsil pushes the swollen uvula across the midline. '
+          + 'TRISMUS: by the mouth there is little room to work. Press on the bulge and it may BURST — pus floods the '
+          + 'pharynx and runs toward the larynx. Which route would you choose?',
+      descLearn: 'LEARNING: a tense, red swelling above and beside the RIGHT tonsil pushes the soft palate and uvula across '
           + 'the midline. The oropharynx is lopsided.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.bulge(['mouthBack'], PT_RIGHT, 3, 50);
         T.bulge(['uvula', 'oro1'], PT_RIGHT, 9, 60);
         T.bulge(['oro2', 'naso2', 'oroN'], PT_RIGHT, 5, 55);
         T.lesion(['mouthBack', 'uvula', 'oro1', 'oro2', 'naso2', 'oroN'], PUS_RED);
         Object.assign(c.physio, { obstruction: 0.1, stress: 0.5, maskable: 0.75, hrBase: 104 });
       },
+      real(c, T) {
+        const side = Math.random() < 0.5 ? PT_RIGHT : PT_LEFT;
+        c.absSide = side === PT_RIGHT ? 'right' : 'left';
+        T.bulge(['mouthBack'], side, 3, 50);
+        T.bulge(['uvula', 'oro1'], side, c.rand(10, 12), 60);
+        T.bulge(['oro2', 'naso2', 'oroN'], side, c.rand(4, 6), 55);
+        T.rough(['uvula', 'oro1'], 0.4);
+        T.lesion(['mouthBack', 'uvula', 'oro1', 'oro2', 'naso2', 'oroN'], PUS_RED);
+        T.tint(['uvula'], PALE_EDEMA, 0.3);                                   // swollen uvula
+        if (!c.nasal) { T.size(['lips'], 0.4, 0.45); T.size(['mouth'], 0.6, 0.55); c.trismus = true; }   // ~15–20 mm opening
+        c.rupture = { re: /^(Soft palate|Oropharynx)/, chance: 1 / 3, msg: 'The abscess BURST.',
+                      where: ['Oral', 'Soft palate', 'Oropharynx', 'Epiglottis', 'Laryngeal'] };
+        Object.assign(c.physio, { obstruction: 0.12, stress: 0.6, maskable: 0.7, hrBase: c.age === 'child' ? 140 : 108,
+                                  safeApnoea: c.age === 'child' ? 90 : 300 });
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        return [`The abscess was on the ${c.absSide.toUpperCase()}. ` + (c.trismus
+          ? 'Trismus limits the oral route (no room for a bite block or intubating airway, and the abscess is right in the way); '
+            + 'the NASAL route goes above and behind it. Trismus from pain often does NOT go away after induction — it may be mechanical.'
+          : 'The nasal route avoided the trismus and passed above the abscess — a good choice. Stay in the midline of the nasopharynx.'),
+          'Do not press on the bulge: a burst abscess floods the pharynx with pus. Have two suctions ready and consider draining it under local first.'];
+      },
     },
     {
-      id: 'retropharyngeal', name: 'Retropharyngeal abscess', group: 'Distorted anatomy',
-      desc: 'The posterior pharyngeal wall bulges forward, narrowing the pharynx from behind and '
+      id: 'retropharyngeal', name: 'Retropharyngeal abscess', group: 'Distorted anatomy', levels: true,
+      desc: 'REAL-LIFE: fever, a stiff neck, drooling. The posterior pharyngeal wall bulges forward and pushes the view onto '
+          + 'the epiglottis. The scope must slide past without touching the bulge — a firm press may BURST it and pus runs '
+          + 'straight into the larynx. By the nose, the scope (and tube) run right along it.',
+      descLearn: 'LEARNING: the posterior pharyngeal wall bulges forward, narrowing the pharynx from behind and '
           + 'pushing the view toward the epiglottis. Do not rupture it.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.bulge(['naso2', 'oroN', 'oro1'], POST, 7, 80);
         T.bulge(['oro2'], POST, 9, 85);
         T.bulge(['epi'], POST, 6, 80);
         T.lesion(['naso2', 'oroN', 'oro1', 'oro2', 'epi'], PUS_RED);
         Object.assign(c.physio, { obstruction: 0.18, stress: 0.5, maskable: 0.6, hrBase: 112 });
+      },
+      real(c, T) {
+        const big = c.rand(8, 10);
+        T.bulge(['naso2', 'oroN', 'oro1'], POST + c.rand(-15, 15), big * 0.85, 80);
+        T.bulge(['oro2'], POST, big, 85);
+        T.bulge(['epi'], POST, big * 0.65, 80);
+        T.rough(['naso2', 'oroN', 'oro1', 'oro2'], 0.4);
+        T.lesion(['naso2', 'oroN', 'oro1', 'oro2', 'epi'], PUS_RED);
+        c.rupture = { re: /^(Nasopharynx|Oropharynx|Epiglottis)/, chance: c.nasal ? 0.5 : 1 / 3, msg: 'The retropharyngeal abscess BURST.',
+                      where: ['Nasopharynx', 'Oropharynx', 'Epiglottis', 'Laryngeal', 'False vocal'] };
+        const child = c.age === 'child';
+        Object.assign(c.physio, { obstruction: 0.2, stress: 0.6, maskable: 0.55, hrBase: child ? 145 : 112, safeApnoea: child ? 90 : 240 });
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        return [(c.nasal ? 'By the nose the scope and the tube slide along the posterior wall — right over the abscess (a burst was more likely). '
+          : 'The oral route kept the scope off the posterior wall better than the nose would have. ')
+          + 'Stay anterior, under the epiglottis, and never push against the bulge. Most common in young children; a CT shows how big it is.'];
       },
     },
     {
@@ -476,10 +558,14 @@ window.FOB = window.FOB || {};
       },
     },
     {
-      id: 'radiation', name: 'Post-radiation neck', group: 'Distorted anatomy', ages: ['adult'],
-      desc: 'After head & neck radiotherapy: pale, stiff, scarred tissue; a thick, flattened epiglottis; '
+      id: 'radiation', name: 'Post-radiation neck', group: 'Distorted anatomy', ages: ['adult'], levels: true,
+      desc: 'REAL-LIFE: years after radiotherapy for a throat cancer. Woody, pale, fixed tissue: a jaw thrust moves NOTHING '
+          + 'and the mask seals badly. The thin mucosa tears and oozes at a touch. The larynx is lopsided, and in some '
+          + 'patients the glottis is scarred narrow — then only a small tube passes.',
+      descLearn: 'LEARNING: after head & neck radiotherapy: pale, stiff, scarred tissue; a thick, flattened epiglottis; '
           + 'lopsided, narrowed larynx. Landmarks look less familiar.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         const all = T.range(c.nasal ? 'naso2' : 'oro1', 'sub2');
         T.tint(all, PALE_RAD, 0.55);
         T.lesion(all, PALE_RAD);
@@ -488,6 +574,32 @@ window.FOB = window.FOB || {};
         T.bulge(['vest', 'falseCords'], PT_LEFT, 2.5, 60);
         Object.assign(c.epiglottis, { thickness: 4, cup: 1, color: 0xf0d2c8 });
         Object.assign(c.physio, { obstruction: 0.08, maskable: 0.55 });   // stiff tissue: mask seal / jaw thrust hard
+      },
+      real(c, T) {
+        const all = T.range(c.nasal ? 'naso2' : 'oro1', 'sub2');
+        T.tint(all, PALE_RAD, 0.65);
+        T.lesion(all, PALE_RAD);
+        T.rough(['oro2', 'epi', 'inlet', 'vest'], 0.9);
+        T.size(['oro1', 'oro2', 'oroN'], 0.85, 0.85);
+        T.size(['inlet', 'vest', 'falseCords'], 0.75, 0.75);
+        const side = Math.random() < 0.5 ? PT_RIGHT : PT_LEFT;
+        T.bulge(['vest', 'falseCords'], side, c.rand(2.5, 3.5), 60);          // lopsided, scarred larynx
+        T.bulge(['epi', 'inlet'], side, c.rand(1.5, 2.5), 50);
+        c.scarred = Math.random() < 1 / 3;
+        if (c.scarred) { T.size(['cords', 'glottis'], 0.7, 0.75); c.tube = { where: 'inlet', limit: c.rand(8.5, 9.0) }; }
+        Object.assign(c.epiglottis, { thickness: 4.5 * c.k, cup: 0.8, color: 0xf0d2c8 });
+        c.jawEffect = 0;                                                    // fibrosed: the jaw thrust does nothing
+        c.friable = { re: /^(Oropharynx|Epiglottis|Laryngeal|False vocal|Vocal)/, seconds: 1.0, msg: 'The thin irradiated mucosa tears and BLEEDS.' };
+        c.bleedStarts = { where: ['Oropharynx', 'Epiglottis', 'Laryngeal', 'False vocal'], dripEvery: [5, 9], fogReturn: 0.1,
+                          msg: 'It keeps oozing — irradiated tissue heals and stops bleeding poorly.' };
+        Object.assign(c.physio, { obstruction: 0.1, maskable: 0.3, safeApnoea: 240, hrBase: 80 });
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        return ['After radiotherapy the tissue is fibrosed: jaw thrust, mask seal and laryngoscopy all fail more often, and the mucosa '
+          + 'bleeds at a touch. Awake fiberoptic intubation is often the plan — and front of neck may be hard too (woody, scarred neck).',
+          c.scarred ? 'This glottis was scarred narrow: only a 6.0 tube passed. Choose a small tube before you start.'
+                    : 'This glottis was not scarred — but check the tube size on the scope view before railroading.'];
       },
     },
 

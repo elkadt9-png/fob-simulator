@@ -148,13 +148,20 @@ FOB.Session = {
       tips.push('The scope went into the oesophagus: it lies straight behind the larynx, so a tip pointing DOWN or straight '
         + 'slides into it. Pale folds, no rings, a lumen that closes around the tip = oesophagus. Flex UP under the epiglottis to reach the glottis.');
     }
+    // R3b batch 3b: an abscess burst by the scope (lesion.js).
+    const pRup = FOB.Lesion.ruptured ? 10 : 0;
+    if (c.rupture) {
+      rows.push({ label: FOB.Lesion.ruptured ? 'Abscess RUPTURED' : `Abscess intact${FOB.Lesion.presses ? ' (pressed ' + FOB.Lesion.presses + '×)' : ''}`, points: -pRup });
+      if (FOB.Lesion.ruptured) tips.push('The abscess burst under the scope: pus floods the pharynx and can be aspirated. Keep the tip well away from the bulge, '
+        + 'never push against it, and have suction and a head-down position ready.');
+    }
     // Railroading the tube (tubestep.js).
     const tb = FOB.TubeStep.rows();
     rows.push(...tb.rows); tips.push(...tb.tips);
     // Case teaching notes (scenarios.js, R3b), e.g. which side was worse, or what the diagnosis really was.
     if (c.scenario.tips) tips.push(...c.scenario.tips(c));
 
-    let total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose - pSat - pMask - tb.points - Math.min(12, oe * 4));
+    let total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose - pSat - pMask - tb.points - Math.min(12, oe * 4) - pRup);
     let grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
     let head = 'Carina reached ✔';
     if (this.outcome === 'arrest') {

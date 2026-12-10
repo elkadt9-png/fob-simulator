@@ -38,29 +38,58 @@ FOB.Effects = {
   },
 
   setCase(c, scene) {
-    this.fluid = c.fluid;
-    this.kind = c.fluid;   // what is on the lens: 'blood' / 'secretions' / 'pus' / 'mucus'
     this.c = c;
-    this.dripEvery = c.dripEvery || this.DRIP_EVERY;
-    this.fogReturn = c.fogReturn || this.FOG_RETURN_PER_SEC;
+    this.scene = scene;
+    this.base();
     this.smearMul = c.smearMul || 1;
     this.suctionMul = c.suctionMul || 1;
     this.restart();
     this.level = 0;
     this.fogClear = 0;
     this.scheduleDrip();
-    if (c.fluid === 'blood') scene.fog = new THREE.Fog(0x2a0302, 25 * c.k, 140 * c.k);
-    else if (c.fluid === 'secretions') scene.fog = new THREE.Fog(0x1a1712, 35 * c.k, 180 * c.k);
+    this.drawSmear();
+    this.render(false);
+  },
+
+  // The case's own fluid (c.fluid), drip rate and haze — also what restart() goes back to after start().
+  base() {
+    const c = this.c;
+    this.fluid = c.fluid;
+    this.kind = c.fluid;   // what is on the lens: 'blood' / 'secretions' / 'pus' / 'mucus'
+    this.dripEvery = c.dripEvery || this.DRIP_EVERY;
+    this.fogReturn = c.fogReturn || this.FOG_RETURN_PER_SEC;
+    this.setFog(c.fluid);
+    this.started = false;
+  },
+
+  setFog(kind) {
+    const c = this.c, scene = this.scene;
+    if (!scene) return;
+    if (kind === 'blood') scene.fog = new THREE.Fog(0x2a0302, 25 * c.k, 140 * c.k);
+    else if (kind === 'secretions' || kind === 'pus') scene.fog = new THREE.Fog(kind === 'pus' ? 0x2a2410 : 0x1a1712, 35 * c.k, 180 * c.k);
     else scene.fog = null;
     this.fog = scene.fog;
     this.fogBase = scene.fog ? [scene.fog.near, scene.fog.far] : null;
-    this.drawSmear();
-    this.render(false);
+  },
+
+  // R3b batch 3b: a fluid that STARTS during the case — a friable tumour that was touched starts to bleed, an
+  // abscess that ruptured keeps draining pus. opts: { where: region starts, dripEvery: [a, b], fogReturn }.
+  start(kind, opts = {}) {
+    this.fluid = kind;
+    this.where = opts.where || null;
+    this.dripEvery = opts.dripEvery || this.DRIP_EVERY;
+    this.fogReturn = opts.fogReturn || this.FOG_RETURN_PER_SEC;
+    this.setFog(kind);
+    this.fogClear = 0;
+    this.started = true;
+    this.scheduleDrip();
+    document.body.classList.add('fluid');
   },
 
   // Start / reset of a case: clean lens, channel open, fluid back where it started.
   restart() {
     const c = this.c || {};
+    if (this.started) { this.base(); document.body.classList.toggle('fluid', !!c.fluid); }   // undo start()
     this.level = 0; this.fogClear = 0;
     this.where = c.fluidWhere || null;      // region starts where the fluid is (null = everywhere)
     this.suctioning = false;

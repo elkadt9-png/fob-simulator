@@ -74,6 +74,7 @@ FOB.Main = {
       document.body.classList.toggle('flush', !!c.flush);
       FOB.Awake.setCase(c, airway);
       FOB.Contact.reset(c);
+      FOB.Lesion.setCase(c);
       FOB.Labels.setCase(airway, c);
       FOB.Session.setCase(c);
       FOB.Monitor.setCase(c);
@@ -81,7 +82,7 @@ FOB.Main = {
       FOB.debug = { scene, camera, airway, scope, renderer, loadCase, kase: c }; // for the browser console (F12)
     };
 
-    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.restart(); FOB.Debris.reset(); FOB.Jaw.reset(); FOB.Contact.reset(); FOB.Session.reset(); FOB.Monitor.restart(); FOB.Awake.spasm = 0; } };
+    const reset = () => { if (scope) { FOB.Touch.cancelLever(); scope.reset(); FOB.Effects.restart(); FOB.Debris.reset(); FOB.Jaw.reset(); FOB.Contact.reset(); FOB.Lesion.reset(); FOB.Session.reset(); FOB.Monitor.restart(); FOB.Awake.spasm = 0; } };
     // Nothing may stay "pressed" across the menu: the operator starts every case hands-off.
     const releaseAll = () => { FOB.Input.clear(); FOB.Touch.releaseAll(); FOB.Main.mouseSuction = false; };
     FOB.Main.releaseAll = releaseAll;   // (the end screen uses it too)
@@ -158,6 +159,7 @@ FOB.Main = {
         FX.suction(!!cmd.suction);                 // hiss + gurgle while suction is held (fx.js)
         FOB.Awake.update(dt, scope);
         FOB.Contact.update(dt, scope);
+        FOB.Lesion.update(dt, scope);
         FOB.Session.update(dt, scope);
         FOB.Monitor.update(dt, scope);
         FOB.Hud.update(scope);
