@@ -1,12 +1,15 @@
 // tubestep.js — R3: RAILROADING THE TUBE over the scope, after the carina is reached, for scenarios that
-// set c.tube = { tight: narrowest tracheal width in mm, at: station id }.
+// set c.tube = { where: 'trachea' | 'inlet' | 'cricoid', tight: narrowest tracheal width in mm (goitre) OR
+// limit: the largest outer diameter that passes (mm), kink: true if a standard tube can be squashed later }.
+// Children get small cuffed tubes (R3b); the age-based size for the 2-year-old in this simulator is 4.0 cuffed.
 //
 //   1. Choose a tube. (Outer diameters are ASSUMPTIONS: a standard tube ≈ internal diameter + 2.6 mm;
 //      a reinforced tube is thicker walled and does not kink or get squashed.)
 //   2. Advance it. At the glottis the bevel often catches on the right arytenoid → rotate the tube 90°
 //      anticlockwise and advance again.
-//   3. At the narrowing the tube passes only if its outer diameter ≤ the narrowest width + 2.8 mm (the soft,
-//      compressed trachea gives a little). Too big → it stops there; forcing it tears the mucosa.
+//   3. At the narrowing the tube passes only if its outer diameter ≤ the limit (goitre: the narrowest width
+//    + 2.8 mm — the soft, compressed trachea gives a little). Too big → it stops there; forcing it tears the
+//    mucosa. The narrowing is the swollen laryngeal INLET (epiglottitis), the CRICOID ring (croup) or the TRACHEA.
 // The result goes into the score (session.js).
 
 window.FOB = window.FOB || {};
@@ -18,13 +21,19 @@ FOB.TubeStep = {
     { id: 's70', name: '7.0 standard', od: 9.6 },
     { id: 's75', name: '7.5 standard', od: 10.2 },
   ],
+  // Child: cuffed tubes (outer diameters are ASSUMPTIONS, close to common paediatric cuffed tubes).
+  TUBES_CHILD: [
+    { id: 'c30', name: '3.0 cuffed', od: 4.3 },
+    { id: 'c35', name: '3.5 cuffed', od: 5.0 },
+    { id: 'c40', name: '4.0 cuffed (size for age)', od: 5.6 },
+    { id: 'c45', name: '4.5 cuffed', od: 6.3 },
+  ],
   GIVE: 2.8,           // mm the compressed trachea stretches around a tube (the 6.0 always fits the tightest case)
   CATCH_CHANCE: 0.7,   // the bevel catches at the glottis if the tube is not rotated
 
   init() {
     const $ = (id) => document.getElementById(id);
     this.el = $('tube'); this.msgEl = $('tb-msg'); this.listEl = $('tb-tubes');
-    this.listEl.innerHTML = this.TUBES.map((t) => `<button data-id="${t.id}">${t.name}<small>outer ${t.od} mm</small></button>`).join('');
     this.listEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this.choose(b.dataset.id); });
     $('tb-advance').addEventListener('click', () => this.advance());
     $('tb-rotate').addEventListener('click', () => this.rotate());
@@ -34,6 +43,8 @@ FOB.TubeStep = {
   // Open the step; done() is called when the tube is in.
   open(c, done) {
     this.c = c; this.done = done;
+    this.list = c.age === 'child' ? this.TUBES_CHILD : this.TUBES;
+    this.listEl.innerHTML = this.list.map((t) => `<button data-id="${t.id}">${t.name}<small>outer ${t.od} mm</small></button>`).join('');
     this.tube = null; this.stage = 0; this.rotated = false; this.catches = 0; this.stops = 0; this.forced = 0;
     this.tries = []; this.blockedHere = false;
     this.say('The scope is at the carina. Choose a tube, then railroad it over the scope.');
@@ -43,7 +54,7 @@ FOB.TubeStep = {
   },
 
   choose(id) {
-    this.tube = this.TUBES.find((t) => t.id === id);
+    this.tube = this.list.find((t) => t.id === id);
     this.stage = 0; this.rotated = false; this.blockedHere = false;
     this.tries.push(this.tube.name);
     this.say(`${this.tube.name} loaded on the scope. Advance it.`);
@@ -66,28 +77,41 @@ FOB.TubeStep = {
         FX.bump && FX.bump(0.4);
         return;
       }
+      // Swollen inlet (epiglottitis): the narrowing is right here, at the glottis.
+      if (this.where() === 'inlet' && !this.fits()) { this.blocked(); return; }
       this.stage = 1;
-      this.say(`Through the cords ✔ … advancing down the trachea${this.c.tube.tight < 8 ? ' toward the narrowing' : ''}.`);
+      this.blockedHere = false;
+      this.say(this.where() === 'trachea' ? `Through the cords ✔ … advancing down the trachea${this.limit() < 10.8 ? ' toward the narrowing' : ''}.`
+        : this.where() === 'cricoid' ? 'Through the cords ✔ … now the swollen cricoid ring, just below them.'
+        : 'Through the swollen inlet and the cords ✔ … advancing down the trachea.');
       return;
     }
-    const passes = t.od <= this.c.tube.tight + this.GIVE;
-    if (!passes) {
-      if (this.blockedHere) {
-        this.forced++;
-        FOB.Contact.injuries++;
-        this.say('You forced it: the mucosa tears and bleeds. Withdraw and choose a SMALLER tube.');
-        FX.squish && FX.squish();
-      } else {
-        this.stops++; this.blockedHere = true;
-        this.say(`The tube stops about ${Math.round(5 + Math.random() * 3)} cm below the cords — at the narrowing. Don't force it.`);
-        FX.bump && FX.bump(0.6);
-      }
-      return;
-    }
+    if (this.where() !== 'inlet' && !this.fits()) { this.blocked(); return; }
     FX.success && FX.success();
-    this.result = { tube: t, kinkRisk: !t.reinforced && this.c.tube.tight < 8 };
-    this.say(`${t.name} past the narrowing, tip 3 cm above the carina ✔`);
+    this.result = { tube: t, kinkRisk: !!this.c.tube.kink && !t.reinforced };
+    this.say(`${t.name} ${this.where() === 'inlet' ? 'in' : 'past the narrowing'}, tip 3 cm above the carina ✔`);
     setTimeout(() => this.close(), 1300);
+  },
+
+  where() { return this.c.tube.where || 'trachea'; },
+  limit() { return this.c.tube.limit != null ? this.c.tube.limit : this.c.tube.tight + this.GIVE; },
+  fits() { return this.tube.od <= this.limit(); },
+
+  // The tube is too big for the narrowing: it stops; pushing again = forcing it.
+  blocked() {
+    if (this.blockedHere) {
+      this.forced++;
+      FOB.Contact.injuries++;
+      this.say('You forced it: the mucosa tears and bleeds. Withdraw and choose a SMALLER tube.');
+      FX.squish && FX.squish();
+      return;
+    }
+    this.stops++; this.blockedHere = true;
+    const w = this.where();
+    this.say(w === 'inlet' ? 'The tube hangs up on the swollen arytenoids and aryepiglottic folds — it won\'t enter the larynx. Don\'t force it.'
+      : w === 'cricoid' ? 'Tight just below the cords — the tube won\'t pass the swollen cricoid ring. Don\'t force it.'
+      : `The tube stops about ${Math.round(5 + Math.random() * 3)} cm below the cords — at the narrowing. Don't force it.`);
+    FX.bump && FX.bump(0.6);
   },
 
   close() {
@@ -101,14 +125,20 @@ FOB.TubeStep = {
     const rows = [], tips = [];
     const pWrong = Math.min(15, this.stops * 5 + this.forced * 10);
     rows.push({ label: `Tube: ${this.result.tube.name}${this.tries.length > 1 ? ` (tried ${this.tries.join(', ')})` : ''}`, points: -pWrong });
-    if (this.stops) tips.push('The tube stopped at the narrowing: measure the tightest part (CT) before you start and choose the tube for it — a small reinforced tube.');
-    if (this.forced) tips.push('Never force a tube past a tracheal narrowing — it tears the mucosa and can lose the airway completely.');
+    const w = this.where();
+    if (this.stops) tips.push(w === 'inlet' ? 'The tube hung up on the swollen supraglottis: in epiglottitis load a tube ½–1 size smaller than usual (adult 6.0–6.5) from the start.'
+      : w === 'cricoid' ? 'The tube would not pass the swollen cricoid ring: in croup choose ½–1 size smaller than the size for age, and check there is a leak.'
+      : 'The tube stopped at the narrowing: measure the tightest part (CT) before you start and choose the tube for it — a small reinforced tube.');
+    if (this.forced) tips.push(w === 'trachea' ? 'Never force a tube past a tracheal narrowing — it tears the mucosa and can lose the airway completely.'
+      : 'Never force a tube through swollen tissue — it tears it, it bleeds, and the swelling gets worse (and later causes stenosis).');
     const pCatch = Math.min(6, this.catches * 3);
     rows.push({ label: `Tube caught at the glottis: ${this.catches}×`, points: -pCatch });
     if (this.catches) tips.push('Rotate the tube 90° anticlockwise BEFORE advancing it through the cords: the bevel then slides past the right arytenoid.');
     let pKink = 0;
-    if (this.result.kinkRisk) { pKink = 5; tips.push('A standard tube got through, but a goitre can squash or kink it later — a reinforced tube is safer.'); }
-    rows.push({ label: 'Tube type for a compressed trachea', points: -pKink });
+    if (this.c.tube.kink) {
+      if (this.result.kinkRisk) { pKink = 5; tips.push('A standard tube got through, but a goitre can squash or kink it later — a reinforced tube is safer.'); }
+      rows.push({ label: 'Tube type for a compressed trachea', points: -pKink });
+    }
     return { rows, tips, points: pWrong + pCatch + pKink };
   },
 

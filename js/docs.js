@@ -1,6 +1,6 @@
 // docs.js — the reading pages (user manual, anatomy guide) inside the simulator.
 //
-// Pages: user manual, anatomy guide, difficult airway algorithm (ASA / DAS).
+// Pages: user manual, anatomy guide, difficult airway algorithm (ASA / DAS), quiz (R3b).
 // Side icons (computer: a strip on the right edge; phone: small buttons under Menu/Reset) and
 // the two big buttons in the start menu open a panel that slides in from the right and shows
 // the page. The simulator is PAUSED while the panel is open (main.js checks Docs.visible),
@@ -17,6 +17,7 @@ FOB.Docs = {
     manual:  { file: 'manual.html',  title: '&#128214; User manual' },
     anatomy: { file: 'anatomy.html', title: '&#129729; Anatomy guide' },
     algorithm: { file: 'algorithm.html', title: '&#129517; Airway algorithm' },
+    quiz:      { file: 'quiz.html',      title: '&#10067; Quiz' },
   },
   visible: false,
   page: null,

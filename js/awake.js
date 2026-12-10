@@ -117,6 +117,11 @@ FOB.Awake = {
       if (scope.wallContact || passedCords) this.reflex(z.reflex, z.zone);
     }
     this.lastZone = z ? z.zone : null;
+    // R3b: suction in an irritable, unnumbed larynx (epiglottitis) sets off the reflex too.
+    const ph0 = this.c.physio || {};
+    if (ph0.suctionIrritates && FOB.Effects.suctioning && inside && z && z.zone !== 'nose' && !this.isNumb(z.zone) && this.cooldown <= 0) {
+      this.reflex(z.reflex, z.zone);
+    }
 
     // R3: laryngospasm holds the cords shut; an anxious patient moves now and then.
     const ph = this.c.physio || {};

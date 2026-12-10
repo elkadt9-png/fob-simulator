@@ -28,6 +28,9 @@
 // Difficulty levels (R3): scenarios with  levels: true  are offered as "Real-life" (default: as hard
 // as the real thing, varying a little each run — c.rand(a, b)) or "Learning" (milder). c.level says
 // which. descLearn = the menu text for the learning version. c.physio / c.tube: see anatomy.js.
+// tips(c) (optional) = extra teaching notes for the end screen.
+// c.fluid = 'blood' / 'secretions' / 'pus'; c.fluidWhere = region starts where it is (default: everywhere);
+// c.dripEvery = [a, b] s between drips (effects.js).
 //
 //   Angles on the screen: 0 = right, 90 = up, 180 = left, 270 = down. Below the mouth:
 //   up = ANTERIOR, down = POSTERIOR, left = patient RIGHT, right = patient LEFT.
@@ -43,7 +46,7 @@ window.FOB = window.FOB || {};
 
   const PALE_EDEMA = 0xf0c4bc, CHERRY = 0xb52a26, PALE_RAD = 0xf2ddd6;
   const TUMOR = 0xe6cfa8, PUS_RED = 0xc4453f, BOGGY = 0x9c3c52, POLYP = 0xd9d2c8;
-  const BLOOD = 0x5e0d0b, MUCUS = 0xf1ead2;
+  const BLOOD = 0x5e0d0b, MUCUS = 0xf1ead2, PUS = 0xe3cf86;
 
   const LIST = [
     // ------------------------------------------------------------------------ Normal
@@ -116,10 +119,16 @@ window.FOB = window.FOB || {};
       },
     },
     {
-      id: 'epiglottitis', name: 'Epiglottitis / supraglottitis', group: 'Swelling',
-      desc: 'Infection of the epiglottis and aryepiglottic folds: a big, round, cherry-red epiglottis '
-          + 'hides the inlet. Get under its tip gently; the arytenoids are swollen too. Avoid wall contact.',
+      id: 'epiglottitis', name: 'Epiglottitis / supraglottitis', group: 'Swelling', levels: true,
+      desc: 'REAL-LIFE: bacterial supraglottitis — fever, drooling, sitting forward, muffled voice. A huge, '
+          + 'cherry-red, curled epiglottis lies back on the posterior wall; one aryepiglottic fold is far worse '
+          + 'than the other, so the inlet is lopsided and the glottis is off the midline. How bad it is varies '
+          + 'every time. Saliva pools and coats the lens — but suction irritates. Every touch swells it more, and '
+          + 'touching the unnumbed larynx can close it off (laryngospasm). The swollen inlet takes a smaller tube.',
+      descLearn: 'LEARNING: infection of the epiglottis and aryepiglottic folds: a big, round, cherry-red '
+          + 'epiglottis hides the inlet. Get under its tip gently; the arytenoids are swollen too. Avoid wall contact.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.size(['epi', 'inlet'], 0.65, 0.6);
         T.bulge(['vest', 'falseCords'], POST, 2.5, 70);
         T.tint(['epi', 'inlet', 'vest', 'falseCords'], CHERRY, 0.5);
@@ -131,12 +140,66 @@ window.FOB = window.FOB || {};
                                   cork: { regions: ['Epiglottis', 'Laryngeal'], add: 0.2 },
                                   safeApnoea: c.age === 'child' ? 90 : 240, maskable: 0.4 });
       },
+      // Real-life: severity 0 (mild) … 1 (near-closed), random each run. The worse aryepiglottic fold (random
+      // side) pushes the inlet and glottis 2–3.5 mm toward the other side. The cords themselves are only a little
+      // swollen (they still narrow on expiration in the awake patient — awake.js).
+      real(c, T) {
+        const sev = c.rand(0, 1);
+        const right = Math.random() < 0.5;                      // the worse fold is on the patient's RIGHT?
+        c.worseSide = right ? 'right' : 'left';
+        const worse = right ? PT_RIGHT : PT_LEFT, other = right ? PT_LEFT : PT_RIGHT;
+        T.size(['oro2'], 0.85, 0.85);
+        T.size(['epi'], 0.62 - 0.08 * sev, 0.5 - 0.06 * sev);   // the epiglottis fills the space
+        T.size(['inlet'], 0.56 - 0.06 * sev, 0.52);
+        T.size(['vest', 'falseCords'], 0.56, 0.62);
+        T.bulge(['inlet', 'vest', 'falseCords'], POST, 3 + sev, 70);              // swollen arytenoids
+        T.bulge(['inlet', 'vest'], worse + (right ? 25 : -25), 4 + 2 * sev, 45);  // the worse fold
+        T.bulge(['inlet', 'vest'], other + (right ? -25 : 25), 1.5, 40);
+        T.rough(['epi', 'inlet', 'vest', 'falseCords'], 0.3);
+        const dx = (right ? -1 : 1) * (2 + 1.5 * sev);          // pushed toward the other side (X: patient left = −)
+        T.move(['vest', 'falseCords', 'cords', 'glottis'], dx, 0, 0);
+        T.rotate(['vest', 'falseCords', 'cords', 'glottis'], (right ? 1 : -1) * (6 + 6 * sev));
+        T.size(['cords', 'glottis'], 0.8 - 0.07 * sev, 0.88);
+        const red = T.range('oro2', 'falseCords');
+        T.tint(red, CHERRY, 0.55);
+        T.lesion(red, CHERRY);
+        // Huge, thick, curled (omega) epiglottis lying back toward the posterior wall: get under its tip.
+        const sp = c.epiglottis.spine, lean = c.rand(5.5, 7.5) * c.k;
+        sp[1][2] -= lean * 0.25; sp[2][2] -= lean * 0.65; sp[3][2] -= lean;
+        Object.assign(c.epiglottis, { thickness: (7 + sev) * c.k, maxHalfWidth: c.epiglottis.maxHalfWidth * 1.2,
+                                      cup: c.epiglottis.cup * 1.5, color: 0xb3302b });
+        c.fluid = 'secretions';                                 // can't swallow: saliva pools above the cords (effects.js)
+        c.fluidWhere = ['Oral', 'Soft palate', 'Nasopharynx', 'Oropharynx', 'Epiglottis', 'Laryngeal', 'False vocal'];
+        Object.assign(c.physio, {
+          obstruction: c.rand(0.24, 0.3) + 0.08 * sev,         // inspiratory stridor at rest
+          swellOnContact: 0.04, spasm: true, stress: 0.8, hrBase: 118,   // febrile, frightened
+          cork: { regions: ['Epiglottis', 'Laryngeal', 'False vocal'], add: 0.3 },
+          safeApnoea: c.age === 'child' ? 75 : 200, maskable: 0.3,
+          suctionIrritates: true,                               // suction in the unnumbed larynx → cough / spasm
+        });
+        // The swollen inlet only takes a smaller tube: adult 6.0–6.5 (7.0 catches), child 3.5 cuffed (4.0 catches).
+        c.tube = { where: 'inlet', limit: c.age === 'child' ? c.rand(5.0, 5.5) : c.rand(8.9, 9.4) };
+      },
+      // Teaching notes for the end screen (session.js).
+      tips(c) {
+        if (c.level !== 'real') return [];
+        return [`This patient's worse aryepiglottic fold was on the ${c.worseSide.toUpperCase()}, so the inlet and glottis `
+          + `were pushed to the ${c.worseSide === 'right' ? 'left' : 'right'}. Epiglottitis: keep them sitting up, don't `
+          + 'lie them flat, don\'t upset them; scope awake (or gas induction in a child) with the front-of-neck kit open '
+          + 'and an ENT surgeon scrubbed. Choose a tube half to one size smaller.'];
+      },
     },
     {
-      id: 'croup', name: 'Croup (subglottic swelling)', group: 'Swelling', ages: ['child'],
-      desc: 'Viral laryngotracheobronchitis: red, swollen subglottis just below the cords ("steeple sign"). '
-          + 'The cords look normal — the narrowing is below them, at the cricoid.',
+      id: 'croup', name: 'Croup (subglottic swelling)', group: 'Swelling', ages: ['child'], levels: true,
+      desc: 'REAL-LIFE: a 2-year-old with barking cough and stridor, worse when crying. The cords look normal — '
+          + 'the narrowing is just below them, at the cricoid ring, the narrowest part of a child\'s airway. '
+          + 'How tight varies: sometimes the 2.8 mm scope barely fits. Every hit swells it more, and the scope in '
+          + 'the ring almost blocks the airway. Not every "croup" is croup — look at what lies below the ring. '
+          + 'The tube must be smaller than the size for age.',
+      descLearn: 'LEARNING: viral laryngotracheobronchitis: red, swollen subglottis just below the cords '
+          + '("steeple sign"). The cords look normal — the narrowing is below them, at the cricoid.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.size(['sub1'], 0.6, 0.6);
         T.size(['sub2'], 0.75, 0.75);
         T.tint(['glottis', 'sub1', 'sub2', 'tr1'], CHERRY, 0.4);
@@ -144,6 +207,51 @@ window.FOB = window.FOB || {};
         // The scope fills the swollen cricoid ring — the narrowest part of a child's airway.
         Object.assign(c.physio, { obstruction: 0.18, swellOnContact: 0.03, spasm: true, stress: 0.6, hrBase: 140,
                                   cork: { regions: ['Subglottis (swollen)'], add: 0.35 }, safeApnoea: 100, maskable: 0.75 });
+      },
+      // Real-life: the cricoid ring is 3.2–3.9 mm across (normal ~6.5 mm; scope 2.8 mm). 1 run in 4 is really
+      // BACTERIAL TRACHEITIS: thick pus and loose membranes on the tracheal wall below the ring, which keep coming
+      // back after suction. The child is toxic (fast heart rate) and does not get better with nebulised adrenaline.
+      real(c, T) {
+        const ring = c.rand(3.2, 3.9), f = ring / 6.5;
+        c.ringMm = ring;
+        T.size(['sub1'], f, f);
+        T.size(['sub2'], f * 1.35, f * 1.35);
+        T.rough(['sub1', 'sub2'], 0.12);
+        T.tint(['glottis', 'sub1', 'sub2', 'tr1'], CHERRY, 0.45);
+        T.region(['sub1', 'sub2'], 'Subglottis (swollen)');
+        c.tracheitis = Math.random() < 0.25;
+        Object.assign(c.physio, {
+          obstruction: c.rand(0.2, 0.28), swellOnContact: 0.04, spasm: true, stress: 0.8, hrBase: 145,
+          cork: { regions: ['Subglottis (swollen)'], add: 0.4 },
+          safeApnoea: 80, maskable: 0.7,                        // a mask with CPAP still helps in croup
+        });
+        if (c.tracheitis) {
+          T.rough(['tr1', 'tr2'], 0.8);
+          T.bulge(['sub2', 'tr1'], 60, 2, 35);                   // membranes hanging off the wall
+          T.bulge(['tr1', 'tr2'], 250, 2.4, 50);
+          T.bulge(['tr1', 'tr2'], 150, 1.6, 30);
+          T.lesion(['sub2', 'tr1', 'tr2'], PUS);
+          T.tint(['sub2', 'tr1', 'tr2'], PUS, 0.45);
+          c.fluid = 'pus';                                      // only below the ring (effects.js)
+          c.fluidWhere = ['Subglottis', 'Trachea', 'Carina', 'Right main', 'Left main'];
+          c.dripEvery = [2, 5];                                 // the pus keeps coming back
+          Object.assign(c.physio, { obstruction: c.rand(0.28, 0.34), hrBase: 165, maskable: 0.55 });
+        }
+        // Tube: OD ≤ ring + 1.5 mm (the oedema compresses a little; the cricoid ring itself doesn't stretch).
+        // Age-based cuffed size 4.0 never fits; 3.5 fits about half the runs; 3.0 always.
+        c.tube = { where: 'cricoid', limit: ring + 1.5 };
+      },
+      tips(c) {
+        if (c.level !== 'real') return [];
+        const t = [`The cricoid ring was ${c.ringMm.toFixed(1)} mm across (normal about 6.5 mm). A tube ½–1 size smaller `
+          + 'than the size for age, with a leak, protects the swollen ring; a tight tube causes post-extubation stridor and stenosis.'];
+        t.push(c.tracheitis
+          ? 'This was BACTERIAL TRACHEITIS, not viral croup: pus and loose membranes in the trachea that kept coming back. '
+            + 'Clues: toxic, high fever, fast heart rate, no response to adrenaline. It needs intubation, repeated suction '
+            + '(the membranes can block the tube), antibiotics and PICU.'
+          : 'This was viral croup: the trachea below the ring was clean. Most croup never needs a tube — steroids and '
+            + 'nebulised adrenaline first. If the trachea is full of pus, think bacterial tracheitis.');
+        return t;
       },
     },
 
@@ -243,7 +351,7 @@ window.FOB = window.FOB || {};
         T.size(['tr1'], 0.5, 1);
         T.size(['tr2'], 0.75, 1);
         T.region(['sub2', 'tr1', 'tr2'], 'Trachea (compressed by goitre)');
-        c.tube = { tight: 9.5, at: 'tr1' };
+        c.tube = { tight: 9.5, at: 'tr1', where: 'trachea', kink: true };
         Object.assign(c.physio, { obstruction: 0.05, cork: { regions: ['Trachea (compressed'], add: 0.12 } });
       },
       // Real-life: random side; larynx shifted 4–7 mm and rotated; S-shaped trachea squeezed side to side,
@@ -267,7 +375,7 @@ window.FOB = window.FOB || {};
         T.insert('tr2', { id: 'trL', at: [to * 2, -96, -20.2], region: 'Trachea', section: { dShape: [19, 18, -7] }, tissue: 'trachea' });
         T.size(['trL'], 0.78, 1);
         T.region(['sub2', 'tr1', 'trM', 'tr2'], 'Trachea (compressed by goitre)');
-        c.tube = { tight, at: 'tr2' };
+        c.tube = { tight, at: 'tr2', where: 'trachea', kink: true };
         Object.assign(c.physio, {
           obstruction: 0.1,                       // mild stridor lying flat
           cork: { regions: ['Trachea (compressed'], add: 0.32 },  // the scope fills the slit

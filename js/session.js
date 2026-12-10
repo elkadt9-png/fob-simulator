@@ -143,6 +143,8 @@ FOB.Session = {
     // Railroading the tube (tubestep.js).
     const tb = FOB.TubeStep.rows();
     rows.push(...tb.rows); tips.push(...tb.tips);
+    // Case teaching notes (scenarios.js, R3b), e.g. which side was worse, or what the diagnosis really was.
+    if (c.scenario.tips) tips.push(...c.scenario.tips(c));
 
     let total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose - pSat - pMask - tb.points);
     let grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';

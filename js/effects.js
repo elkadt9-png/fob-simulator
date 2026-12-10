@@ -1,6 +1,7 @@
 // effects.js — blood and secretions on the scope lens, and suction.
 //
-// Only active in the "Blood in the airway" and "Thick secretions" scenarios.
+// Active in the "Blood in the airway" and "Thick secretions" scenarios, and where a scenario sets c.fluid
+// (R3b: saliva in epiglottitis; pus only below the ring in bacterial tracheitis — c.fluidWhere, c.dripEvery).
 //   - The lens gets smeared when the tip touches the wall, and now and then by a drip.
 //   - A smeared lens = blurred, coloured view (drawn as a see-through layer on top of the 3D view).
 //   - Holding SUCTION (S key, or the Suction button on touch screens) clears it.
@@ -34,7 +35,10 @@ FOB.Effects = {
 
   setCase(c, scene) {
     this.fluid = c.fluid;
-    this.kind = c.fluid;   // what is on the lens: 'blood' / 'secretions' / 'mucus'
+    this.kind = c.fluid;   // what is on the lens: 'blood' / 'secretions' / 'pus' / 'mucus'
+    this.where = c.fluidWhere || null;      // region starts where the fluid is (null = everywhere)
+    this.dripEvery = c.dripEvery || this.DRIP_EVERY;
+    this.suctioning = false;
     this.level = 0;
     this.fogClear = 0;
     this.scheduleDrip();
@@ -48,7 +52,7 @@ FOB.Effects = {
   },
 
   scheduleDrip() {
-    const [a, b] = this.DRIP_EVERY;
+    const [a, b] = this.dripEvery || this.DRIP_EVERY;
     this.nextDrip = a + Math.random() * (b - a);
   },
 
@@ -56,7 +60,9 @@ FOB.Effects = {
   update(dt, scope, suction) {
     if (!this.fluid && this.level <= 0) { this.render(suction); return; }
     const before = this.level;
-    const inside = scope.insertionDepth !== null;
+    this.suctioning = !!suction;
+    const loc = scope.location || '';
+    const inside = scope.insertionDepth !== null && (!this.where || this.where.some((r) => loc.startsWith(r)));
     if (inside && scope.wallContact && this.fluid) this.level += this.SMEAR_PER_SEC_ON_WALL * dt;
     if (inside && this.fluid) {
       this.nextDrip -= dt;
@@ -103,7 +109,7 @@ FOB.Effects = {
     const g = cv.getContext('2d');
     g.clearRect(0, 0, w, h);
     const blood = (this.kind || this.fluid) === 'blood'; // otherwise mucus (secretions, or a cough)
-    const base = blood ? [110, 8, 6] : [235, 230, 205];
+    const base = blood ? [110, 8, 6] : (this.kind || this.fluid) === 'pus' ? [222, 200, 120] : [235, 230, 205];
     // A soft overall film, then blobs.
     g.fillStyle = `rgba(${base.join(',')},${blood ? 0.35 : 0.25})`;
     g.fillRect(0, 0, w, h);

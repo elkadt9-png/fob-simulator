@@ -5,7 +5,7 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v27';
+const CACHE = 'fob-sim-v28';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
@@ -20,7 +20,7 @@ const FILES = [
   './us-manual.html', './us-anatomy.html', './us-quiz.html', './js/us/quiz-data.js',
   './img/us/above-3d.jpg', './img/us/above.jpg', './img/us/cords-3d.jpg', './img/us/cords.jpg', './img/us/obese.jpg', './img/us/oeso-3d.jpg', './img/us/oeso.jpg', './img/us/pearls-3d.jpg', './img/us/pearls.jpg', './img/us/taca-a.jpg', './img/us/taca-c.jpg', './img/us/taca-t.jpg', './img/us/trachea-3d.jpg', './img/us/trachea.jpg', './img/us/tube-before.jpg', './img/us/tube-oeso.jpg', './img/us/vessels-3d.jpg', './img/us/vessels.jpg',
   './js/menu.js', './js/main.js',
-  './manual.html', './anatomy.html', './css/pages.css',
+  './manual.html', './anatomy.html', './quiz.html', './js/quiz-data.js', './css/pages.css',
   './img/manual/screen-computer.jpg', './img/manual/screen-phone.jpg',
   './img/anatomy/oral-1-mouth.jpg', './img/anatomy/oral-2-uvula.jpg', './img/anatomy/oral-3-epiglottis.jpg',
   './img/anatomy/oral-4-larynx.jpg', './img/anatomy/oral-5-cords.jpg', './img/anatomy/oral-6-trachea.jpg',

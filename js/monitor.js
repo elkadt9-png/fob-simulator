@@ -71,7 +71,7 @@ FOB.Monitor = {
     const c = this.c, ph = c.physio, started = FOB.Session.started && !FOB.Session.done;
     // Swelling: every new wall hit in the swollen area (pharynx / larynx) makes it worse.
     const hits = FOB.Contact.contacts;
-    if (hits > this.lastContacts && ph.swellOnContact && /^(Oropharynx|Soft palate|Epiglottis|Laryngeal|False vocal|Vocal)/.test(scope.location || '')) {
+    if (hits > this.lastContacts && ph.swellOnContact && /^(Oropharynx|Soft palate|Epiglottis|Laryngeal|False vocal|Vocal|Subglottis \(swollen)/.test(scope.location || '')) {
       this.swell = Math.min(0.3, this.swell + ph.swellOnContact * (hits - this.lastContacts));
     }
     this.lastContacts = hits;
@@ -120,7 +120,8 @@ FOB.Monitor = {
     if (this.c.awake || this.ended || FOB.Menu.visible || FOB.Session.visible) return;
     this.attempts++;
     const ph = this.c.physio;
-    const reach = 60 + (this.P_PREOX - 60) * ph.maskable;
+    // R3b: swelling from wall hits makes the mask worse too (up to half as good at the most swelling).
+    const reach = 60 + (this.P_PREOX - 60) * ph.maskable * (1 - this.swell / 0.6);
     this.P = Math.max(this.P, reach);
     FOB.Session.time += this.MASK_TIME;
     FX.click && FX.click();
