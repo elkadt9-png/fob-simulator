@@ -40,9 +40,13 @@
   <!-- Top bar -->
   <div id="c-top">
     <a class="c-btn" href="index.html" title="Back to the fiberoptic simulator">&larr; FOB</a>
-    <span class="c-title">&#129729; Double-lumen tube <small>left DLT · placement · one-lung ventilation</small></span>
+    <span class="c-title">&#129729; Double-lumen tube <small>left DLT · placement · one-lung ventilation · challenge</small></span>
     <div class="c-group">
       <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
+    </div>
+    <!-- 8c-3: reading pages in the slide-in panel (js/docs.js, shared with the other simulators) -->
+    <div id="d-docs" class="c-group">
+      <button data-doc="dlt-manual" title="User manual">&#128214;<span> Manual</span></button><button data-doc="dlt-guide" title="Clinical guide: indications, sizes, reading the scope pictures, one-lung ventilation">&#128216;<span> Guide</span></button><button data-doc="dlt-quiz" title="Test yourself">&#10067;<span> Quiz</span></button>
     </div>
     <a class="c-btn" href="blocks.html" title="Airway nerve blocks">&#128137; Blocks</a>
   </div>
@@ -80,6 +84,21 @@
     <div id="c-actions"></div>
   </div>
 
+  <!-- Slide-in panel with a reading page (js/docs.js) -->
+  <div id="docs">
+    <div id="docs-dim"></div>
+    <div id="docs-panel">
+      <div id="docs-head">
+        <button type="button" class="docs-tab" data-doc="dlt-manual">&#128214; Manual</button>
+        <button type="button" class="docs-tab" data-doc="dlt-guide">&#128216; Guide</button>
+        <button type="button" class="docs-tab" data-doc="dlt-quiz">&#10067; Quiz</button>
+        <button type="button" id="docs-size" title="Full screen / half screen">&#10530; Full screen</button>
+        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
+      </div>
+      <iframe id="docs-frame" title="Reading page"></iframe>
+    </div>
+  </div>
+
   <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
 
   <!-- Ordinary scripts (double-clicking dlt.html works) -->
@@ -93,9 +112,11 @@
   <script src="js/scopeview.js"></script>
   <script src="js/labels.js"></script>
   <script src="js/fx.js"></script>
+  <script src="js/docs.js"></script>
   <script src="js/dlt/tree.js"></script>
   <script src="js/dlt/tube.js"></script>
   <script src="js/dlt/olv.js"></script>
+  <script src="js/dlt/challenge.js"></script>
   <script src="js/dlt/main.js"></script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {

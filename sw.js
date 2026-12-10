@@ -5,7 +5,7 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v36';
+const CACHE = 'fob-sim-v37';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
@@ -18,6 +18,8 @@ const FILES = [
   './img/cric/obese-skin.jpg', './img/cric/side-male.jpg', './img/cric/side-obese.jpg',
   './blocks.html', './css/blocks.css', './js/blocks/tissue.js', './js/blocks/mouth.js', './js/blocks/main.js',
   './dlt.html', './css/dlt.css', './js/dlt/tree.js', './js/dlt/tube.js', './js/dlt/olv.js', './js/dlt/main.js',
+  './js/dlt/challenge.js', './js/dlt/quiz-data.js', './dlt-manual.html', './dlt-guide.html', './dlt-quiz.html',
+  './img/dlt/t-ideal.jpg', './img/dlt/b-ideal.jpg', './img/dlt/t-deep.jpg', './img/dlt/b-deep.jpg', './img/dlt/t-shallow.jpg', './img/dlt/t-hern.jpg', './img/dlt/t-right.jpg', './img/dlt/b-right.jpg', './img/dlt/b-trachea.jpg', './img/dlt/t-leak.jpg',
   './us-airway.html', './css/us.css', './js/us/engine.js', './js/us/airway-tissue.js', './js/us/find.js', './js/us/tubecheck.js', './js/us/main.js',
   './us-manual.html', './us-anatomy.html', './us-quiz.html', './js/us/quiz-data.js',
   './img/us/above-3d.jpg', './img/us/above.jpg', './img/us/cords-3d.jpg', './img/us/cords.jpg', './img/us/obese.jpg', './img/us/oeso-3d.jpg', './img/us/oeso.jpg', './img/us/pearls-3d.jpg', './img/us/pearls.jpg', './img/us/taca-a.jpg', './img/us/taca-c.jpg', './img/us/taca-t.jpg', './img/us/trachea-3d.jpg', './img/us/trachea.jpg', './img/us/tube-before.jpg', './img/us/tube-oeso.jpg', './img/us/vessels-3d.jpg', './img/us/vessels.jpg',

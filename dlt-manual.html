@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>User Manual — Double-Lumen Tube Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">User Manual</span>
+    <a class="btn" href="dlt-guide.html">Clinical guide</a>
+    <a class="btn" href="dlt-quiz.html">Quiz</a>
+    <a class="btn go" href="dlt.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Double-Lumen Tube Simulator</h1>
+    <p class="lead">Place a left double-lumen tube, prove where it is with the scope, run one-lung ventilation through an operation,
+      separate the lungs in a massive haemoptysis — and test yourself in the Challenge.</p>
+
+    <div class="toc">
+      <a href="#quick">Quick start</a>
+      <a href="#screen">The screen</a>
+      <a href="#controls">Controls</a>
+      <a href="#modes">What to practise</a>
+      <a href="#place">Placement</a>
+      <a href="#check">Checking</a>
+      <a href="#olv">The operation</a>
+      <a href="#bleed">Haemoptysis</a>
+      <a href="#challenge">Challenge</a>
+      <a href="#score">Scoring</a>
+      <a href="#help">Tips &amp; problems</a>
+    </div>
+
+    <h2 id="quick">Quick start</h2>
+    <ol class="steps">
+      <li>Open <b>dlt.html</b> (the <b>DLT</b> button in the fiberoptic simulator's top bar).</li>
+      <li>Choose <b>Placement</b>, the <b>Standard adult</b> and <b>Learning</b>. Read the patient card: it gives the CT width of the left main bronchus,
+        the usual chart size and the depth formula.</li>
+      <li>Pick a size and <b>Fibreoptic-guided</b>, press <b>Start</b> and follow the steps list in the panel.</li>
+      <li>When you are happy, press <b>Position confirmed</b> and read the score and tips. Then try Real-life, the harder patients, and the <b>Challenge</b>.</li>
+    </ol>
+
+    <h2 id="screen">The screen</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Top bar</b></td><td><b>&larr; FOB</b> back to the fiberoptic simulator. &#128276; sound on / off. &#128214; &#128216; &#10067; open this manual,
+        the clinical guide and the quiz beside the simulator (it pauses while they are open). <b>Blocks</b> opens the airway nerve blocks page.</td></tr>
+      <tr><td><b>Panel (left)</b></td><td>What to practise, patient, difficulty, the patient card, tube size and technique; then the <b>steps</b>, the
+        <b>status</b> (depth at the teeth, cuff volume, where the scope is, time) and the buttons. &#9776; folds it away.</td></tr>
+      <tr><td><b>Scope picture</b></td><td>The round bronchoscope view through the lumen you chose. Front of the patient at the top, so the patient's
+        <b>left is on the right</b>. The text box below it says which lumen, where the tip is and how far it is out of the tube.</td></tr>
+      <tr><td><b>Scope buttons</b></td><td>Bottom right: tip up / down, advance / withdraw, rotate, and <b>Labels</b> (names of the bronchi on the picture).</td></tr>
+      <tr><td><b>Monitor</b></td><td>During the operation and the haemoptysis (top right): SpO₂, heart rate, blood pressure, end-tidal CO₂, peak pressure, and the
+        ventilator (tidal volume, rate, PEEP, FiO₂) with + / − buttons. The pulse-oximeter beep drops in pitch as the saturation falls.</td></tr>
+      <tr><td><b>Front view</b></td><td>Learning only: a live drawing of the airway and the tube (white dot = tube tip, green = tracheal opening,
+        yellow = scope, blue = cuff). In Real-life it appears only at the end.</td></tr>
+    </table>
+
+    <h2 id="controls">Controls</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><span class="key">&uarr;</span> <span class="key">&darr;</span></td><td>Advance / withdraw the scope</td></tr>
+      <tr><td><span class="key">&larr;</span> <span class="key">&rarr;</span></td><td>Rotate the scope</td></tr>
+      <tr><td><span class="key">Shift</span> <span class="key">Ctrl</span></td><td>Tip up / tip down</td></tr>
+      <tr><td><span class="key">L</span></td><td>Labels on / off</td></tr>
+      <tr><td><span class="key">V</span></td><td>Sound on / off</td></tr>
+      <tr><td>Phone / tablet</td><td>Hold the scope buttons at the bottom right. Everything else is a button in the panel.</td></tr>
+    </table>
+    <p>The scope is a thin (3.8 mm) bronchoscope. It moves like the one in the fiberoptic simulator: hold the tip bent while advancing to steer.
+      It can't pass through the tube or its cuff.</p>
+
+    <h2 id="modes">What to practise</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Placement</b></td><td>Place the tube and prove its position. Scored on the final position, the cuff, safety and your checks.</td></tr>
+      <tr><td><b>Whole case</b></td><td>Placement, then the operation: clamp-and-listen, turning to the lateral position, one-lung ventilation, a falling
+        saturation, and the end of the case.</td></tr>
+      <tr><td><b>One-lung ventilation</b></td><td>The tube is already in and checked; start at clamp-and-listen.</td></tr>
+      <tr><td><b>Massive haemoptysis</b></td><td>Blood coming up the airway and the saturation falling: place fast and separate the lungs.</td></tr>
+      <tr><td><b>&#127942; Challenge</b></td><td>Five rounds: a tube someone else placed — name what is wrong, fix it, fast.</td></tr>
+    </table>
+    <p><b>Patients:</b> standard adult; small woman (narrow left main bronchus — read the CT); short left main bronchus (under 1 cm of margin);
+      tall man (deep, wide bronchi). <b>Learning</b> uses middle values and shows hints; <b>Real-life</b> varies each patient (height, bronchus size,
+      and how far the carina really is from the teeth) and hides the hints.</p>
+
+    <h2 id="place">Placement</h2>
+    <p><b>Blind:</b> <i>Through the cords</i> → <i>Stylet out</i> → <i>Turn 90° left</i> → <i>In 1 cm / In 0.5</i> to the formula depth or gentle resistance
+      (pressing on against resistance is <b>forcing</b> — penalised) → <i>Tracheal cuff up · check</i>. Without the turn the tube often goes right.</p>
+    <p><b>Fibreoptic-guided:</b> <i>Through the cords</i> → <i>Stylet out</i> (the scope goes down the bronchial lumen by itself) → steer into the
+      <b>left</b> main bronchus, well ahead of the tube → <i>Railroad</i>.</p>
+
+    <h2 id="check">Checking and fixing</h2>
+    <ul>
+      <li><b>Scope: tracheal</b> — the scope comes out above the carina, beside the bronchial limb. Hold the carina in view (about a second) to count as checked.</li>
+      <li><b>Scope: bronchial</b> — the scope comes out at the tube tip. A second and a half counts as checked.</li>
+      <li>Cuff <b>+ 0.5 mL / − 0.5 mL / Deflate</b>. Inflate while watching from the tracheal lumen.</li>
+      <li><b>Out 1 / Out 0.5 / In 0.5 / In 1</b> move the tube. Deflate the blue cuff first. Every move undoes your checks — look again.</li>
+    </ul>
+
+    <h2 id="olv">The operation (Whole case, One-lung ventilation)</h2>
+    <ol class="steps">
+      <li><b>Clamp-and-listen</b> supine: clamp each lumen in turn and press <b>Listen</b>. A hiss means the cuff is not sealing.</li>
+      <li><b>Turn to lateral</b>. The tube usually moves — look again with the scope and fix it.</li>
+      <li><b>Start one-lung ventilation</b>: clamp the lumen that goes to the operated lung. The surgeon tells you if the wrong lung inflates.</li>
+      <li>Set a <b>protective ventilator</b>: the default tidal volume is deliberately too big — bring it to 6 mL/kg predicted body weight or less, add PEEP.</li>
+      <li>A few minutes in, the <b>saturation falls</b> (the tube moved, or simply shunt). Work through the steps: FiO₂ 1.0, scope, recruit, CPAP to the operated lung, two-lung ventilation if needed.</li>
+      <li>At the end: <b>re-expand</b> the lung when the surgeon asks, then <b>extubate</b>, <b>keep the tube</b> or <b>exchange</b> it for a single-lumen tube.
+        The patient with the short left main bronchus stays ventilated in intensive care.</li>
+    </ol>
+    <p>The operation clock runs 4× faster than real time, so a case takes a few minutes.</p>
+
+    <h2 id="bleed">Massive haemoptysis</h2>
+    <p>Blood pools in the bleeding bronchus and stains the scope view; the saturation falls until the lungs are separated: the blue cuff sealed, the
+      bleeding side clamped, the good side ventilated. The clock runs in real time. Learning always bleeds from the right.</p>
+
+    <h2 id="challenge">&#127942; Challenge</h2>
+    <p>Choose <b>Challenge</b> and the difficulty, press <b>Start</b>. Five rounds, a different random patient each time, a tube already in place and a short
+      clinical clue (clues fit more than one problem — as in real life).</p>
+    <ol class="steps">
+      <li>Look through the <b>tracheal</b> and the <b>bronchial</b> lumens.</li>
+      <li>Name the problem — <b>one answer only</b>: Nothing wrong, Too deep, Too shallow, Right main bronchus, Cuff herniated, Cuff not sealing, Still in the trachea.
+        The cuff's "sealed / leak" note and the front-view drawing stay hidden until you answer.</li>
+      <li>Fix it with the usual buttons, look through both lumens again, press <b>Round done</b>.</li>
+    </ol>
+    <p>Each round: diagnosis 40, final position and cuff 35, checks after the last change 15, speed 10 (full marks within 1:15), minus forcing and moving
+      with the cuff up. Total out of 500; your best is kept for each difficulty.</p>
+
+    <h2 id="score">Scoring (Placement and the operation)</h2>
+    <p>Start at 100. Points come off for: a position that is not ideal (too deep / shallow −35, wrong side or still in the trachea −50, with a cap), a tube
+      size that does not suit the bronchus, cuff herniated or not sealing, inflating without watching, the stylet left in, forcing, moving with the cuff up,
+      no check through each lumen after the last change, many wall hits and a slow placement. The operation adds rows for clamp-and-listen, the re-check
+      after turning, the clamp, the ventilator settings, how you handled the falling saturation, how low it went and the end of the case.
+      Every lost point is explained in the tips.</p>
+
+    <h2 id="help">Tips &amp; problems</h2>
+    <ul>
+      <li><b>Can't find the carina from the tracheal lumen?</b> Withdraw a little and point the tip down (Ctrl). The bronchial limb lies beside you on the left of the picture.</li>
+      <li><b>Lost?</b> The box under the picture names where the tip is. Labels (L) put names on the openings.</li>
+      <li><b>Railroad says "advance the scope further"?</b> The scope must be well inside the left main bronchus, ahead of the tube tip.</li>
+      <li><b>Phones:</b> turn the phone sideways. The panel folds away with &#9776;.</li>
+      <li>The model's numbers (how far the tube moves, how fast the saturation falls) are teaching estimates — see the clinical guide for real-life values.</li>
+    </ul>
+  </main>
+</body>
+</html>

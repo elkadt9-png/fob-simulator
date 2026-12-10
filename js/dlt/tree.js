@@ -61,6 +61,7 @@ DLT.Tree = {
     { id: 'case', name: 'Whole case', desc: 'Place it, then clamp-and-listen, turn to lateral, one-lung ventilation, a falling saturation, and the end of the operation.' },
     { id: 'olv', name: 'One-lung ventilation', desc: 'The tube is already in (supine, checked). Clamp-and-listen, turn, one-lung ventilation and its problems.' },
     { id: 'bleed', name: 'Massive haemoptysis', desc: 'Blood pouring up the airway: place the DLT fast and separate the lungs before the saturation is gone.' },
+    { id: 'fix', name: '&#127942; Challenge', desc: 'Five rounds, five random patients. A colleague has already put the tube in — something may be wrong (or nothing). Look through both lumens, name the problem, fix it, fast.' },
   ],
 
   // ---- The patients ----------------------------------------------------------------------------

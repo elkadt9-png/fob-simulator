@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Quiz — Double-Lumen Tube Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Quiz</span>
+    <a class="btn" href="dlt-manual.html">User manual</a>
+    <a class="btn" href="dlt-guide.html">Clinical guide</a>
+    <a class="btn go" href="dlt.html">&larr; Back to simulator</a>
+    <button class="btn fx-btn" type="button" title="Sound and vibration (V)">&#128276;</button>
+  </div>
+
+  <main>
+    <h1>Test yourself</h1>
+    <p class="lead">Double-lumen tubes and one-lung ventilation: choosing, sizing, reading the scope picture, and the problems. Not sure? The
+      <a href="dlt-guide.html">clinical guide</a> covers it all.</p>
+    <!-- The quiz engine (js/quiz.js) draws everything in here -->
+    <div id="quiz"></div>
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Original questions written for this simulator. Real patients vary:
+      follow your local guidelines and training.
+    </div>
+  </main>
+
+  <script src="js/fx.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/quiz-data.js"></script>
+  <script src="js/dlt/quiz-data.js"></script>
+  <script>
+    // The main quiz's double-lumen tube questions first (placement, checking, ventilation), then this page's own.
+    const fromMain = FOB.QUIZ.questions.filter((q) => q.topic === 'Double-lumen tubes').map((q) => ({ ...q, topic: 'Placement and ventilation' }));
+    QUIZ.start({ ...DLT.QUIZ, questions: [...fromMain, ...DLT.QUIZ.questions] });
+  </script>
+</body>
+</html>

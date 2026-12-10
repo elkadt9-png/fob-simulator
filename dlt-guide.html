@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Clinical Guide — Double-Lumen Tube Simulator</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    /* 8c-3: a scope picture from the simulator with labels on top (positions in % of the picture, set in PICS below) */
+    .dpic { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1; margin: 0 auto; }
+    .dpic img { width: 100%; height: 100%; display: block; border-radius: 50%; }
+    .dpic .tag {
+      position: absolute; transform: translate(9px, -50%); width: max-content; max-width: 48%;
+      padding: 1px 7px; border-radius: 6px; background: rgba(10, 12, 14, 0.84); border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.25; pointer-events: none; transition: opacity 0.2s;
+    }
+    .dpic .tag.left { transform: translate(calc(-100% - 9px), -50%); }
+    .dpic .tag.key { border-color: #f2d27a; color: #f7e3a8; }
+    .dpic .dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.6); transition: opacity 0.2s; }
+    .dpic .dot.key { background: #f2d27a; }
+    .dpic.nolabels .tag, .dpic.nolabels .dot { opacity: 0; }
+    @media (max-width: 560px) { .dpic .tag { font-size: 10.5px; padding: 0 4px; } }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; align-items: start; }
+    @media (max-width: 680px) { .pair { grid-template-columns: 1fr; } }
+    .pair h4 { margin: 4px 0 8px; text-align: center; }
+    .pair .muted { font-size: 14px; text-align: center; margin: 6px 0 0; }
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .steps-ol li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Clinical Guide</span>
+    <a class="btn" href="dlt-manual.html">User manual</a>
+    <a class="btn" href="dlt-quiz.html">Quiz</a>
+    <a class="btn go" href="dlt.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Double-lumen tubes and one-lung ventilation</h1>
+    <p class="lead">When to separate the lungs, how to choose and place a left double-lumen tube (DLT), how to read the scope
+      pictures, and what to do when the saturation falls. The scope pictures come from this simulator — tap
+      <b>Labels</b> under a picture to hide the names and test yourself.</p>
+
+    <div class="toc">
+      <a href="#why">Why separate the lungs</a>
+      <a href="#not">Cautions</a>
+      <a href="#tube">The tube</a>
+      <a href="#size">Size and depth</a>
+      <a href="#place">Placement</a>
+      <a href="#views">Reading the scope pictures</a>
+      <a href="#fix">Malpositions: what to do</a>
+      <a href="#olv">One-lung ventilation</a>
+      <a href="#hypox">Falling saturation</a>
+      <a href="#bleed">Massive haemoptysis</a>
+      <a href="#end">End of the case</a>
+      <a href="#others">Other techniques</a>
+      <a href="#numbers">Numbers</a>
+    </div>
+
+    <!-- ===== Indications ===== -->
+    <h2 id="why">Why separate the lungs?</h2>
+    <div class="grid2">
+      <div class="card warn">
+        <h3 style="margin-top:0">Must (absolute)</h3>
+        <ul>
+          <li><b>Protect the good lung from soiling</b>: pus (lung abscess, infected bronchiectasis) or blood (massive haemoptysis).</li>
+          <li><b>Control where the gas goes</b>: bronchopleural fistula, giant bulla or cyst, tracheobronchial tear, surgery that opens a main airway.</li>
+          <li><b>Washing one lung</b> (whole-lung lavage, e.g. pulmonary alveolar proteinosis).</li>
+          <li>Many centres also count <b>video-assisted thoracoscopic surgery (VATS)</b> here: without a collapsed lung there is no room to see.</li>
+        </ul>
+      </div>
+      <div class="card tip">
+        <h3 style="margin-top:0">Helps the surgeon (relative)</h3>
+        <ul>
+          <li>Lobectomy and pneumonectomy (especially an upper lobectomy), lung biopsy, sympathectomy.</li>
+          <li>Oesophagectomy through the chest.</li>
+          <li>Thoracic aorta surgery, anterior thoracic spine surgery.</li>
+          <li>Here a bronchial blocker is a fair alternative when a DLT would be hard or risky.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="not">Cautions — think before you choose a DLT</h2>
+    <div class="card">
+      <ul>
+        <li><b>Difficult airway</b>: a DLT is big, stiff and long. Often safer: a single-lumen tube (awake fibreoptic if needed) plus a bronchial blocker.</li>
+        <li><b>Something in the way</b>: a tumour inside the left main bronchus, or the bronchus squashed from outside (tumour, aortic aneurysm). Look at the CT before you start.</li>
+        <li><b>Small patients</b>: the smallest adult DLTs are about 26–28 Fr; children usually get a blocker or a single-lumen tube into one bronchus.</li>
+        <li><b>Tracheostomy</b>: a normal DLT is too long above the carina; use a blocker through the stoma tube or a specially shortened tube.</li>
+        <li><b>Full stomach</b>: a rapid sequence induction with a DLT is slower and harder; a single-lumen tube plus a blocker is an option.</li>
+        <li><b>Will stay ventilated after surgery</b>: a DLT in intensive care is hard to suction and moves easily — plan an exchange at the end, or use a blocker from the start.</li>
+      </ul>
+    </div>
+
+    <!-- ===== The tube ===== -->
+    <h2 id="tube">The tube</h2>
+    <p>Two tubes glued side by side. The <b>bronchial</b> lumen is longer, has a <b>blue</b> cuff and goes into a main bronchus.
+      The <b>tracheal</b> lumen stops above the carina; its clear cuff seals the trachea. Clamp one lumen and only one lung gets the breath.</p>
+    <div class="card note">
+      <b>Why nearly always a LEFT DLT?</b> The right upper lobe bronchus comes off only about 1.5–2.5 cm below the carina (sometimes even
+      from the trachea), so a right-sided tube must line its side slot up with that opening — and it moves out of line easily.
+      The left main bronchus is about 4.5–5 cm long before it splits, so a left tube has a much bigger safety margin, whichever lung is operated on.
+      <br><b>When a right DLT?</b> When the left main bronchus can't take a tube: tumour or compression there, left pneumonectomy or sleeve resection,
+      left lung transplant. (Right DLTs and blockers: next module.)
+    </div>
+
+    <h2 id="size">Size and depth</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Size</h3>
+        <p>A common starting chart (charts differ):</p>
+        <table class="meas">
+          <tr><th>Patient</th><th>Left DLT</th></tr>
+          <tr><td>Woman under 160 cm</td><td>35 Fr</td></tr>
+          <tr><td>Woman 160 cm or taller</td><td>37 Fr</td></tr>
+          <tr><td>Man under 170 cm</td><td>39 Fr</td></tr>
+          <tr><td>Man 170 cm or taller</td><td>41 Fr</td></tr>
+        </table>
+        <p style="margin-bottom:0">Better: <b>measure the left main bronchus on the CT</b>. The bronchial limb should be about 1–2 mm narrower than the bronchus.
+          Too big: it stops early with the cuff over the carina, and forcing it can tear the bronchus. Too small: it needs a lot of cuff air and moves more.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Depth at the teeth</h3>
+        <p><b>12 + height (cm) / 10</b> → about <b>29 cm at 170 cm</b>, roughly 1 cm more or less per 10 cm of height.</p>
+        <p style="margin-bottom:0">The formula is a <b>starting point only</b>: real people differ by about ±1 cm, which is the whole safety margin in a short
+          left main bronchus. The scope decides the final depth.</p>
+      </div>
+    </div>
+
+    <!-- ===== Placement ===== -->
+    <h2 id="place">Placement</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Blind (laryngoscope)</h3>
+        <ol class="steps-ol">
+          <li>Check both cuffs. Stylet in the bronchial lumen, bronchial tip curving <b>forward</b>.</li>
+          <li>Laryngoscope; pass the bronchial tip through the cords.</li>
+          <li><b>Take the stylet out</b> — a stiff tip pushed on can tear the trachea or bronchus.</li>
+          <li><b>Turn the tube 90° to the left</b> and advance to the formula depth or <b>gentle</b> resistance. Never force.</li>
+          <li>Tracheal cuff up. Now prove the position with the scope.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Fibreoptic-guided</h3>
+        <ol class="steps-ol">
+          <li>Pass the bronchial tip just through the cords; stylet out.</li>
+          <li>Scope down the <b>bronchial</b> lumen, out of the tip, steer into the <b>left</b> main bronchus (left = the long one, with the upper and lower lobe split at its end).</li>
+          <li><b>Railroad</b> the tube over the scope.</li>
+          <li>Check from the tracheal lumen and set the final depth.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="card tip"><b>Then always check through BOTH lumens.</b> Listening alone misses many malpositions. Inflate the blue cuff in 0.5 mL steps while
+      watching from the tracheal lumen; usually 1–2 mL is enough. Check again after every move and after turning the patient.</div>
+
+    <!-- ===== Views ===== -->
+    <h2 id="views">Reading the scope pictures</h2>
+    <p>In every picture the front of the patient (the cartilage rings) is at the <b>top</b>, so the patient's <b>left is on the right</b> of the picture —
+      the same as in the simulator. The posterior wall (the flat membranous part) is at the bottom.</p>
+
+    <h3>The correct position</h3>
+    <div class="pair">
+      <div><h4>Tracheal lumen</h4><div class="dpic" data-pic="t-ideal"></div></div>
+      <div><h4>Bronchial lumen</h4><div class="dpic" data-pic="b-ideal"></div></div>
+    </div>
+    <p>From the tracheal lumen: the <b>carina</b> in the middle, the open right main bronchus on the left of the picture, and the
+      <b>edge of the blue cuff just inside the left main bronchus</b> (0–5 mm), not bulging over the carina. From the bronchial lumen: the
+      split of the left upper and lower lobes ahead — <b>both openings</b> visible and open.</p>
+
+    <h3>Too deep</h3>
+    <div class="pair">
+      <div><h4>Tracheal lumen</h4><div class="dpic" data-pic="t-deep"></div></div>
+      <div><h4>Bronchial lumen</h4><div class="dpic" data-pic="b-deep"></div></div>
+    </div>
+    <p>From the tracheal lumen the tube disappears into the left main bronchus and the blue cuff is <b>out of sight</b>. From the bronchial lumen the
+      split is right at the tip: the upper lobe opening is <b>half covered by the edge of the tube</b>, or only one opening is seen. The left upper lobe is not
+      ventilated — rising pressure and a falling saturation on one-lung ventilation. <b>Fix:</b> deflate, withdraw 0.5 cm at a time until the cuff edge appears.</p>
+
+    <h3>Too shallow, and the over-filled cuff</h3>
+    <div class="pair">
+      <div><h4>Too shallow</h4><div class="dpic" data-pic="t-shallow"></div></div>
+      <div><h4>Cuff herniated</h4><div class="dpic" data-pic="t-hern"></div></div>
+    </div>
+    <p>Both put blue <b>over the carina</b>. Too shallow: the whole cuff sits at the entrance of the left main bronchus — the tube will fall out on turning.
+      Herniated: the depth may be right but too much air squeezes the cuff up and out. Either can block the right main bronchus.
+      <b>Fix:</b> shallow → deflate, advance 0.5 cm under vision; herniated → let air out until the bulge goes but the leak stays sealed.</p>
+
+    <h3>The wrong side</h3>
+    <div class="pair">
+      <div><h4>Tracheal lumen</h4><div class="dpic" data-pic="t-right"></div></div>
+      <div><h4>Bronchial lumen</h4><div class="dpic" data-pic="b-right"></div></div>
+    </div>
+    <p>From the tracheal lumen the blue cuff goes into the bronchus on the <b>left of the picture</b> — the patient's RIGHT — and the left main bronchus is
+      empty beside it. From the bronchial lumen you look down the bronchus intermedius, with the right upper lobe opening at the side (or covered).
+      <b>Fix:</b> deflate, pull back above the carina, steer the scope (bronchial lumen) into the left main bronchus and railroad.</p>
+
+    <h3>Not in a bronchus, and the cuff that does not seal</h3>
+    <div class="pair">
+      <div><h4>Bronchial lumen, tube still in the trachea</h4><div class="dpic" data-pic="b-trachea"></div></div>
+      <div><h4>Tracheal lumen, cuff under-filled</h4><div class="dpic" data-pic="t-leak"></div></div>
+    </div>
+    <p>If the bronchial lumen shows you the <b>carina</b>, the tip is still in the trachea: no separation at all. An under-filled cuff can <b>look normal</b> —
+      the leak is found by clamp-and-listen (sounds on both sides with one lumen open), a leak on the ventilator, or a lung that will not collapse.
+      Add air in 0.5 mL steps until the leak stops.</p>
+
+    <!-- ===== Malpositions ===== -->
+    <h2 id="fix">Malpositions at a glance</h2>
+    <div class="card" style="overflow-x:auto">
+      <table class="meas">
+        <tr><th>Problem</th><th>Tracheal lumen shows</th><th>Bronchial lumen shows</th><th>Fix</th></tr>
+        <tr><td><b>Too deep</b></td><td>No blue cuff</td><td>Split at the tip, upper lobe covered</td><td>Deflate, withdraw 0.5 cm steps</td></tr>
+        <tr><td><b>Too shallow</b></td><td>Blue cuff at / over the carina</td><td>Long left main bronchus ahead</td><td>Deflate, advance 0.5 cm under vision</td></tr>
+        <tr><td><b>Herniated cuff</b></td><td>Blue bulge over the carina, depth OK</td><td>Normal</td><td>Remove air until the bulge goes</td></tr>
+        <tr><td><b>Right main bronchus</b></td><td>Cuff goes right, left bronchus empty</td><td>Bronchus intermedius; right upper lobe at the side</td><td>Back above the carina, scope left, railroad</td></tr>
+        <tr><td><b>In the trachea</b></td><td>Tube tip above the carina</td><td>The carina itself</td><td>Scope into the left main bronchus, railroad</td></tr>
+        <tr><td><b>Cuff not sealing</b></td><td>Often looks normal</td><td>Normal</td><td>Add 0.5 mL steps until the leak stops</td></tr>
+      </table>
+    </div>
+    <div class="card warn"><b>Turning to the lateral position moves the tube</b> — most often <b>outward</b>, by up to a centimetre or more. Head flexion pushes it in,
+      extension pulls it out. Always look again after turning, before the surgeon starts.</div>
+
+    <!-- ===== OLV ===== -->
+    <h2 id="olv">One-lung ventilation</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Clamp-and-listen (before and after turning)</h3>
+        <ol class="steps-ol">
+          <li>Both lumens open: sounds on both sides.</li>
+          <li>Clamp the <b>tracheal</b> lumen (open its cap): only the <b>left</b> lung should move and sound. No air from the open cap.</li>
+          <li>Clamp the <b>bronchial</b> lumen instead: only the <b>right</b> lung.</li>
+        </ol>
+        <p style="margin-bottom:0">To <b>collapse</b> the operated lung, clamp the lumen that goes <b>to it</b> and open its cap: left operation → clamp the bronchial lumen;
+          right operation → clamp the tracheal lumen.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Protective settings (common targets)</h3>
+        <ul>
+          <li>Tidal volume <b>4–6 mL/kg predicted body weight</b> to the one lung.</li>
+          <li><b>PEEP about 5 cmH₂O</b> (adjust to the patient).</li>
+          <li>Plateau pressure under about 25, peak under about 35 cmH₂O.</li>
+          <li>Higher rate; a raised CO₂ is accepted (permissive hypercapnia).</li>
+          <li>FiO₂ as low as keeps the saturation safe — often high at first.</li>
+        </ul>
+        <p class="muted" style="margin-bottom:0">Predicted body weight: 50 (men) or 45.5 (women) + 0.91 × (height in cm − 152.4).</p>
+      </div>
+    </div>
+
+    <h2 id="hypox">The saturation is falling</h2>
+    <p>The ventilated lung now carries all the gas exchange, while blood still flows through the collapsed lung (shunt). Saturation usually
+      dips most in the first 20–30 minutes, then hypoxic pulmonary vasoconstriction helps. Work through it in order:</p>
+    <div class="card warn">
+      <ol class="steps-ol" style="margin:0">
+        <li><b>FiO₂ 1.0</b> — and tell the surgeon.</li>
+        <li><b>Check the tube with the scope</b> — a tube that moved is the most common fixable cause. Suction secretions or blood.</li>
+        <li>Check the circulation (cardiac output, blood pressure) and the ventilator (disconnection, kinks, bronchospasm, pneumothorax on the ventilated side).</li>
+        <li><b>Recruit the ventilated lung</b>, then keep it open with PEEP.</li>
+        <li><b>CPAP 2–5 cmH₂O to the operated lung</b> (or oxygen insufflation) — after asking the surgeon; it partly re-inflates their field.</li>
+        <li>If still falling or very low: <b>back to two-lung ventilation</b>, intermittently, until it recovers. In a pneumonectomy, clamping the pulmonary artery ends the shunt.</li>
+      </ol>
+    </div>
+
+    <h2 id="bleed">Massive haemoptysis</h2>
+    <div class="card">
+      <ul>
+        <li>The danger is <b>drowning, not bleeding</b>: a small amount of blood fills the airways. Protect the good lung first.</li>
+        <li>Lie the patient <b>bleeding side down</b> while you get ready, high-flow oxygen, suction, a big single-lumen tube at hand.</li>
+        <li>Lung separation options: <b>DLT</b> (separates fast, but its narrow lumens clot and are hard to suction), <b>single-lumen tube pushed into the good
+          main bronchus</b> (fast and simple, under the scope), or a <b>bronchial blocker</b> in the bleeding bronchus.</li>
+        <li>Then: ventilate the good lung, keep the bleeding side clamped / blocked, and get definitive control (bronchial artery embolisation, surgery).</li>
+        <li>Usually the tube <b>stays in</b> after the procedure — the patient goes to intensive care still separated.</li>
+      </ul>
+    </div>
+
+    <h2 id="end">End of the case</h2>
+    <div class="card">
+      <ul>
+        <li>Before closing: suction, then <b>re-expand the collapsed lung under vision</b> (the surgeon watches it inflate; a gentle sustained breath).</li>
+        <li>Extubating at the end: the usual criteria; a DLT is extubated like any tube.</li>
+        <li>Staying ventilated: change to a single-lumen tube over an <b>airway exchange catheter</b>. Keep the catheter tip <b>above the carina</b> (never past
+          the end of the tube) — deep catheters cause bronchial tears and pneumothorax. Have a video laryngoscope ready: the airway is often swollen after
+          hours of surgery.</li>
+      </ul>
+    </div>
+
+    <h2 id="others">Other ways to separate the lungs</h2>
+    <p>Bronchial blockers through a single-lumen tube, right-sided DLTs, a single-lumen tube in one bronchus, and the tracheostomy patient —
+      the next module of this simulator.</p>
+
+    <!-- ===== Numbers ===== -->
+    <h2 id="numbers">Numbers to remember</h2>
+    <div class="card" style="overflow-x:auto">
+      <table class="meas">
+        <tr><td>Depth at the teeth (left DLT)</td><td>12 + height/10 cm (≈ 29 cm at 170 cm)</td></tr>
+        <tr><td>Carina → left upper lobe opening</td><td>about 4.5–5 cm (shorter in some — the "short left main bronchus")</td></tr>
+        <tr><td>Carina → right upper lobe opening</td><td>about 1.5–2.5 cm</td></tr>
+        <tr><td>Bronchial cuff</td><td>usually 1–2 mL (rarely over 3); inflate under vision</td></tr>
+        <tr><td>Tracheal cuff</td><td>about 5–10 mL, until the leak stops</td></tr>
+        <tr><td>Movement on turning</td><td>often 1 cm or more, mostly outward</td></tr>
+        <tr><td>One-lung tidal volume</td><td>4–6 mL/kg predicted body weight, PEEP ≈ 5</td></tr>
+        <tr><td>CPAP to the operated lung</td><td>2–5 cmH₂O</td></tr>
+      </table>
+    </div>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Written for this simulator in our own words, from widely taught thoracic anaesthesia principles.
+      Doses, sizes and targets vary between patients and hospitals: follow your local guidelines and training.
+    </div>
+  </main>
+
+  <script>
+    // Labels for each picture: [x %, y %, text, 'left' (tag on the left of the dot) / 'key' (gold, the thing to look at)].
+    const PICS = {
+      't-ideal': [[57, 50, 'Carina', 'left'], [38, 47, 'Right main', 'left'], [72, 64, 'Blue cuff edge just inside the left main bronchus', 'key left'], [86, 26, 'Bronchial limb of the tube', 'left']],
+      'b-ideal': [[40, 57, 'Left lower lobe', 'left'], [60, 38, 'Left upper lobe'], [50, 47, 'The split (secondary carina)', 'key left']],
+      't-deep': [[44, 50, 'Right main', 'left'], [62, 62, 'Carina'], [80, 36, 'Tube deep in the left main bronchus — no blue cuff', 'key left']],
+      'b-deep': [[25, 65, 'Left lower lobe'], [83, 22, 'Upper lobe opening half covered by the tube edge', 'key left']],
+      't-shallow': [[42, 50, 'Right main', 'left'], [68, 72, 'Blue cuff AT the carina', 'key left']],
+      't-hern': [[42, 50, 'Right main', 'left'], [76, 74, 'Cuff bulging over the carina', 'key left']],
+      't-right': [[34, 70, 'Blue cuff in the RIGHT main bronchus', 'key'], [66, 46, 'Left main bronchus — empty', 'left']],
+      'b-right': [[62, 42, 'Bronchus intermedius', 'left'], [34, 56, 'Right upper lobe opening at the side', 'key left']],
+      'b-trachea': [[50, 46, 'Carina — seen from the BRONCHIAL lumen', 'key'], [34, 52, 'Right main', 'left'], [68, 56, 'Left main']],
+      't-leak': [[44, 50, 'Right main', 'left'], [72, 64, 'Cuff looks fine — the leak is heard, not seen', 'key left']],
+    };
+    document.querySelectorAll('.dpic').forEach((box) => {
+      const name = box.dataset.pic;
+      box.innerHTML = `<img src="img/dlt/${name}.jpg" alt="Scope picture: ${name}" loading="lazy">`
+        + PICS[name].map(([x, y, t, c = '']) => `<span class="dot ${c.includes('key') ? 'key' : ''}" style="left:${x}%;top:${y}%"></span>`
+          + `<span class="tag ${c}" style="left:${x}%;top:${y}%">${t}</span>`).join('');
+      const bar = document.createElement('div');
+      bar.className = 'picbar';
+      bar.innerHTML = '<span class="muted">Patient\'s right = left of the picture</span><button type="button">Labels: on</button>';
+      box.after(bar);
+      bar.querySelector('button').addEventListener('click', (e) => {
+        const off = box.classList.toggle('nolabels');
+        e.target.textContent = off ? 'Labels: off' : 'Labels: on';
+      });
+    });
+  </script>
+</body>
+</html>

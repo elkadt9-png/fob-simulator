@@ -77,6 +77,13 @@ DLT.Main = {
     });
     $('d-panel-toggle').addEventListener('click', () => { document.body.classList.toggle('panel-min'); this.onResize(); });
     FX.init();   // sound + vibration button (fx.js)
+    // 8c-3: manual, clinical guide and quiz in the slide-in panel (js/docs.js). Opening it lets go of held buttons;
+    // the simulator pauses while it is open (frame()).
+    FOB.Docs.init(() => { for (const k in this.padHeld) this.padHeld[k] = false; this.el.pad.querySelectorAll('.down').forEach((b) => b.classList.remove('down')); }, {
+      'dlt-manual': { file: 'dlt-manual.html', title: '&#128214; User manual' },
+      'dlt-guide':  { file: 'dlt-guide.html',  title: '&#128216; Clinical guide' },
+      'dlt-quiz':   { file: 'dlt-quiz.html',   title: '&#10067; Quiz' },
+    });
 
     // ---- Scope pad (mouse / touch: hold the buttons) ----
     this.padHeld = {};
@@ -140,6 +147,7 @@ DLT.Main = {
   // ==== The flow =========================================================================================
   begin() {
     const ch = this.choice;
+    if (ch.task === 'fix') { DLT.Challenge.start(); return; }   // 8c-3: five rounds, tubes already in (challenge.js)
     this.tube = DLT.Tube.create(this.scene, this.airway, ch.fr, this.pt.lmbD);
     this.tube.u = this.cordsU - 30;                 // at the teeth, above the cords
     this.tube.rebuild();
@@ -169,8 +177,8 @@ DLT.Main = {
     const T = this.tube, st = this.st;
     switch (a) {
       case 'start': this.begin(); return;
-      case 'newpt': this.newPatient(); this.reset(); return;
-      case 'again': this.reset(); return;
+      case 'newpt': DLT.Challenge.stop(); this.newPatient(); this.reset(); return;
+      case 'again': DLT.Challenge.stop(); this.reset(); return;
       case 'cords':
         st.cords = true; T.u = this.cordsU + 20; T.rebuild();
         this.say('Bronchial tip through the cords ✔ ' + (this.choice.tech === 'blind'
@@ -201,7 +209,7 @@ DLT.Main = {
       case 'cuffdown': this.cuff(-0.5); break;
       case 'cuff0': this.cuff(-T.cuffB); break;
       case 'finish': this.finish(); return;
-      default: if (DLT.OLV.act(a)) return;       // 8c-2: ventilation, clamps, turning, the end (olv.js)
+      default: if (DLT.Challenge.act(a) || DLT.OLV.act(a)) return;   // 8c-3 challenge (challenge.js), 8c-2 (olv.js)       // 8c-2: ventilation, clamps, turning, the end (olv.js)
     }
     this.refresh();
   },
@@ -326,6 +334,7 @@ DLT.Main = {
 
   frame(dt) {
     const sc = this.scope;
+    if (FOB.Docs.visible) dt = 0;          // 8c-3: reading a page — time, saturation and the scope wait
     if (this.phase !== 'setup' && this.phase !== 'done') this.st.t += dt;
     if (DLT.OLV.on) DLT.OLV.update(dt);
     if (sc) {
@@ -402,7 +411,10 @@ DLT.Main = {
       + `<p class="d-ct">CT: left main bronchus ${pt.lmbD.toFixed(1)} mm wide${real ? '' : `, ${Math.round(pt.lmbLen)} mm long`}.`
       + (real ? '' : ` Usual chart size: <b>${pt.chartFr} Fr</b>; depth formula 12 + height/10 = <b>${pt.formulaCm} cm</b>.`) + '</p>'
       + (this.phase !== 'setup' ? `<p><b>${ch.fr} Fr</b> left DLT${ch.task === 'olv' ? ' (already placed)' : ` · ${ch.tech === 'blind' ? 'blind' : 'fibreoptic-guided'}`} · ${real ? 'Real-life' : 'Learning'}</p>` : '');
-    e.schemaBox.hidden = !(ch.level === 'learn' && this.phase !== 'setup') && this.phase !== 'done';
+    if (ch.task === 'fix' && this.phase !== 'setup') e.brief.innerHTML = DLT.Challenge.brief();
+    // The front-view drawing gives the answer away: in the challenge it appears only after you have answered.
+    const chHide = ch.task === 'fix' && !(DLT.Challenge.cur && DLT.Challenge.cur.dx);
+    e.schemaBox.hidden = (!(ch.level === 'learn' && this.phase !== 'setup') || chHide) && this.phase !== 'done';
     e.noview.innerHTML = this.phase === 'setup' ? 'Choose the patient, the tube and the technique, then <b>Start</b>.'
       : this.phase === 'blind' ? 'Laryngoscopy — no scope view.<br><small>Place the tube by feel and by the depth at the teeth.</small>'
       : this.phase === 'done' ? 'Finished — see the score in the panel.'
@@ -415,7 +427,8 @@ DLT.Main = {
     const st = this.st, T = this.tube, ph = this.phase, ch = this.choice;
     const done = (x) => (x ? ' class="done"' : '');
     let s = [];
-    if (ph === 'setup') s = ['Choose the patient, the tube size and the technique', 'Press Start'];
+    if (ph === 'setup') s = ch.task === 'fix' ? ['Choose the difficulty (the patients are random)', 'Press Start'] : ['Choose the patient, the tube size and the technique', 'Press Start'];
+    else if (ch.task === 'fix') { DLT.Main.el.steps.innerHTML = DLT.Challenge.steps().join(''); return; }
     else {
       const inB = T && T.side;
       s.push(`<li${done(st.cords)}>Bronchial tip through the cords (concave side anterior)</li>`);
@@ -452,7 +465,7 @@ DLT.Main = {
     const O = DLT.OLV;
     el.innerHTML = (O.on ? `Clamped: <b>${O.clampT ? 'tracheal' : ''}${O.clampT && O.clampB ? ' + ' : ''}${O.clampB ? 'bronchial' : ''}${!O.clampT && !O.clampB ? 'none' : ''}</b><br>` : '')
       + `Depth at the teeth: <b>${this.teeth(T.u)} cm</b> · ${T.fr} Fr<br>`
-      + `Bronchial cuff: <b>${T.cuffB} mL</b>${T.cuffB ? (T.sealed() ? ' (sealed)' : ' (leak)') : ''}<br>`
+      + `Bronchial cuff: <b>${T.cuffB} mL</b>${T.cuffB && !(this.choice.task === 'fix' && !(DLT.Challenge.cur && DLT.Challenge.cur.dx)) ? (T.sealed() ? ' (sealed)' : ' (leak)') : ''}<br>`
       + `Scope: ${this.mode === 'off' ? 'out' : this.mode === 'trach' ? 'tracheal lumen' : 'bronchial lumen'} · `
       + `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   },
@@ -463,7 +476,10 @@ DLT.Main = {
     const row = (...b) => `<div class="b-row">${b.join('')}</div>`;
     let h = '';
     if (ph === 'setup') h = row(B('start', 'Start &#9654;', { cls: 'c-primary' })) + row(B('newpt', '&#8635; New patient'));
-    else if (ph === 'done') h = row(B('again', '&#8634; Same patient again'), B('newpt', 'New patient'));
+    else if (ph === 'done' && this.choice.task === 'fix') {
+      h = DLT.Challenge.on ? row(B('chnext', 'Next round &#9654;', { cls: 'c-primary' }))
+        : row(B('chagain', '&#8634; New challenge', { cls: 'c-primary' }), B('again', 'Back to the start'));
+    } else if (ph === 'done') h = row(B('again', '&#8634; Same patient again'), B('newpt', 'New patient'));
     else if (ph === 'olv' || (this.choice.task === 'bleed' && ph === 'check')) {
       h = DLT.OLV.actions(B, row);
       if (this.choice.task === 'bleed') h += row(B('finish', 'Finish now'));
@@ -482,7 +498,10 @@ DLT.Main = {
         h += row(B('out10', '&#9650; Out 1'), B('out5', 'Out 0.5'), B('in5', 'In 0.5'), B('in10', '&#9660; In 1'));
         h += row(B('rotate', '&#8634; Turn left', { dis: st.rotated, title: 'Turn the tube 90° to the left (for re-advancing from the trachea)' }),
           B('rail', '&#10140; Railroad', { dis: m !== 'bronch', title: 'Slide the tube over the scope (scope in the bronchial lumen, ahead of the tube)' }));
-        if (this.choice.task !== 'bleed') h += row(B('finish', this.choice.task === 'case' ? '&#10004; Position confirmed — on to the operation &#9654;' : '&#10004; Position confirmed — finish', { cls: 'c-primary' }));
+        if (this.choice.task === 'fix') {
+          h += DLT.Challenge.actions(B, row);
+          h += row(B('finish', 'Round done &#9654;', { cls: 'c-primary', dis: !(DLT.Challenge.cur && DLT.Challenge.cur.dx) }));
+        } else if (this.choice.task !== 'bleed') h += row(B('finish', this.choice.task === 'case' ? '&#10004; Position confirmed — on to the operation &#9654;' : '&#10004; Position confirmed — finish', { cls: 'c-primary' }));
       }
     }
     this.el.actions.innerHTML = h;
@@ -492,6 +511,7 @@ DLT.Main = {
   // 8c-2: the whole case / haemoptysis = placement rows + one-lung ventilation rows (olv.js).
   finish() {
     const task = this.choice.task, T = this.tube, O = DLT.OLV;
+    if (task === 'fix') { DLT.Challenge.endRound(); return; }     // 8c-3: score this challenge round
     if (task === 'case' && this.phase === 'check') {        // placement done → on to the operation
       this.placeScore = this.scorePlacement();
       this.setMode('off', true);

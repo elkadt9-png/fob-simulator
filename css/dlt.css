@@ -97,3 +97,39 @@ body.d-olv #d-msg { right: 262px; }
     radial-gradient(ellipse 18% 26% at 80% 30%, rgba(90, 4, 6, 0.8), transparent 70%),
     radial-gradient(ellipse 40% 14% at 55% 92%, rgba(60, 0, 0, 0.95), transparent 75%),
     radial-gradient(circle at 50% 50%, rgba(120, 8, 10, 0.28) 30%, rgba(70, 0, 2, 0.9) 100%); }
+
+/* ---- 8c-3: challenge ---- */
+.d-chwhy { font-size: 12.5px; line-height: 1.45; background: rgba(90, 140, 220, 0.12); border-left: 3px solid #5a8cdc;
+  padding: 7px 9px; margin: 6px 0; border-radius: 4px; }
+.d-chsum { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+.d-chsum small { opacity: 0.75; }
+/* ---- 8c-3: reading pages (manual, guide, quiz) in the slide-in panel — js/docs.js (copied from us.css) ---- */
+#d-docs span { font-size: inherit; }
+@media (max-width: 1350px) { #d-docs span { display: none; } }   /* narrower screens: icons only */
+#docs { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+#docs-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity 0.25s; }
+#docs-panel {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: min(100vw, max(50vw, 560px));   /* "half screen": half the window, at least 560 px */
+  display: flex; flex-direction: column;
+  background: #0f1215; border-left: 1px solid #2c3238; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.6);
+  transform: translateX(105%); transition: transform 0.28s ease, width 0.25s ease;
+}
+body.docs-open #docs { pointer-events: auto; }
+body.docs-open #docs-dim { opacity: 1; }
+body.docs-open #docs-panel { transform: none; }
+body.docs-full #docs-panel { width: 100vw; border-left: 0; }
+#docs-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto;
+  padding: max(8px, env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px 12px;
+  border-bottom: 1px solid #2c3238; background: #161a1e;
+}
+#docs-head button { font-size: 15px; padding: 6px 12px; background: #262b30; white-space: nowrap; }
+#docs-head .docs-tab.on { background: #2f5a35; border-color: #9fe39f; color: #fff; }
+#docs-head #docs-size { margin-left: auto; }
+#docs-close { font-size: 18px !important; padding: 4px 14px !important; }
+#docs-frame { flex: 1; width: 100%; border: 0; background: #0f1215; }
+@media (max-height: 500px) {
+  #docs-head { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: 5px; gap: 5px; }
+  #docs-head button { font-size: 12.5px; padding: 4px 8px; }
+}
