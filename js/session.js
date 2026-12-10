@@ -141,13 +141,20 @@ FOB.Session = {
       pMask = Math.min(15, Mo.attempts * 5);
       rows.push({ label: `Mask re-oxygenations: ${Mo.attempts}`, points: -pMask });
     }
+    // R3b batch 3: the oesophagus trap (jaw.js).
+    const oe = FOB.Jaw.oesoEntries || 0;
+    if (oe) {
+      rows.push({ label: `Into the oesophagus: ${oe}×`, points: -Math.min(12, oe * 4) });
+      tips.push('The scope went into the oesophagus: it lies straight behind the larynx, so a tip pointing DOWN or straight '
+        + 'slides into it. Pale folds, no rings, a lumen that closes around the tip = oesophagus. Flex UP under the epiglottis to reach the glottis.');
+    }
     // Railroading the tube (tubestep.js).
     const tb = FOB.TubeStep.rows();
     rows.push(...tb.rows); tips.push(...tb.tips);
     // Case teaching notes (scenarios.js, R3b), e.g. which side was worse, or what the diagnosis really was.
     if (c.scenario.tips) tips.push(...c.scenario.tips(c));
 
-    let total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose - pSat - pMask - tb.points);
+    let total = Math.max(0, 100 - pTime - pHits - pInj - pReflex - pDose - pSat - pMask - tb.points - Math.min(12, oe * 4));
     let grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
     let head = 'Carina reached ✔';
     if (this.outcome === 'arrest') {

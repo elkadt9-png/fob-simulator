@@ -64,6 +64,7 @@ FOB.Monitor = {
     let o = ph.obstruction + this.swell;
     const loc = scope.location || '';
     if (ph.cork && ph.cork.regions.some((r) => loc.startsWith(r))) o += ph.cork.add;
+    o += FOB.Jaw.obstruction();                          // R3b: awake obese pharynx falls in on breaths in
     if (FOB.Awake.spasm > 0) o = 1;                       // laryngospasm: nothing gets through
     return Math.min(1, o);
   },
@@ -127,12 +128,15 @@ FOB.Monitor = {
     // R3b: swelling from wall hits makes the mask worse too (up to half as good at the most swelling).
     // R3b: in a bleeding airway each attempt works less (c.physio.maskDecay, ~20 % per attempt).
     const decay = ph.maskDecay ? Math.max(0.2, 1 - ph.maskDecay * (this.attempts - 1)) : 1;
-    const reach = 60 + (this.P_PREOX - 60) * ph.maskable * decay * (1 - this.swell / 0.6);
+    // R3b batch 3: a jaw thrust held by the assistant opens a floppy airway for the mask (c.jawMask).
+    const maskable = Math.min(1, ph.maskable + FOB.Jaw.maskBonus());
+    const reach = 60 + (this.P_PREOX - 60) * maskable * decay * (1 - this.swell / 0.6);
     this.P = Math.max(this.P, reach);
     FOB.Session.time += this.MASK_TIME;
     FX.click && FX.click();
-    if (ph.maskable < 0.4) FOB.Awake.say('Mask ventilation: the chest barely moves — this airway can\'t be ventilated by mask', 'warn');
-    else if (ph.maskable < 0.85) FOB.Awake.say('Mask ventilation: difficult, two hands — SpO₂ should recover partly', 'info');
+    if (this.c.jawMask && !FOB.Jaw.on && maskable < 0.85) FOB.Awake.say('Mask ventilation: the soft tissue falls in — an assistant’s jaw thrust (J) would help', 'warn');
+    else if (maskable < 0.4) FOB.Awake.say('Mask ventilation: the chest barely moves — this airway can\'t be ventilated by mask', 'warn');
+    else if (maskable < 0.85) FOB.Awake.say('Mask ventilation: difficult, two hands — SpO₂ should recover partly', 'info');
     else FOB.Awake.say('Mask ventilated — re-oxygenating', 'ok');
     if (this.c.fluid === 'blood' && this.c.level === 'real') {
       FOB.Effects.where = null;                       // blood now below the cords too

@@ -4,6 +4,7 @@
 // The airway is made of BRANCHES. Each branch is a tube that follows a centre line:
 //   - the main branch: outside the face → lips/nostril → ... → carina
 //   - one branch for each main bronchus, starting at the carina
+//   - R3b: the OESOPHAGUS — a collapsed tube that leaves the posterior pharynx behind the larynx (a trap)
 // Along each branch the lumen outline changes smoothly from station to station
 // (see anatomy.js). The epiglottis is a separate curved leaf, and the face is a
 // flat skin-coloured surface with the mouth or nostril opening cut out of it.
@@ -49,10 +50,20 @@ FOB.Airway = {
     // ---- Main bronchi ----
     const branches = [main];
     for (const b of c.bronchi) branches.push(this.buildBranch(this.bronchusSpec(main, b, c)));
+    // ---- R3b: oesophagus behind the larynx (a scope without enough tip-up flex slides into it) ----
+    let oeso = null;
+    if (c.oesophagus !== false && c.stations.some((st) => st.id === 'sub2')) {
+      oeso = this.buildBranch(this.oesophagusSpec(main, c));
+      oeso.isOeso = true;
+      branches.push(oeso);
+    }
 
     let mainMesh = null;
     branches.forEach((br, idx) => {
-      const others = branches.filter((o) => o !== br && !o.isMain && !br.isMain);
+      // Each wall is hidden where it lies inside another lumen: bronchus vs bronchus, and main vs oesophagus
+      // (that cut is the opening of the oesophagus in the posterior pharyngeal wall).
+      const others = br.isMain ? (oeso ? [oeso] : []) : br.isOeso ? [main]
+        : branches.filter((o) => o !== br && !o.isMain && !o.isOeso);
       // Where the two bronchi walls overlap exactly (just below the trachea), show only
       // the first bronchus's wall so the two don't flicker against each other.
       const hideAbove = idx === 1 ? 0.05 : 0.0;
@@ -61,9 +72,12 @@ FOB.Airway = {
       group.add(mesh);
     });
     const cords = this.setupCords(main, mainMesh, c);
+    const pharynx = this.setupPharynx(main, mainMesh, c);   // R3b: collapsible pharynx (jaw.js)
     group.add(this.makeFace(main, c));
-    group.add(this.makeEpiglottis(c.epiglottis, texture));
-    const epiCollider = this.makeEpiglottisCollider(c.epiglottis);
+    let epiMesh = this.makeEpiglottis(c.epiglottis, texture);
+    group.add(epiMesh);
+    let epiCollider = this.makeEpiglottisCollider(c.epiglottis);
+    let epiLifted = false;
     const landmarks = this.landmarkPoints(c, main, branches);
 
     // ---- The airway object other files use ----
@@ -78,6 +92,18 @@ FOB.Airway = {
       openingS: main.openingS,
       // Awake patient: setCords(0 = open … 1 = shut) moves the vocal cords (awake.js).
       setCords: cords,
+      // R3b (jaw.js): setPharynx(0 = open … 1 = collapsed); null if this case has no collapsible pharynx.
+      setPharynx: pharynx,
+      // R3b (jaw.js): jaw thrust lifts a floppy epiglottis off the posterior wall (c.epiSpineLifted).
+      liftEpiglottis(on) {
+        if (!c.epiSpineLifted || on === epiLifted) return;
+        epiLifted = on;
+        const e = { ...c.epiglottis, spine: on ? c.epiSpineLifted : c.epiglottis.spine };
+        group.remove(epiMesh); epiMesh.geometry.dispose(); epiMesh.material.dispose();
+        epiMesh = FOB.Airway.makeEpiglottis(e, texture);
+        group.add(epiMesh);
+        epiCollider = FOB.Airway.makeEpiglottisCollider(e);
+      },
 
       // Find the branch that best contains point p.
       query(p, tipRadius = 0) {
@@ -284,6 +310,36 @@ FOB.Airway = {
         { s: 0, poly: tracheaEnd, region: 'Carina', tissue: 'bronchus' },
         { s: 14 * k, poly: S.ellipse(b.diameter, b.diameter), region: b.name, tissue: 'bronchus' },
         { s: 1e9, poly: S.ellipse(b.diameter * 0.9, b.diameter * 0.9), region: b.name, tissue: 'bronchus' },
+      ],
+      isMain: false,
+      k,
+      minLumen: c.minLumen,
+    };
+  },
+
+  // R3b: the oesophagus. It starts inside the posterior pharynx just above the arytenoids, passes through the
+  // posterior wall (that is the opening) and runs down behind the larynx and trachea, collapsed (wide and flat).
+  oesophagusSpec(main, c) {
+    const k = c.k, S = FOB.Shapes, ids = c.stations.map((st) => st.id);
+    const ring = (id) => {
+      const ki = ids.indexOf(id), s = main.keyframes[ki].s;
+      let i = 0; while (i < main.s.length - 1 && main.s[i] < s) i++;
+      return i;
+    };
+    const POST = -Math.PI / 2;                                  // screen down = posterior
+    const behind = (i, extra) => main.P[i].clone().addScaledVector(main.U[i], -(this.profileAt(main, i, 0, POST) + extra));
+    const iA = ring('inlet'), iB = ring('vest'), iC = ring('glottis'), iD = ring('sub2');
+    const iM = Math.round((iA + iB) / 2);
+    const p0 = main.P[iM].clone().addScaledVector(main.U[iM], -0.35 * this.profileAt(main, iM, 0, POST));
+    const p3 = behind(iD, 7 * k);
+    return {
+      name: 'Oesophagus',
+      points: [p0, behind(iB, 3.5 * k), behind(iC, 6 * k), p3, p3.clone().addScaledVector(main.T[iD], 45 * k)],
+      up: main.U[iB].clone(),
+      keyframes: [
+        { s: 0, poly: S.ellipse(11 * k, 7 * k), region: 'Oesophagus', tissue: 'oesophagus' },
+        { s: 9 * k, poly: S.ellipse(15 * k, 6.2 * k), region: 'Oesophagus', tissue: 'oesophagus' },
+        { s: 1e9, poly: S.ellipse(13 * k, 6 * k), region: 'Oesophagus', tissue: 'oesophagus' },
       ],
       isMain: false,
       k,
@@ -506,14 +562,34 @@ FOB.Airway = {
     const ids = c.stations.map((st) => st.id);
     const kc = ids.indexOf('cords'), kg = ids.indexOf('glottis');
     if (kc < 1 || kg < 0 || kg + 1 >= ids.length || !mesh) return null;
+    const kfs = br.keyframes;
+    const alt = kfs.map((kf, i) => (i === kc ? this.squeezed(kf, c, 0.3, 1) : i === kg ? this.squeezed(kf, c, 0.12, 1) : kf.prof));
+    return this.setupMorph(br, mesh, alt, kfs[kc - 1].s, kfs[kg + 1].s);
+  },
+
+  // The wall outline of keyframe kf squeezed (sx across, sy front-to-back), bulges re-applied.
+  squeezed(kf, c, sx, sy) {
+    const p = FOB.Shapes.profile(kf.poly.map(([a, b]) => [a * sx, b * sy]));
+    this.applyLesions(p, kf, c.minLumen * 0.4, 99);
+    return p;
+  },
+
+  // R3b: a pharynx that collapses (obese / big tonsils asleep; obese awake on each breath in) and opens with a jaw
+  // thrust. c.collapse = { ids: [station ids], sx, sy } — those stations' outlines squeezed when collapsed.
+  setupPharynx(br, mesh, c) {
+    if (!c.collapse || !mesh) return null;
+    const ids = c.stations.map((st) => st.id);
+    const ks = c.collapse.ids.map((id) => ids.indexOf(id)).filter((k) => k > 0 && k < ids.length - 1);
+    if (!ks.length) return null;
+    const ka = Math.min(...ks) - 1, kb = Math.max(...ks) + 1, kfs = br.keyframes;
+    const alt = kfs.map((kf, i) => (ks.includes(i) ? this.squeezed(kf, c, c.collapse.sx, c.collapse.sy) : kf.prof));
+    return this.setupMorph(br, mesh, alt, kfs[ka].s, kfs[kb].s);
+  },
+
+  // A part of the wall (from s0 to s1 along the branch) that moves between its built shape (0) and the keyframe
+  // outlines in alt (1). Returns a function x → moves the wall (and what keeps the scope inside) to blend x.
+  setupMorph(br, mesh, alt, s0, s1) {
     const N = FOB.Shapes.N, kfs = br.keyframes;
-    const shut = (kf, sx) => {
-      const p = FOB.Shapes.profile(kf.poly.map(([a, b]) => [a * sx, b]));
-      this.applyLesions(p, kf, c.minLumen * 0.4, 99);
-      return p;
-    };
-    const alt = kfs.map((kf, i) => (i === kc ? shut(kf, 0.3) : i === kg ? shut(kf, 0.12) : kf.prof));
-    const s0 = kfs[kc - 1].s, s1 = kfs[kg + 1].s;
     const rings = [];
     for (let i = 0; i < br.s.length; i++) {
       const s = br.s[i];
@@ -585,6 +661,11 @@ FOB.Airway = {
         // Septum (medial) paler; turbinates on the lateral wall darker red.
         const lateral = br.side === 'left' ? a : -a;   // + toward the lateral wall
         out.copy(C('nasal')).lerp(C('turbinate'), smooth(1 * k, 3 * k, lateral)).lerp(C('septum'), smooth(2 * k, 4 * k, -lateral));
+        break;
+      }
+      case 'oesophagus': {   // paler, with longitudinal folds (a collapsed tube)
+        const fold = 0.5 + 0.5 * Math.cos(Math.atan2(b, a) * 9);
+        out.copy(C('mucosa')).lerp(new THREE.Color(0xf0c0b4), 0.45).lerp(new THREE.Color(0xb86a62), fold * 0.35);
         break;
       }
       case 'cord':  out.copy(C('mucosa')).lerp(C('cord'), smooth(-6.5 * k, -5 * k, b)); break; // pale true cords, not the arytenoids

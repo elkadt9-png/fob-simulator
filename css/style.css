@@ -488,6 +488,30 @@ body.touch.flush.awake #t-flush { right: calc(14px + 2 * (74px + 8px) + env(safe
   body.touch.flush #t-flush { right: calc(14px + 64px + 8px + env(safe-area-inset-right)); bottom: calc(14px + 3 * 64px + 8px + 10px + env(safe-area-inset-bottom)); width: 64px; height: 54px; }
   body.touch.flush.awake #t-flush { right: calc(14px + 2 * (64px + 8px) + env(safe-area-inset-right)); }
 }
+/* R3b batch 3: assistant's jaw thrust — same place as the flush button (they never appear together) */
+#jaw-btn {
+  display: none; position: fixed; right: 16px; bottom: 128px; z-index: 3;
+  flex-direction: column; align-items: center; padding: 10px 16px; border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.5); color: #fff;
+  font-family: inherit; font-size: 16px; cursor: pointer;
+}
+#jaw-btn small { font-size: 11px; color: #ccc; margin-top: 2px; }
+#jaw-btn.on, #t-jaw.on { background: rgba(70, 150, 90, 0.75); border-color: #8fd19e; }
+body.jaw #jaw-btn { display: flex; }
+body.jaw.awake #jaw-btn { bottom: 204px; }
+body.touch #jaw-btn, body.menu-open #jaw-btn { display: none; }
+#t-jaw { display: none; }
+body.touch.jaw #t-jaw {
+  display: flex; position: fixed;
+  right: calc(14px + 74px + 8px + env(safe-area-inset-right));
+  bottom: calc(14px + 3 * 74px + 2 * 4px + 12px + env(safe-area-inset-bottom));
+  width: 74px; height: 64px;
+}
+body.touch.jaw.awake #t-jaw { right: calc(14px + 2 * (74px + 8px) + env(safe-area-inset-right)); }
+@media (max-height: 430px) {
+  body.touch.jaw #t-jaw { right: calc(14px + 64px + 8px + env(safe-area-inset-right)); bottom: calc(14px + 3 * 64px + 8px + 10px + env(safe-area-inset-bottom)); width: 64px; height: 54px; }
+  body.touch.jaw.awake #t-jaw { right: calc(14px + 2 * (64px + 8px) + env(safe-area-inset-right)); }
+}
 #t-spray { display: none; }
 body.touch.awake #t-spray {
   display: flex;

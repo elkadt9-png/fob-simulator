@@ -72,14 +72,16 @@ FOB.Contact = {
     // Trauma: keep pushing hard in one place → it bleeds. The nose bleeds sooner.
     if (pushing) this.push += p * dt; else this.push = Math.max(0, this.push - dt * 0.7);
     const nose = /^(Nostril|Nasal|Choana)/.test(scope.location || '');
-    const limit = nose ? C.traumaSecondsNose : C.traumaSeconds;
+    // R3b batch 3: friable tissue (c.friable, e.g. a big adenoid) bleeds after a much shorter push.
+    const fr = this.kase && this.kase.friable, friable = !!(fr && fr.re.test(scope.location || ''));
+    const limit = friable ? fr.seconds : nose ? C.traumaSecondsNose : C.traumaSeconds;
     if (this.push > limit && this.cooldown <= 0) {
       this.injuries++;
       this.push = 0;
       this.cooldown = 3;
       FOB.Effects.splash(C.bleedAmount, 'blood');
       FX.squish();
-      FOB.Awake.say(nose
+      FOB.Awake.say(friable ? fr.msg : nose
         ? 'Nosebleed — the turbinate was injured. Steer away from the walls.'
         : 'Mucosal injury — bleeding. Don’t push against the wall.', 'warn');
       this.msgCooldown = 4;

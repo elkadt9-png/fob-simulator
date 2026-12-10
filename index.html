@@ -57,6 +57,8 @@
   <button id="suction-btn" type="button">&#9673; Suction<small>hold, or hold S</small></button>
   <button id="spray-btn" type="button">&#128167; Spray lidocaine<small>or press A</small></button>
   <button id="flush-btn" type="button">&#128166; Flush saline<small>or press W</small></button>
+  <!-- R3b: assistant's jaw thrust (collapsible pharynx / floppy epiglottis cases) — jaw.js -->
+  <button id="jaw-btn" type="button">&#129730; Jaw thrust<small>assistant · J</small></button>
 
   <!-- Menu button (top right) -->
   <button id="menu-btn" type="button">&#9776; Menu</button>
@@ -125,6 +127,8 @@
     <div class="t-btn" id="t-spray"><span>&#128167;</span><small>Spray</small></div>
     <!-- Saline flush — only in the thick-secretions real-life case -->
     <div class="t-btn" id="t-flush"><span>&#128166;</span><small>Flush</small></div>
+    <!-- Jaw thrust (assistant) — only in cases where it matters -->
+    <div class="t-btn" id="t-jaw"><span>&#129730;</span><small>Jaw</small></div>
 
     <button id="t-reset" type="button">&#8634; Reset</button>
   </div>
@@ -244,6 +248,7 @@
   <script src="js/scopeview.js"></script>
   <script src="js/effects.js"></script>
   <script src="js/debris.js"></script>
+  <script src="js/jaw.js"></script>
   <script src="js/awake.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/contact.js"></script>

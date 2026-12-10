@@ -51,6 +51,21 @@ window.FOB = window.FOB || {};
   const TUMOR = 0xe6cfa8, PUS_RED = 0xc4453f, BOGGY = 0x9c3c52, POLYP = 0xd9d2c8;
   const BLOOD = 0x5e0d0b, MUCUS = 0xf1ead2, PUS = 0xe3cf86;
 
+  // R3b batch 3: a floppy epiglottis fallen back toward the posterior wall. It turns back about its base by
+  // deg degrees; the normal position is kept so a jaw thrust can lift it there (jaw.js → airway.liftEpiglottis).
+  function floppyEpiglottis(c, deg) {
+    const sp = c.epiglottis.spine;
+    c.epiSpineLifted = sp.map((p) => [...p]);
+    const a = (deg * Math.PI) / 180, [, y0, z0] = sp[0];
+    sp.forEach((p, i) => {
+      if (!i) return;
+      const f = a * Math.min(1, i / 2);                     // bends more toward the tip (a curve, not a hinge)
+      const dy = p[1] - y0, dz = p[2] - z0;
+      p[1] = y0 + dy * Math.cos(f) + dz * Math.sin(f);
+      p[2] = z0 - dy * Math.sin(f) + dz * Math.cos(f);
+    });
+  }
+
   const LIST = [
     // ------------------------------------------------------------------------ Normal
     {
@@ -260,19 +275,44 @@ window.FOB = window.FOB || {};
 
     // ------------------------------------------------------------------ Distorted anatomy
     {
-      id: 'anteriorLarynx', name: 'Anterior larynx', group: 'Distorted anatomy',
-      desc: 'The larynx sits high and forward. After the uvula you need a lot of tip-UP flex to see '
+      id: 'anteriorLarynx', name: 'Anterior larynx', group: 'Distorted anatomy', levels: true,
+      desc: 'REAL-LIFE: the larynx sits high and far forward (how far changes each run) and a long, floppy '
+          + 'epiglottis has fallen back toward the posterior pharyngeal wall, like a lid over the inlet. Straight '
+          + 'ahead lies the OESOPHAGUS. Get under the epiglottis tip with near-maximal tip-UP flex — or ask the '
+          + 'assistant for a jaw thrust (J), which lifts it forward.',
+      descLearn: 'LEARNING: the larynx sits high and forward. After the uvula you need a lot of tip-UP flex to see '
           + 'the glottis, and a sharp turn to enter it.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.move(T.range('epi', 'car2'), 0, 5, 11);
         c.epiglottis.spine.forEach((p) => { p[1] += 5 * c.k; p[2] += 11 * c.k; });
       },
+      real(c, T) {
+        const up = c.rand(4, 7), fwd = c.rand(12, 17);
+        T.move(T.range('epi', 'car2'), 0, up, fwd);
+        c.epiglottis.spine.forEach((p) => { p[1] += up * c.k; p[2] += fwd * c.k; });
+        c.fwdMm = Math.round(fwd);
+        // Long, narrow, floppy (omega) epiglottis fallen back: the gap under its tip changes each run.
+        c.floppy = c.rand(0, 1);
+        floppyEpiglottis(c, (c.age === 'child' ? 16 : 30) + c.floppy * (c.age === 'child' ? 14 : 22));   // gap under the tip: adult ~9 → 1 mm, child ~5 → 1.5 mm
+        Object.assign(c.epiglottis, { maxHalfWidth: c.epiglottis.maxHalfWidth * 0.8, cup: c.epiglottis.cup * 1.6 });
+        c.jawMask = 0.15;
+      },
+      tips(c) {
+        return [`This larynx sat about ${c.fwdMm} mm further forward than normal${c.floppy > 0.5 ? ', with the epiglottis almost on the posterior wall' : ''}. `
+          + 'The fiberoptic route: stay in the midline, flex UP early and hard after the uvula, slide under the epiglottis tip; '
+          + 'a jaw thrust (or pulling the tongue forward) lifts the epiglottis off the posterior wall. Straight on is the oesophagus.'];
+      },
     },
     {
-      id: 'obese', name: 'Obesity / sleep apnoea', group: 'Distorted anatomy', ages: ['adult'],
-      desc: 'Large tongue, long thick soft palate, and bulky lateral pharyngeal walls that leave a narrow, '
+      id: 'obese', name: 'Obesity / sleep apnoea', group: 'Distorted anatomy', ages: ['adult'], levels: true,
+      desc: 'REAL-LIFE: BMI ~55 with severe sleep apnoea. Asleep, the pharynx FALLS IN to a closed slit — the scope '
+          + 'cannot pass until the assistant holds a jaw thrust (J). Awake, the walls suck in on every breath in. '
+          + 'Redundant folds hide the midline, the epiglottis is floppy, and the saturation falls fast.',
+      descLearn: 'LEARNING: large tongue, long thick soft palate, and bulky lateral pharyngeal walls that leave a narrow, '
           + 'slit-like oropharynx. Easy to lose the midline.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.bulge(['mouth', 'mouthBack'], TONGUE, 4, 70);
         T.size(['uvula'], 0.85, 0.8);
         T.bulge(['uvula'], PALATE, 3.5, 50);
@@ -282,18 +322,67 @@ window.FOB = window.FOB || {};
         // Small FRC, high O2 use: desaturates in ~2½ min instead of 6; hard to mask (two hands).
         Object.assign(c.physio, { safeApnoea: 150, maskable: 0.6, obstruction: 0.12, hrBase: 84 });
       },
+      // Real-life: collapsible pharynx (jaw.js). Asleep the oropharynx shuts to a slit ~3–5 mm (scope 5.2 mm);
+      // a jaw thrust opens ~65 % of it back. Apnoea to 90 % in ~2 min after pre-oxygenation (small FRC).
+      real(c, T) {
+        T.bulge(['mouth', 'mouthBack'], TONGUE, 5, 70);
+        T.size(['uvula'], 0.8, 0.75);
+        T.bulge(['uvula'], PALATE, 4, 50);
+        T.size(['oro1', 'oro2', 'oroN', 'naso2'], 0.5, 0.7);
+        T.rough(['oro1', 'oro2', 'oroN', 'naso2'], 1.5);
+        c.foldSide = Math.random() < 0.5 ? PT_RIGHT : PT_LEFT;               // redundant folds push the lumen off-centre
+        T.bulge(['oro1', 'oro2', 'oroN'], c.foldSide + c.rand(-20, 20), c.rand(3, 5), 45);
+        T.bulge(['oro2', 'oroN'], POST + c.rand(-30, 30), c.rand(2, 3.5), 50);
+        T.size(['epi'], 0.75, 0.8);
+        floppyEpiglottis(c, c.rand(18, 32));
+        c.collapse = { ids: ['uvula', 'oro1', 'oro2', 'naso2', 'oroN'], sx: 0.25, sy: 0.35, asleep: 1, awake: 0.45 };
+        c.jawMask = 0.3;
+        Object.assign(c.physio, { safeApnoea: 120, maskable: 0.45, obstruction: 0.15, hrBase: 88, stress: 0.6 });
+      },
+      tips(c) {
+        return [c.awake
+          ? 'Awake, the obese pharynx sucks in on each breath in: advance during the breath OUT, keep the patient sitting up, '
+            + 'and a jaw thrust or tongue pull widens the space. Sedate lightly — sedation makes the collapse worse.'
+          : 'Asleep, the obese pharynx collapses completely: the scope cannot pass until the airway is opened (jaw thrust, '
+            + 'tongue pull, an oral airway/intubating airway). Pre-oxygenate head-up and expect desaturation in about 2 minutes.',
+          'Redundant folds pushed the lumen to the ' + (c.foldSide === PT_RIGHT ? 'patient’s right' : 'patient’s left')
+            + ' — find the midline again by looking for the dark lumen, not the middle of the screen.'];
+      },
     },
     {
-      id: 'tonsils', name: 'Large tonsils & adenoids', group: 'Distorted anatomy', ages: ['child'],
-      desc: 'Adenotonsillar hypertrophy (childhood sleep apnoea). Huge tonsils almost meet in the midline; '
+      id: 'tonsils', name: 'Large tonsils & adenoids', group: 'Distorted anatomy', ages: ['child'], levels: true,
+      desc: 'REAL-LIFE: a 2-year-old with obstructive sleep apnoea. Asleep, the huge tonsils KISS in the midline and the '
+          + 'pharynx closes — open it with a jaw thrust (J). By the nose, the large adenoid bleeds at a touch. '
+          + 'A small child desaturates in about a minute.',
+      descLearn: 'LEARNING: adenotonsillar hypertrophy (childhood sleep apnoea). Huge tonsils almost meet in the midline; '
           + 'by the nose, a large adenoid fills the nasopharynx.',
       apply(c, T) {
+        if (c.level === 'real') return this.real(c, T);
         T.bulge(['uvula', 'oro1', 'oro2'], PT_RIGHT, 9, 50);
         T.bulge(['uvula', 'oro1', 'oro2'], PT_LEFT, 9, 50);
         T.bulge(['naso1', 'naso2'], POST, 9, 70);
         T.rough(['oro1', 'oro2', 'naso1'], 1);
         T.lesion(['uvula', 'oro1', 'oro2', 'naso1', 'naso2'], 0xd66c6a);
         Object.assign(c.physio, { obstruction: 0.15, maskable: 0.65, hrBase: 120 });
+      },
+      real(c, T) {
+        const r = c.rand(10, 12), l = c.rand(10, 12);                         // grade 4 tonsils, not quite equal
+        T.bulge(['uvula', 'oro1', 'oro2'], PT_RIGHT, r, 50);
+        T.bulge(['uvula', 'oro1', 'oro2'], PT_LEFT, l, 50);
+        T.bulge(['naso1', 'naso2'], POST, c.rand(9, 11), 70);
+        T.rough(['oro1', 'oro2', 'naso1', 'naso2'], 1.2);
+        T.lesion(['uvula', 'oro1', 'oro2', 'naso1', 'naso2'], 0xd66c6a);
+        c.bigSide = r > l ? 'right' : 'left';
+        c.collapse = { ids: ['uvula', 'oro1', 'oro2', 'naso2', 'oroN'], sx: 0.35, sy: 0.5, asleep: 1, awake: 0.3 };
+        c.jawMask = 0.35;
+        c.friable = { re: /^Nasopharynx/, seconds: 0.5, msg: 'The adenoid BLEEDS — friable lymphoid tissue. Keep off the posterior wall.' };
+        Object.assign(c.physio, { obstruction: 0.2, maskable: 0.5, safeApnoea: 75, hrBase: 125, stress: 0.7 });
+      },
+      tips(c) {
+        return ['Big tonsils fall together when the child is asleep: jaw thrust (and CPAP, or an oral airway) opens the pharynx '
+          + 'for the scope and for the mask. A small child with sleep apnoea desaturates within about a minute of apnoea.',
+          c.nasal ? 'By the nose the adenoid fills the nasopharynx and bleeds at a touch — the oral route is usually kinder in these children.'
+                  : `The ${c.bigSide} tonsil was the bigger one — steer through the gap, not into the tonsil.`];
       },
     },
     {
