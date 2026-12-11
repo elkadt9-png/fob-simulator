@@ -13,12 +13,16 @@
 // 8b-2 (2026-12-11): a second DEVICE, the gel-cuff mask + fibrescope + Aintree catheter (gel.js). When
 // choice.dev === 'gel' the panel, the actions, the ventilation and the score come from ILMA.Gel; the frame loop,
 // the monitor, the scope and the side drawing are shared.
+// 8b-3 (2026-12-11): a third DEVICE, the video laryngeal mask (video.js): a camera in the mask bowl shows the larynx
+// live; the tube goes through the channel under vision. It reuses the rigid mask's numbers and most of its actions;
+// ILMA.Video.act() takes the ones that differ, and ILMA.Video.render() draws the camera picture instead of the scope.
 
 window.ILMA = window.ILMA || {};
 
 ILMA.Main = {
   choice: { kase: 'cico', level: 'learn', tech: 'blind', size: 5, dev: 'rigid' },
   gel() { return this.choice.dev === 'gel'; },
+  vid() { return this.choice.dev === 'video'; },
 
   start() {
     const $ = (id) => document.getElementById(id);
@@ -56,7 +60,8 @@ ILMA.Main = {
       setup: $('d-setup'), side: $('i-side'), mon: $('i-mon'), cap: $('i-cap'), devs: $('i-devs'), techwrap: $('i-techwrap'), sub: $('i-sub'),
     };
     this.el.devs.innerHTML = '<button data-v="rigid">Rigid handle<small>blind (Chandy) or over the scope</small></button>'
-      + '<button data-v="gel">Gel mask + Aintree<small>scope, catheter, tube over it</small></button>';
+      + '<button data-v="gel">Gel mask + Aintree<small>scope, catheter, tube over it</small></button>'
+      + '<button data-v="video">Video mask<small>camera in the mask, tube under vision</small></button>';
     ILMA.Side.init(this.el.side);
     this.el.cases.innerHTML = ILMA.Model.CASES.map((k) => `<button data-v="${k.id}">${k.name}</button>`).join('');
     this.el.levels.innerHTML = '<button data-v="learn">Learning</button><button data-v="real">Real-life</button>';
@@ -96,6 +101,7 @@ ILMA.Main = {
   // The 3D airway (only needed for the scope-guided technique, built at start for simplicity).
   reset() {
     this.dropScope();
+    if (this.el) ILMA.Video.drop(this);
     if (this.airway) this.airway.dispose();
     const c = FOB.Anatomy.build({ route: 'oral', side: 'right', age: 'adult', state: 'asleep', scenario: 'normal', level: 'learn' });
     c.label = 'Intubating laryngeal mask';
@@ -115,13 +121,15 @@ ILMA.Main = {
 
   begin() {
     const k = this.kase();
-    this.m = ILMA.Model.create(k, this.choice.level, this.gel() ? 'scope' : this.choice.tech);
+    this.m = ILMA.Model.create(k, this.choice.level, this.gel() ? 'scope' : this.vid() ? 'video' : this.choice.tech);
     this.m.size = this.choice.size;
     if (this.gel()) ILMA.Gel.extend(this.m);
+    if (this.vid()) ILMA.Video.extend(this.m);
     this.st = { t: 0, breathT: 0, beatT: 0, checkedCO2: false, co2Seen: 0, flatAtInsert: null, optimised: null, listened: false,
       wrongSeen: 0, confirmedWrong: false, overP: false, hits: 0, wasHit: false, co2After: false, co2AfterSeen: 0 };
     this.phase = 'mask';
     if (this.gel()) ILMA.Gel.begin(this);
+    else if (this.vid()) ILMA.Video.begin(this);
     else this.say('Pre-oxygenated, head neutral on a pillow. Deflate the cuff flat, then insert the mask.', 'info');
     this.refresh();
   },
@@ -131,6 +139,7 @@ ILMA.Main = {
     const m = this.m, st = this.st, M = ILMA.Model, k = this.kase();
     const say = (r) => { if (r && r.msg) this.say(r.msg, r.kind || 'info'); };
     if (this.gel() && m && !['start', 'again', 'newpt', 'finish'].includes(a)) { ILMA.Gel.act(this, a); return; }
+    if (this.vid() && m && this.phase !== 'done' && ILMA.Video.act(this, a)) { this.refresh(); return; }
     switch (a) {
       case 'start': this.begin(); return;
       case 'again': case 'newpt': this.reset(); return;
@@ -266,6 +275,7 @@ ILMA.Main = {
       const v = G ? G.vent(this) : M.vent(m);
       M.oxygen(m, G ? G.oxyV(v) : v, dt);
       if (G) G.frame(this, dt);
+      if (this.vid()) ILMA.Video.tick(this, dt);
       // breaths (rate 12) → capnogram
       st.breathT += dt;
       if (st.breathT > 5) {
@@ -304,10 +314,11 @@ ILMA.Main = {
       FOB.Labels.update(dt, this.camera);
       this.el.hud.innerHTML = `<b>Scope (${this.gel() ? (this.m.aic ? 'catheter over it' : 'catheter loaded') : 'through the tube'})</b><br>${sc.location}<br>${(Math.max(0, sc.depth) / 10).toFixed(1)} cm out of the mask`;
       FOB.ScopeView.render(this.scene, this.camera);
-    } else { FOB.Labels.render(null); this.el.hud.innerHTML = ''; }
-    this.renderer.domElement.style.visibility = sc ? 'visible' : 'hidden';
+    } else { FOB.Labels.render(null); if (!this.vid()) this.el.hud.innerHTML = ''; }
+    const vidOn = !sc && ILMA.Video.render(this);           // 8b-3: the video mask's camera picture
+    this.renderer.domElement.style.visibility = sc || vidOn ? 'visible' : 'hidden';
     document.body.classList.toggle('no-scope', !sc);
-    document.body.classList.toggle('scope-on', !!sc);
+    document.body.classList.toggle('scope-on', !!sc || vidOn);
     this.tick = (this.tick || 0) + dt;
     if (this.tick > 0.1) {
       this.tick = 0;
@@ -356,8 +367,8 @@ ILMA.Main = {
     const ch = this.choice, e = this.el, k = this.kase();
     const mark = (el, v) => el.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
     mark(e.cases, ch.kase); mark(e.levels, ch.level); mark(e.techs, ch.tech); mark(e.sizes, ch.size); mark(e.devs, ch.dev);
-    e.techwrap.hidden = this.gel();
-    e.sub.textContent = this.gel() ? 'gel mask · scope · Aintree catheter · tube over it' : 'rigid handle · blind or over the scope';
+    e.techwrap.hidden = this.gel() || this.vid();
+    e.sub.textContent = this.gel() ? 'gel mask · scope · Aintree catheter · tube over it' : this.vid() ? 'video mask · camera in the bowl · tube under vision' : 'rigid handle · blind or over the scope';
     e.setup.classList.toggle('locked', this.phase !== 'setup');
     const real = this.real();
     e.brief.innerHTML = `<b>${k.op}</b> · ${k.sex === 'F' ? 'Woman' : 'Man'}, ${k.h} cm, <b>${k.kg} kg</b><p>${k.desc}</p>`
@@ -371,6 +382,7 @@ ILMA.Main = {
     const done = (x) => (x ? ' class="done"' : '');
     if (ph === 'setup' || !m) { this.el.steps.innerHTML = '<li>Choose the patient, the technique and the mask size</li><li>Press Start</li>'; return; }
     if (this.gel()) { this.el.steps.innerHTML = ILMA.Gel.steps(this); return; }
+    if (this.vid()) { this.el.steps.innerHTML = ILMA.Video.steps(this); return; }
     const q = M.vq(m), blind = this.choice.tech === 'blind', past = ph !== 'mask';
     const s = [
       `<li${done(m.flat)}>Deflate the cuff flat, lubricate the back</li>`,
@@ -406,6 +418,7 @@ ILMA.Main = {
       h += `<br><span class="c-muted">Opening aims ${Math.abs(Math.round(a.ang))}° ${a.ang >= 0 ? 'posterior' : 'anterior'}, ${Math.abs(Math.round(a.dz))} mm ${a.dz >= 0 ? 'deep' : 'shallow'}${a.down ? ', epiglottis FOLDED' : ''}</span>`;
       if (m.d > 15) h += `<br><span class="c-muted">Tube tip: ${M.where(m)}</span>`;
     }
+    if (this.vid()) h += ILMA.Video.statusExtra(this);
     const ap = Math.round(m.apnoea);
     h += `<br>${ap > 2 ? `<b class="i-alarm">Not ventilated ${ap} s</b> · ` : ''}${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
     el.innerHTML = h;
@@ -420,6 +433,7 @@ ILMA.Main = {
     if (ph === 'setup') h = row(B('start', 'Start &#9654;', { cls: 'c-primary' }));
     else if (ph === 'done') h = row(B('again', '&#8634; Again'));
     else if (this.gel()) h = ILMA.Gel.actions(this, B, row, lab);
+    else if (this.vid()) h = ILMA.Video.actions(this, B, row, lab);
     else if (ph === 'mask' || (ph === 'tube' && m.d <= 15 && !this.scope)) {
       if (!m.ins) {
         h += row(B('flat', m.flat ? 'Cuff flat ✔' : 'Deflate cuff flat + lubricate', { dis: m.flat }));
@@ -456,7 +470,7 @@ ILMA.Main = {
       h += row(B('rRodOut', 'Rod out, pilot balloon through', { dis: s !== 2 }));
       h += row(B('rReconn', 'Reconnect + ventilate', { dis: s < 2 || m.removed || this.out }), B('listen', '&#127897; Listen'));
     }
-    const ready = m && (this.gel() ? m.ettCuff : ph === 'remove' && m.removed);
+    const ready = m && (this.gel() ? m.ettCuff : ph === 'remove' && m.removed);   // (video: removed = left in or taken out)
     if (ph !== 'setup' && ph !== 'done') h += row(B('finish', '&#10004; Finish', { cls: ready ? 'c-primary' : '' }));
     this.el.actions.innerHTML = h;
   },
@@ -467,7 +481,7 @@ ILMA.Main = {
     const m = this.m, st = this.st, M = ILMA.Model, k = this.kase();
     if (!m) return;
     this.dropScope();
-    if (this.gel()) { const r = ILMA.Gel.finish(this); this.phase = 'done'; this.showScore(r.head, r.rows, r.tips, r.cap); return; }
+    if (this.gel() || this.vid()) { ILMA.Video.drop(this); const r = (this.gel() ? ILMA.Gel : ILMA.Video).finish(this); this.phase = 'done'; this.showScore(r.head, r.rows, r.tips, r.cap); return; }
     const rows = [], tips = [];
     const pen = (label, p) => rows.push({ label, points: -p });
     const ok = (label) => rows.push({ label, points: 0 });
@@ -529,7 +543,7 @@ ILMA.Main = {
     const grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
     let best = {};
     try { best = JSON.parse(localStorage.getItem('fobIlmaBest') || '{}'); } catch (e) { /* ignore */ }
-    const key = `${this.gel() ? 'gel' : 'rigid'}-${this.choice.kase}-${this.choice.level}`, prev = best[key];
+    const key = `${this.choice.dev}-${this.choice.kase}-${this.choice.level}`, prev = best[key];
     if (prev === undefined || total > prev) { best[key] = total; try { localStorage.setItem('fobIlmaBest', JSON.stringify(best)); } catch (e) { /* ignore */ } }
     const r = this.el.result;
     r.hidden = false;

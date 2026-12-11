@@ -156,21 +156,23 @@ ILMA.Side = {
     if (!m || !m.ins) { if (m && m.size) label(`Size ${m.size} mask ready`, [-150, 125], '#d6dde3'); return; }
     // Device: metal tube (outside always; inside only when shown), handle, mask
     const dev = this.DEV.map(F), bowl = this.BOWL.map(F), A = F(this.A);
+    const vid = m.dev === 'video';           // 8b-3: video mask — no metal handle, a camera in the bowl
     if (show) {
-      g.fillStyle = 'rgba(150,170,190,0.55)'; poly(bowl, true); g.fill(); stroke(bowl, 1, '#b8c6d4', true);
+      g.fillStyle = vid ? 'rgba(120,160,215,0.55)' : 'rgba(150,170,190,0.55)'; poly(bowl, true); g.fill(); stroke(bowl, 1, '#b8c6d4', true);
       stroke(dev, 9, 'rgba(178,190,200,0.55)');
       stroke(dev, 7.4, 'rgba(40,48,56,0.85)');
       // elevating bar: lifted when the tube has pushed it
       const lifted = m.d > 15.2;
       const bar = lifted ? [A, [A[0] - 3, A[1] + 9]] : [A, [A[0] + 8, A[1] + 3]];
       stroke(bar, 1.6, '#e8eef3');
-      label('Mask', [bowl[3][0], bowl[3][1] - 7], '#b8c6d4', 'center');
+      label(vid ? 'Video mask' : 'Mask', [bowl[3][0], bowl[3][1] - 7], '#b8c6d4', 'center');
+      if (vid) { const cp = F([-24, -12]); g.fillStyle = '#7fd3ff'; g.beginPath(); g.arc(this.X(cp), this.Y(cp), 2.2 * S, 0, 7); g.fill(); label('camera', F([-40, -4]), '#7fd3ff', 'center'); }
     } else {
       const outside = dev.filter((p) => p[1] > 68);
       stroke(outside, 9, '#aab6c0');
     }
-    stroke(this.HANDLE.map(F), 6, '#8d99a3');
-    label('handle', F([-56, 129]), '#c9d2da', 'center');
+    if (!vid) { stroke(this.HANDLE.map(F), 6, '#8d99a3'); label('handle', F([-56, 129]), '#c9d2da', 'center'); }
+    else label('cable to the screen', F([-90, 132]), '#9fc6ea', 'center');
     // Tube
     let tp = null;
     if (m.d > 0) {

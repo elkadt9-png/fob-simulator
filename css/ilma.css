@@ -33,3 +33,19 @@ body.scope-on #i-side { left: auto; top: auto; right: 12px; bottom: 130px; width
   #d-msg { right: 205px; }
   body.scope-on #i-side { width: 170px; height: 125px; bottom: 120px; }
 }
+
+/* 8b-3: the video mask's screen — a frame over the 3D picture, lens fog (milky haze; video.js blurs the picture) and secretion smears */
+#i-vid { display: none; position: fixed; z-index: 2; left: var(--d-left); top: var(--d-top); right: 0; bottom: 0; pointer-events: none;
+  border: 10px solid #15191c; border-radius: 16px; box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.85); overflow: hidden; }
+body.vid-on #i-vid { display: block; }
+body.vid-on #d-pad { display: none; }
+body.vid-on #i-side { bottom: 12px; }
+#i-vfog, #i-vsec { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; }
+#i-vfog { background: radial-gradient(ellipse at 50% 50%, rgba(235, 240, 245, 0.42), rgba(235, 240, 245, 0.22)); }
+#i-vtxt { position: absolute; left: 12px; bottom: 8px; font: 11px/1 ui-monospace, Consolas, monospace; color: #9fe3ff; letter-spacing: 0.5px;
+  text-shadow: 0 0 3px #000; }
+body.vid-on #d-hud { left: calc(var(--d-left) + 22px); bottom: 34px; }
+@media (max-width: 700px) {
+  body.vid-on #d-hud { bottom: 142px; left: calc(var(--d-left) + 14px); max-width: 175px; font-size: 11px; }
+  #i-vid { border-width: 6px; }
+}

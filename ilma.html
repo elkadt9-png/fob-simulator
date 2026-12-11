@@ -23,6 +23,8 @@
   <canvas id="i-side"></canvas>
   <div id="d-hud"></div>
   <div id="d-msg"></div>
+  <!-- 8b-3: the video mask's screen frame (over #app), with lens fog and secretions -->
+  <div id="i-vid"><div id="i-vfog"></div><div id="i-vsec"></div><div id="i-vtxt"></div></div>
 
   <!-- Monitor -->
   <div id="i-mon" class="alarm-box"><div class="m-num"></div><canvas id="i-cap" width="460" height="80"></canvas></div>
@@ -94,6 +96,7 @@
   <script src="js/ilma/side.js"></script>
   <script src="js/ilma/view3d.js"></script>
   <script src="js/ilma/gel.js"></script>
+  <script src="js/ilma/video.js"></script>
   <script src="js/ilma/main.js"></script>
   <script>
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {

@@ -74,7 +74,7 @@ ILMA.Model = {
   align(m) {
     const right = m.dev === 'gel' ? ILMA.Gel.sizeFor(m.k.kg) : this.sizeFor(m.k.kg);   // 8b-2: gel mask sizes differ
     const fit = m.size == null ? 0 : (m.size - right) * -7;   // one size too small → 7 mm deeper
-    return { ang: m.base.ang + m.adj.ang, dz: m.base.dz + m.adj.dz + fit, lat: m.base.lat, down: m.down };
+    return { ang: m.base.ang + m.adj.ang, dz: m.base.dz + m.adj.dz + fit, lat: m.base.lat + (m.adj.lat || 0), down: m.down };   // 8b-3: adj.lat = video mask shift
   },
   // 0 (nothing goes in) … 1 (perfect) for ventilation through the mask.
   vq(m) {
