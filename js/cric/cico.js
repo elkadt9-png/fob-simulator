@@ -154,6 +154,8 @@ CRIC.Cico = {
     }
     this.monitor();
     this.beep(now);
+    // 2026-12-11: monitor alarms (js/fx.js FX.Alarm) while the CICO clock runs.
+    FX.Alarm.vitals(this.running ? { spo2: r.spo2, hr: r.hr, arrest: r.arrestAt !== null && r.hr < 1 } : null);
   },
 
   monitor() {
@@ -164,7 +166,7 @@ CRIC.Cico = {
     const arrest = r.arrestAt !== null && r.hr < 1;
     $('c-mon-s').textContent = arrest ? '--' : sp;
     $('c-mon-h').textContent = arrest ? '0' : Math.round(r.hr);
-    $('c-mon').className = arrest ? 'arrest' : sp >= 90 ? 'ok' : sp >= 80 ? 'warn' : sp >= 65 ? 'bad' : 'bad crit';
+    $('c-mon').className = (arrest ? 'arrest' : sp >= 90 ? 'ok' : sp >= 80 ? 'warn' : sp >= 65 ? 'bad' : 'bad crit') + ' alarm-box';
     $('c-mon-snd').innerHTML = this.muted ? '&#128263;' : '&#128266;';
     $('c-mon-msg').textContent = arrest ? 'CARDIAC ARREST — CPR' : '';
   },

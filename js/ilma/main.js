@@ -272,7 +272,9 @@ ILMA.Main = {
       st.beatT += dt;
       if (st.beatT > 60 / hr) { st.beatT = 0; if (FX.on && FX.on()) FX.tone(380 + (m.spo2 - 50) * 8, 0.07, 0.04); }
       if (this.out && !this.outDone) { this.outDone = true; setTimeout(() => this.finish(), 2500); }
-    }
+      // 2026-12-11: monitor alarms (js/fx.js FX.Alarm): saturation, heart rate, airway pressure, apnoea (no CO₂).
+      FX.Alarm.vitals({ spo2: m.spo2, hr, paw: v.via || v.paw >= 40 ? v.paw : null, apnoea: m.apnoea });
+    } else FX.Alarm.vitals(null);
     if (sc) {
       const k = FOB.Input.getCommand(), p = this.padHeld;
       sc.update(dt, {

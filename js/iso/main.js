@@ -379,6 +379,14 @@ ISO.Main = {
     const sc = this.scope, st = this.st, D = this.dev();
     if (this.phase === 'place' || this.phase === 'check') { st.t += dt; if (st.occlNow) st.occl += dt; }
     if (D && D.frame) D.frame(dt);
+    // 2026-12-11: monitor alarms (js/fx.js FX.Alarm): the bleeding lung's saturation (tube into one bronchus) and the
+    // blocker balloon blocking the trachea (pressure alarm, no CO₂).
+    if (this.phase === 'place' || this.phase === 'check') {
+      const v = {};
+      if (D === ISO.SLT && D.kase().bleed && st.spo2 != null) v.spo2 = st.spo2;
+      if (st.occlNow) { v.paw = 60; v.apnoea = 30; }
+      FX.Alarm.vitals(v);
+    } else FX.Alarm.vitals(null);
     if (sc) {
       const k = FOB.Input.getCommand(), p = this.padHeld;
       sc.update(dt, {

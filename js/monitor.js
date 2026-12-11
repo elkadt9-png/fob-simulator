@@ -122,6 +122,8 @@ FOB.Monitor = {
     }
     if (s < this.ARREST_AT) this.lowFor += dt; else this.lowFor = 0;
     if (this.lowFor > this.ARREST_SECONDS || s < 35) { this.ended = true; this.onEnd('arrest'); }
+    // 2026-12-11: monitor alarms (js/fx.js FX.Alarm) while a case is running.
+    FX.Alarm.vitals(FOB.Session.started && !this.ended ? { spo2: s, hr: this.hr, child: c.age === 'child' } : null);
     this.paint(dt);
   },
 
@@ -168,7 +170,7 @@ FOB.Monitor = {
     const s = Math.round(this.shown);
     this.spo2El.textContent = s;
     this.hrEl.textContent = Math.round(this.hr);
-    this.el.className = s < this.CICO_AT ? 'crit' : s < 90 ? 'warn' : '';
+    this.el.className = (s < this.CICO_AT ? 'crit' : s < 90 ? 'warn' : '') + ' alarm-box';   // alarm-box: FX.Alarm flashes it
     this.heartEl.style.opacity = 0.35 + 0.65 * this.blip;
     this.stateEl.textContent = this.c.awake ? 'awake · nasal O₂' : FOB.Session.started ? 'apnoeic' : 'pre-oxygenated';
     if (!dt) return;

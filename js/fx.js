@@ -241,3 +241,119 @@ else FX.init();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 })();
+
+// =====================================================================================================================
+// 2026-12-11: MONITOR ALARMS for every module with a patient who can deteriorate (user: "as the patient's condition is
+// deteriorating we need to hear the alarms and the sounds of the monitors, as in real life").
+// Sounds follow the usual theatre-monitor pattern (after IEC 60601-1-8, simplified):
+//   level 1 MEDIUM priority (yellow): three rising tones, repeated every 8 s
+//   level 2 HIGH priority (red):      ten harsh pulses (3 + 2, pause, 3 + 2), repeated every 4.5 s
+//   level 3 CRISIS (arrest):          the high-priority burst every 2.6 s
+// Each module calls FX.Alarm.vitals({...}) every frame while a patient is being managed (or FX.Alarm.set(level,
+// reason)); if the calls stop (case over, menu open) the alarm stops by itself within 1.5 s.
+// The monitor box (any element with class "alarm-box") flashes and shows the reason; tapping it silences the sound
+// for one minute, like the alarm-silence key on a real monitor. The 🔔 setting (FX.muted) silences everything.
+// THRESHOLDS (ASSUMPTIONS, typical adult defaults): SpO₂ < 90 medium, < 85 high · HR < 50 or > 140 medium,
+// < 40 or > 160 high (2-year-old: < 80 or > 180 medium, < 60 or > 200 high) · airway pressure > 35 medium, ≥ 40 high · no CO₂ for 25 s (apnoea) high · systolic < 80
+// medium, < 70 high · arrest crisis.
+// =====================================================================================================================
+FX.Alarm = {
+  level: 0, reason: '', next: 0, silentUntil: 0, stale: null, styled: false,
+
+  // Judge a set of vitals (any of them may be missing). null = no patient being monitored.
+  vitals(v) {
+    if (window.FOB && FOB.Docs && FOB.Docs.visible) v = null;     // reading a page in the side panel: the simulator is paused
+    if (!v) { this.set(0, ''); return; }
+    let lv = 0, why = '';
+    const up = (l, r) => { if (l > lv) { lv = l; why = r; } };
+    if (v.arrest) up(3, 'ASYSTOLE — CARDIAC ARREST');
+    if (v.spo2 != null) { if (v.spo2 < 85) up(2, `SpO₂ ${Math.round(v.spo2)} % LOW`); else if (v.spo2 < 90) up(1, `SpO₂ ${Math.round(v.spo2)} % low`); }
+    if (v.hr != null && !v.arrest) {
+      // Small child (v.child): normal heart rate is faster — medium < 80 or > 180, high < 60 or > 200 (ASSUMPTION, toddler).
+      const [lo2, lo1, hi1, hi2] = v.child ? [60, 80, 180, 200] : [40, 50, 140, 160];
+      if (v.hr < lo2) up(2, `HR ${Math.round(v.hr)} — BRADYCARDIA`); else if (v.hr > hi2) up(2, `HR ${Math.round(v.hr)} — TACHYCARDIA`);
+      else if (v.hr < lo1) up(1, `HR ${Math.round(v.hr)} low`); else if (v.hr > hi1) up(1, `HR ${Math.round(v.hr)} high`);
+    }
+    if (v.paw != null) { if (v.paw >= 40) up(2, `AIRWAY PRESSURE ${Math.round(v.paw)} HIGH`); else if (v.paw > 35) up(1, `Airway pressure ${Math.round(v.paw)} high`); }
+    if (v.apnoea != null && v.apnoea >= 25) up(2, `APNOEA ${Math.round(v.apnoea)} s — no CO₂`);
+    if (v.bpSys != null) { if (v.bpSys < 70) up(2, `BP ${Math.round(v.bpSys)} systolic — HYPOTENSION`); else if (v.bpSys < 80) up(1, `BP ${Math.round(v.bpSys)} systolic low`); }
+    this.set(lv, why);
+  },
+
+  set(level, reason) {
+    this.style();
+    const now = performance.now();
+    if (level > this.level) { this.next = 0; if (this.level) this.silentUntil = 0; }   // getting worse: sound at once, even if silenced
+    this.level = level; this.reason = reason || '';
+    const b = document.body;
+    if (b) {
+      b.classList.toggle('alarm-1', level === 1); b.classList.toggle('alarm-2', level >= 2);
+      b.classList.toggle('alarm-silenced', level > 0 && now < this.silentUntil);
+      const txt = level ? `⚠ ${this.reason}${now < this.silentUntil ? ' · 🔕 silenced 1 min' : ''}` : '';
+      let seen = false;      // is any monitor box on screen?
+      document.querySelectorAll('.alarm-box:not(#fx-alarm-float)').forEach((el) => {
+        let tag = el.querySelector(':scope > .fx-alarm-tag');
+        if (!tag) { tag = document.createElement('div'); tag.className = 'fx-alarm-tag'; el.appendChild(tag); }
+        if (tag.textContent !== txt) tag.textContent = txt;
+        // On screen = the middle of the box is really visible (not scrolled off inside the panel, not covered).
+        if (!level || seen || !el.offsetParent) return;
+        const r = el.getBoundingClientRect(), hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+        if (hit && el.contains(hit)) seen = true;
+      });
+      // No monitor on screen (hidden panel, scrolled away, or none on this page): a floating banner at the top instead.
+      let fl = document.getElementById('fx-alarm-float');
+      if (level && !seen) {
+        if (!fl) { fl = document.createElement('div'); fl.id = 'fx-alarm-float'; fl.className = 'alarm-box'; fl.title = 'Tap to silence for 1 minute'; b.appendChild(fl); }
+        fl.hidden = false;
+        const t = fl.querySelector('.fx-alarm-tag') || fl.appendChild(Object.assign(document.createElement('div'), { className: 'fx-alarm-tag' }));
+        if (t.textContent !== txt) t.textContent = txt;
+      } else if (fl) fl.hidden = true;
+    }
+    clearTimeout(this.stale);
+    if (level) this.stale = setTimeout(() => this.set(0, ''), 1500);    // the module stopped reporting
+    if (!level || now < this.silentUntil || now < this.next) return;
+    this.next = now + (level >= 3 ? 2600 : level === 2 ? 4500 : 8000);
+    this.play(level);
+  },
+
+  silence(sec = 60) { this.silentUntil = performance.now() + sec * 1000; this.set(this.level, this.reason); },
+
+  play(level) {
+    if (!FX.on || !FX.on()) return;
+    const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5;
+    if (level === 1) {
+      // 2026-12-11: louder (user could not hear them): well above the pulse beep (0.05), like a real monitor.
+      [C5, E5, G5].forEach((f, i) => { FX.tone(f, 0.22, 0.24, { type: 'triangle', at: i * 0.26 }); FX.tone(f * 2, 0.22, 0.05, { at: i * 0.26 }); });
+      return;
+    }
+    // high priority: C E G – G C, pause, C E G – G C (square wave = the harsh monitor timbre)
+    const burst = [[0, C5], [0.15, E5], [0.3, G5], [0.55, G5], [0.7, C6]];
+    [0, 1.15].forEach((o) => burst.forEach(([t, f]) => FX.tone(f, 0.13, 0.13, { type: 'square', at: o + t, attack: 0.004 })));
+  },
+
+  // CSS for the flashing monitor and the reason tag (once per page) + tap-to-silence.
+  style() {
+    if (this.styled || !document.head) return;
+    this.styled = true;
+    const s = document.createElement('style');
+    s.textContent = `
+      #fx-alarm-float { position: fixed; right: 12px; top: calc(var(--c-top-h, 52px) + 8px); z-index: 60;
+        border-radius: 7px; max-width: 90vw; }
+      #fx-alarm-float .fx-alarm-tag { margin: 0; padding: 6px 12px; font-size: 13px; }
+      .fx-alarm-tag { display: none; margin-top: 4px; padding: 2px 6px; border-radius: 5px; font: 700 11px/1.3 system-ui, sans-serif;
+        letter-spacing: 0.02em; cursor: pointer; }
+      body.alarm-1 .fx-alarm-tag, body.alarm-2 .fx-alarm-tag { display: block; }
+      body.alarm-1 .fx-alarm-tag { background: #5a4a12; color: #ffe08a; }
+      body.alarm-2 .fx-alarm-tag { background: #6b1410; color: #fff; animation: fxAlarmTag 0.7s steps(1) infinite; }
+      body.alarm-1 .alarm-box { box-shadow: 0 0 0 2px #e8c45a; }
+      body.alarm-2 .alarm-box { animation: fxAlarmBox 0.7s steps(1) infinite; }
+      body.alarm-silenced .alarm-box { animation: none; box-shadow: 0 0 0 2px #8a3a34; }
+      body.alarm-silenced .fx-alarm-tag { animation: none; }
+      @keyframes fxAlarmBox { 0% { box-shadow: 0 0 0 3px #ff4a3a, 0 0 22px rgba(255,74,58,0.7); } 50% { box-shadow: 0 0 0 2px #6b1410; } }
+      @keyframes fxAlarmTag { 0% { background: #c0201a; } 50% { background: #6b1410; } }`;
+    document.head.appendChild(s);
+    document.addEventListener('click', (e) => {
+      if (this.level && e.target.closest && e.target.closest('.alarm-box') && !e.target.closest('button')) this.silence(60);
+    });
+  },
+};

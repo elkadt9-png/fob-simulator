@@ -166,6 +166,8 @@ DLT.OLV = {
     }
     // Pulse oximeter beep: pitch falls with the saturation (the sound everyone in theatre listens to).
     if (this.t - this.lastBeep > 60 / this.hr * sp && FX.on && FX.on()) { this.lastBeep = this.t; FX.tone(300 + (this.spo2 - 60) * 14, 0.07, 0.05); }
+    // 2026-12-11: monitor alarms (js/fx.js FX.Alarm).
+    FX.Alarm.vitals({ spo2: this.spo2, hr: this.hr, paw: this.ppeak, bpSys: this.bp[0] });
     this.vt = (this.vt || 0) + dt;
     if (this.vt > 0.25) { this.vt = 0; this.vitals(); }     // the monitor redraws 4× a second
   },
