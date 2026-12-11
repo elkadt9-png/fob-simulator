@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Laryngoscopy Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#101418">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/cric.css">
+  <link rel="stylesheet" href="css/blocks.css">
+  <link rel="stylesheet" href="css/dlt.css">
+  <link rel="stylesheet" href="css/ilma.css">
+  <link rel="stylesheet" href="css/laryng.css">
+</head>
+<body>
+  <!-- 8f-1 (2026-12-11): DIRECT LARYNGOSCOPY + INTUBATION with a curved (Macintosh-type) blade (js/laryng/*.js).
+       Main picture: the view down the blade (canvas #l-view, 2D — no 3D engine on this page); inset: a side drawing
+       of the head position and the line of sight (#l-side). -->
+  <canvas id="l-view"></canvas>
+  <canvas id="l-side"></canvas>
+  <div id="d-hud"></div>
+  <div id="d-msg"></div>
+
+  <!-- Monitor -->
+  <div id="i-mon" class="alarm-box"><div class="m-num"></div><canvas id="i-cap" width="460" height="80"></canvas></div>
+
+  <!-- Hold buttons (mouse / touch). Keyboard: ↑ deeper, ↓ back, Space lift -->
+  <div id="d-pad">
+    <button data-p="deep" title="Blade tip deeper (&uarr;)">&#9650; Deeper</button>
+    <button data-p="lift" title="Lift along the handle (Space)" class="l-lift">&#11014; Lift</button>
+    <button data-p="back" title="Blade tip back (&darr;)">&#9660; Back</button>
+  </div>
+
+  <!-- Top bar -->
+  <div id="c-top">
+    <span class="c-title">&#128308; Laryngoscopy <small>direct, curved blade · tube or bougie</small></span>
+    <div class="c-group">
+      <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
+    </div>
+    <a class="c-btn" href="index.html" title="Home: all airway modules">&#8962; Home</a>
+  </div>
+
+  <!-- Side panel -->
+  <div id="c-panel">
+    <button id="d-panel-toggle" title="Hide / show this panel">&#9776;</button>
+    <div class="c-scroll">
+      <div id="d-setup">
+        <div class="d-pick">
+          <div class="c-label">Patient</div>
+          <div id="d-cases" class="c-chips"></div>
+          <div class="c-label">Difficulty</div>
+          <div id="d-levels" class="b-row"></div>
+        </div>
+        <div class="c-card c-brief" id="d-brief"></div>
+      </div>
+      <div class="c-label">Steps</div>
+      <ol id="d-steps" class="c-steps"></ol>
+      <div id="d-status" class="c-muted"></div>
+      <div id="d-result" class="c-card" hidden></div>
+    </div>
+    <div id="c-actions"></div>
+  </div>
+
+  <script src="js/fx.js"></script>
+  <script src="js/laryng/model.js"></script>
+  <script src="js/laryng/view.js"></script>
+  <script src="js/laryng/side.js"></script>
+  <script src="js/laryng/main.js"></script>
+  <script>
+    window.FOB = window.FOB || {};
+    LARYNG.Main.start();
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+/* laryng.css — 8f-1 laryngoscopy page. Builds on cric.css + blocks.css + dlt.css + ilma.css (same layout and monitor). */
+
+/* The view down the blade fills the picture area; the side drawing is a small inset bottom-left of it. */
+#l-view { position: fixed; z-index: 1; left: var(--d-left); top: var(--d-top); width: calc(100vw - var(--d-left)); height: calc(100vh - var(--d-top)); background: #07090b; }
+#l-side { position: fixed; z-index: 4; left: calc(var(--d-left) + 12px); bottom: calc(12px + env(safe-area-inset-bottom)); width: 260px; height: 190px;
+  border: 1px solid #2c343c; border-radius: 12px; background: #0d1114; }
+/* readout under the monitor, top right (the buttons are bottom right, the side drawing bottom left) */
+#d-hud { left: auto; right: 10px; bottom: auto; top: calc(var(--d-top) + 150px); max-width: 250px; }
+body.blade-in #d-pad { display: grid; }
+#d-pad { display: none; grid-template-columns: repeat(2, 96px); }
+#d-pad .l-lift { grid-row: span 2; font-size: 17px; font-weight: 700; background: #1f3a5f; border-color: #4b78b0; }
+#d-pad .l-lift.down { background: #2f5a35; border-color: #9fe39f; }
+.l-bar { display: inline-block; position: relative; width: 110px; height: 9px; margin-left: 6px; border-radius: 5px; background: #2a3138; vertical-align: middle; overflow: hidden; }
+.l-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #7fd07f; }
+.l-bar u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #f2d27a; }
+#c-actions button.on { background: #2f5a35; border-color: #9fe39f; }
+
+@media (max-width: 700px) {
+  #l-side { width: 150px; height: 110px; }
+  body.blade-in #l-side { display: none; }      /* phones: no room beside the hold buttons */
+  #d-hud { top: calc(var(--d-top) + 120px); max-width: 190px; font-size: 11px; }
+  #d-pad { grid-template-columns: repeat(2, 76px); }
+}
