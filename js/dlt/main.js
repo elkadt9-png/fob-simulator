@@ -136,6 +136,8 @@ DLT.Main = {
     this.c = c;
     this.airway = FOB.Airway.create(this.scene, c);
     FOB.Labels.setCase(this.airway, c);
+    if (this.lar) this.lar.dispose();
+    this.lar = DLT.Laryngo.create(this.scene, this.airway, c.stations);      // laryngoscope view (blind part)
     // The length of trachea from the cords to the carina (mm along the centre line).
     const main = this.airway.branches[0], ids = c.stations.map((st) => st.id);
     this.cordsU = main.keyframes[ids.indexOf('glottis')].s - main.length;
@@ -357,12 +359,31 @@ DLT.Main = {
       FOB.Labels.update(dt, this.camera);
       this.hud();
     } else { FOB.Labels.render(null); this.el.hud.innerHTML = ''; }
+    // Fix 2026-12-10: before the scope is in (blind placement, fibreoptic route before the stylet is out) show the
+    // laryngoscope view instead of a dark screen; its text sits at the bottom of the picture.
+    const lary = !sc && !!this.tube && (this.phase === 'blind' || this.phase === 'fob');
+    this.laryMode(lary);
     this.el.noview.hidden = !!sc;
     document.body.classList.toggle('no-scope', !sc);
-    this.renderer.domElement.style.visibility = sc ? 'visible' : 'hidden';
+    this.renderer.domElement.style.visibility = sc || lary ? 'visible' : 'hidden';
     if (sc) FOB.ScopeView.render(this.scene, this.camera);
+    else if (lary) { this.lar.view(this.camera, 62); this.renderer.render(this.scene, this.camera); }
     this.tick = (this.tick || 0) + dt;
     if (this.tick > 0.25) { this.tick = 0; this.status(); if (this.choice.level === 'learn' || this.phase === 'done') this.drawSchema(); }
+  },
+
+  // Switch the laryngoscope view on / off: solid tube copy instead of the see-through one, normal camera field.
+  laryMode(on) {
+    if (on) {                                             // redraw only when the tube moved or turned
+      const key = `${this.tube.u}|${this.st.rotated}`;
+      if (key !== this.laryKey || on !== this.laryOn) { this.laryKey = key; this.lar.draw(this.tube, this.st.rotated ? 1 : 0); }
+    }
+    if (on === this.laryOn) return;
+    this.laryOn = on;
+    document.body.classList.toggle('lary', on);
+    this.lar.group.visible = on;
+    if (this.tube) this.tube.group.visible = !on;
+    if (!on) FOB.ScopeView.resize(this.camera);           // back to the scope's field of view
   },
 
   // Has the operator actually looked? Tracheal lumen: the carina in view, close, for 1 s. Bronchial: 1.5 s.
@@ -432,10 +453,11 @@ DLT.Main = {
     if (ph === 'setup') return '<div class="d-nv-ico">&#129729;</div>Choose the patient, the tube and the technique, then press <b>Start &#9654;</b> in the panel.';
     if (ph === 'done') return '<div class="d-nv-ico">&#127937;</div>Finished — see the score in the panel.';
     if (ph === 'blind' && T) {
+      // Shown over the laryngoscope view (bottom of the picture): depth at the teeth + the next step.
       const cm = parseFloat(this.teeth(T.u));
       const next = !st.cords ? 'Press <b>Through the cords</b>' : st.stylet ? 'Press <b>Stylet out</b>'
         : !st.rotated ? 'Press <b>Turn 90° left</b>' : 'Advance with <b>In 1 cm / In 0.5</b>, then <b>Tracheal cuff up</b>';
-      return `<div class="d-nv-title">Laryngoscopy — no scope yet</div>${this.blindPic(cm, st.cords, st.rotated)}`
+      return `<div class="d-nv-title">Laryngoscopy${st.cords ? ' — tube through the cords' : ''}</div>`
         + `<div class="d-depth">${st.cords ? cm.toFixed(1) + ' cm' : '—'}</div><small>${st.cords ? 'at the teeth' + (st.rotated ? ' · turned 90° left' : '') : 'tube not yet through the cords'}</small>`
         + `<div class="d-nv-next">Next: ${next}</div>`;
     }

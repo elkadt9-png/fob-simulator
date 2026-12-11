@@ -260,7 +260,7 @@ ISO.RDLT = {
   noview() {
     const M = this.M, T = this.T, ph = M.phase;
     const big = (a, label, sub) => `<button class="d-nv-btn" data-a="${a}">${label}<small>${sub}</small></button>`;
-    if (ph === 'place') return `<div class="d-nv-title">Laryngoscopy — no scope yet</div><div class="d-depth">${this.teeth(T.u)} cm</div>`
+    if (ph === 'place') return `<div class="d-nv-title">Laryngoscopy — tube through the cords</div><div class="d-depth">${this.teeth(T.u)} cm</div>`
       + `<small>at the teeth${M.st.rotated ? ' · turned 90° right' : ''}</small>`
       + `<div class="d-nv-next">Next: ${!M.st.rotated ? 'Press <b>Turn 90° right</b>' : 'Advance with <b>In 1 cm / In 0.5</b>, then <b>Tracheal cuff up</b>'}</div>`;
     return '<div class="d-nv-title">Scope out of the tube</div><div class="d-nv-next">Put the scope down one lumen to see inside:</div>'

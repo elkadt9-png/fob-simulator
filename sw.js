@@ -5,7 +5,7 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v40';
+const CACHE = 'fob-sim-v41';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
@@ -17,7 +17,7 @@ const FILES = [
   './img/cric/front-skin.jpg', './img/cric/front-xray.jpg', './img/cric/oblique-xray.jpg', './img/cric/female-xray.jpg',
   './img/cric/obese-skin.jpg', './img/cric/side-male.jpg', './img/cric/side-obese.jpg',
   './blocks.html', './css/blocks.css', './js/blocks/tissue.js', './js/blocks/mouth.js', './js/blocks/main.js',
-  './dlt.html', './css/dlt.css', './js/dlt/tree.js', './js/dlt/tube.js', './js/dlt/olv.js', './js/dlt/main.js',
+  './dlt.html', './css/dlt.css', './js/dlt/tree.js', './js/dlt/tube.js', './js/dlt/laryngo.js', './js/dlt/olv.js', './js/dlt/main.js',
   './iso.html', './js/iso/blocker.js', './js/iso/main.js', './js/iso/rtube.js', './js/iso/rdlt.js', './js/iso/slt.js',
   './js/dlt/challenge.js', './js/dlt/quiz-data.js', './dlt-manual.html', './dlt-guide.html', './dlt-quiz.html',
   './img/dlt/t-ideal.jpg', './img/dlt/b-ideal.jpg', './img/dlt/t-deep.jpg', './img/dlt/b-deep.jpg', './img/dlt/t-shallow.jpg', './img/dlt/t-hern.jpg', './img/dlt/t-right.jpg', './img/dlt/b-right.jpg', './img/dlt/b-trachea.jpg', './img/dlt/t-leak.jpg',

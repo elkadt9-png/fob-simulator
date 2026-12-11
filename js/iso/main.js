@@ -166,6 +166,8 @@ ISO.Main = {
     this.c = c;
     this.airway = FOB.Airway.create(this.scene, c);
     FOB.Labels.setCase(this.airway, c);
+    if (this.lar) this.lar.dispose();
+    this.lar = DLT.Laryngo.create(this.scene, this.airway, c.stations);   // laryngoscope view (right DLT, blind)
     this.scopeCfg = { ...FOB.config.scope, tipRadius: 1.9, bendingSectionLength: 20, advanceSpeed: 14 };
     this.scope = null;
     this.phase = 'setup';
@@ -385,8 +387,23 @@ ISO.Main = {
       this.el.hud.innerHTML = D ? D.hud() : this.hudHTML();
       FOB.ScopeView.render(this.scene, this.camera);
     } else { FOB.Labels.render(null); this.el.hud.innerHTML = ''; }
+    // Right DLT before the scope is in: the laryngoscope view (js/dlt/laryngo.js), text at the bottom.
+    const lary = !sc && D === ISO.RDLT && !!D.T && this.phase === 'place';
+    if (lary) {
+      const key = `${D.T.u}|${this.st.rotated}`;
+      if (key !== this.laryKey || !this.laryOn) { this.laryKey = key; this.lar.draw(D.T, this.st.rotated ? -1 : 0); }
+    }
+    if (lary !== !!this.laryOn) {
+      this.laryOn = lary;
+      document.body.classList.toggle('lary', lary);
+      this.lar.group.visible = lary;
+      if (D && D.T) D.T.group.visible = !lary;
+      if (!lary) FOB.ScopeView.resize(this.camera);
+    }
+    if (lary) { this.lar.view(this.camera, 62); this.renderer.render(this.scene, this.camera); }
     this.el.noview.hidden = !!sc;
-    this.renderer.domElement.style.visibility = sc ? 'visible' : 'hidden';
+    document.body.classList.toggle('no-scope', !sc);          // scope buttons only with a scope in
+    this.renderer.domElement.style.visibility = sc || lary ? 'visible' : 'hidden';
     this.tick = (this.tick || 0) + dt;
     if (this.tick > 0.25) {
       this.tick = 0; this.status();

@@ -18,6 +18,10 @@ body.panel-min { --d-left: 0px; }
 #d-noview .d-nv-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
 #d-noview .d-nv-btn { pointer-events: auto; cursor: pointer; background: #1f3a5f; color: #fff; border: 1px solid #4b78b0; border-radius: 10px; padding: 12px 16px; font-size: 16px; font-weight: 700; min-width: 170px; }
 #d-noview .d-nv-btn:hover { background: #2a4d7c; }
+/* Laryngoscope view on: the text moves to the bottom of the picture, over a dark band. */
+body.lary #d-noview { justify-content: flex-end; padding-bottom: 28px; background: linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0) 38%); }
+body.lary #d-noview .d-depth { font-size: 34px; margin-top: 2px; }
+body.lary #d-noview .d-nv-title { font-size: 16px; margin-bottom: 2px; }
 #d-noview .d-nv-btn small { color: #b9cde6; font-weight: 400; font-size: 12px; }
 
 /* Anatomical labels (same look as the FOB simulator) */
