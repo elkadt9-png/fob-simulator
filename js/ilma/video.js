@@ -253,7 +253,8 @@ ILMA.Video = {
     if (key !== this.key) { this.key = key; this.build(M, p); }
     cam.position.copy(p.P); cam.up.copy(p.up); cam.lookAt(p.P.clone().add(p.dir));
     const w = M.app.clientWidth || 1, h = M.app.clientHeight || 1;
-    if (cam.fov !== this.FOV || Math.abs(cam.aspect - w / h) > 1e-3) { cam.fov = this.FOV; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const fov = this.fovFor(w / h);
+    if (cam.fov !== fov || Math.abs(cam.aspect - w / h) > 1e-3) { cam.fov = fov; cam.aspect = w / h; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld();
     const r = M.renderer;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = FOB.config.view.exposure * 0.9;
@@ -272,6 +273,9 @@ ILMA.Video = {
     M.el.hud.innerHTML = M.real() ? '' : `<b>Mask camera</b><br>${this.hint(m)}`;
     return true;
   },
+  // Vertical field of view: 75°, but on a wide screen no more than 80° across (the side walls are so close to the LED
+  // that wider they glare white).
+  fovFor(aspect) { return Math.min(this.FOV, 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(40)) / aspect) * 180 / Math.PI); },
   // Learning: what the screen shows, in words.
   hint(m) {
     const a = ILMA.Model.align(m), g = m.gScr;

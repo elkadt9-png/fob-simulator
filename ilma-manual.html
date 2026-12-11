@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>User Manual — Intubating Laryngeal Mask Simulator</title>
+  <!-- 8b-4 (2026-12-11): user manual of the intubating-mask page (ilma.html): rigid-handle mask (blind / scope),
+       gel mask + Aintree catheter, video mask. Numbers and scoring copied from js/ilma/*.js — keep them in step. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">User Manual</span>
+    <a class="btn" href="ilma-anatomy.html">Anatomy</a>
+    <a class="btn" href="ilma-guide.html">Clinical guide</a>
+    <a class="btn" href="ilma-quiz.html">Quiz</a>
+    <a class="btn go" href="ilma.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Intubating Laryngeal Mask Simulator</h1>
+    <p class="lead">Intubation through a laryngeal mask, the classic rescue when laryngoscopy has failed but the mask ventilates. Three devices:
+      a <b>rigid-handle intubating mask</b> (blind or over a scope), a <b>gel mask with an intubation catheter</b> placed over a scope, and a
+      <b>video mask</b> with a camera in its bowl.</p>
+
+    <div class="toc">
+      <a href="#quick">Quick start</a>
+      <a href="#screen">The screen</a>
+      <a href="#controls">Controls</a>
+      <a href="#rigid">Rigid handle</a>
+      <a href="#gel">Gel mask + catheter</a>
+      <a href="#video">Video mask</a>
+      <a href="#monitor">Monitor &amp; alarms</a>
+      <a href="#score">Scoring</a>
+      <a href="#help">Tips &amp; problems</a>
+    </div>
+
+    <h2 id="quick">Quick start</h2>
+    <ol class="steps">
+      <li>Open <b>Intubating LMA</b> from the home screen.</li>
+      <li>Choose a <b>Patient</b>, <b>Learning</b>, a <b>Device</b> (and for the rigid mask a <b>Technique</b>) and the <b>Mask size</b>. Read the patient card: the weight decides the size.</li>
+      <li>Press <b>Start</b> and follow the <b>Steps</b> list in the panel. Each step ticks green when it is done.</li>
+      <li>Press <b>Finish</b> when the tube is confirmed and the mask has been dealt with. Read the score and the tips, then try <b>Real-life</b> and the harder patients.</li>
+    </ol>
+    <div class="card tip"><b>Learning or Real-life?</b><br><b>Learning</b>: the side drawing shows the inside live, the status line says where the mask's opening points and
+      where the tube tip is, and the mistakes happen the same way every time. <b>Real-life</b>: the mask lands differently each time, the side drawing
+      shows only the outside until the end, and you judge by feel, the monitor and (with the scope or the video mask) what you see.</div>
+
+    <h2 id="screen">The screen</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Top bar</b></td><td>&#128214; &#129729; &#128216; &#10067; open this manual, the anatomy page, the clinical guide and the quiz beside the simulator (it pauses while they are open).
+        &#128276; sound on / off. <b>&#8962; Home</b> all the modules.</td></tr>
+      <tr><td><b>Panel (left)</b></td><td>Patient, difficulty, device, technique, size; the <b>Steps</b>; the <b>status</b> (mask, cuff volume and pressure, tube depth,
+        time without ventilation) and the buttons. &#9776; folds it away.</td></tr>
+      <tr><td><b>Side drawing</b></td><td>A cut-away of the head and neck from the right, head on the left. It fills the picture; while the scope or the video mask's
+        camera is in use it becomes a small picture at the bottom right.</td></tr>
+      <tr><td><b>Scope picture</b></td><td>Round fibrescope view, front of the patient at the top. Hold the buttons at the bottom right to move it.</td></tr>
+      <tr><td><b>Video mask screen</b></td><td>The camera in the mask, front of the patient at the top. In Learning a hint at the bottom left says what to adjust.</td></tr>
+      <tr><td><b>Monitor (top right)</b></td><td>SpO₂, end-tidal CO₂, tidal volume, airway pressure, the mask cuff and the <b>capnogram</b>.</td></tr>
+    </table>
+
+    <h2 id="controls">Controls</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><span class="key">&uarr;</span> <span class="key">&darr;</span></td><td>Advance / withdraw the scope</td></tr>
+      <tr><td><span class="key">&larr;</span> <span class="key">&rarr;</span></td><td>Rotate the scope</td></tr>
+      <tr><td><span class="key">Shift</span> <span class="key">Ctrl</span></td><td>Tip up / tip down</td></tr>
+      <tr><td><span class="key">L</span></td><td>Labels on the scope picture</td></tr>
+      <tr><td><span class="key">V</span></td><td>Sound on / off</td></tr>
+      <tr><td><b>Phone / tablet</b></td><td>Everything else is a button in the panel. The scope buttons appear only while the scope is in.</td></tr>
+    </table>
+
+    <!-- ===== Rigid ===== -->
+    <h2 id="rigid">Rigid-handle intubating mask</h2>
+    <p>A curved metal airway tube with a handle and a laryngeal mask; a bar in the mask's opening lifts the epiglottis as the tube comes out. It has its own
+      straight, wire-reinforced tube and a <b>stabilising rod</b> to take the mask out over the tube.</p>
+    <ol class="steps">
+      <li><b>Deflate the cuff flat</b> (and lubricate the back), then <b>Insert</b>: along the palate, the handle swung toward the chest.</li>
+      <li><b>Cuff up</b> in 5 mL steps — no more than 60 cmH₂O (see the monitor).</li>
+      <li><b>Chandy step 1</b>: rock the handle (<b>aim anterior / posterior</b>, 5° a press) and move it <b>in / out</b> until ventilation is best — highest tidal volume,
+        square CO₂ trace, lowest pressure. That position lines the opening up with the glottis. <b>Up-down manoeuvre</b> and <b>Take out + re-insert</b> are there if it will not ventilate well.</li>
+      <li><b>Tube to the 15 cm line</b>: its tip is now at the bar.</li>
+      <li><b>Blind</b>: <b>Lift the handle</b> (Chandy step 2), then <b>advance 0.5 or 1 cm</b> at a time and read the feel (see the table below). <b>Fibreoptic</b>: <b>Scope down the tube</b>,
+        steer it through the cords, then <b>Railroad the tube</b> over it.</li>
+      <li><b>Tube cuff up + ventilate</b>, watch the capnogram for CO₂ breath after breath, then <b>Tube is in the trachea</b>.</li>
+      <li>Take the mask out: mask cuff down, tube connector off, swing the mask out, <b>stabilising rod</b> into the tube, slide the mask off, rod out, <b>reconnect</b> and check the CO₂ again.</li>
+    </ol>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Firm stop ≈ 1.5 cm</b> past 15</td><td>Folded-down epiglottis → tube back to 15 cm, up-down manoeuvre</td></tr>
+      <tr><td><b>Firm stop ≈ 2.5–3 cm</b></td><td>Front of the larynx or an arytenoid → lift the handle, rock a little posterior</td></tr>
+      <tr><td><b>Slight give ≈ 2.5 cm</b>, then smooth</td><td>Through the cords</td></tr>
+      <tr><td><b>No resistance at all</b></td><td>Trachea — or the oesophagus. Only the capnogram tells</td></tr>
+    </table>
+
+    <!-- ===== Gel ===== -->
+    <h2 id="gel">Gel mask + scope + intubation catheter</h2>
+    <p>A second-generation mask with a soft gel cuff (nothing to inflate). A tube is not passed through it directly: a hollow <b>intubation catheter</b>
+      (19 Fr, inner 4.7 mm) goes in over a thin scope, the mask comes off over the catheter, and the tube goes over the catheter.</p>
+    <ol class="steps">
+      <li><b>Lubricate</b> the back and sides of the gel cuff, <b>Insert</b> until you feel definite resistance.</li>
+      <li>Check ventilation; if poor, <b>Re-seat + jaw thrust</b>, move it in / out or re-insert.</li>
+      <li>Put on the <b>swivel elbow</b> with a bronchoscopy port — otherwise the patient is not ventilated while the scope is in.</li>
+      <li><b>Load the catheter on the 4.0 mm scope</b> (the 5.5 mm does not fit through it).</li>
+      <li><b>Scope through the mask</b>, through the cords, to a few cm above the carina → <b>Advance the catheter</b> over it (its tip stops about 1.5 cm behind the scope's) → <b>Scope out</b>, holding the catheter.</li>
+      <li><b>Capnography through the catheter</b> (15 mm adapter, two or three gentle breaths). Never <b>jet oxygen</b> through it.</li>
+      <li><b>Adapter off</b>, <b>Hold the catheter at the teeth</b>, <b>Slide the mask off</b>.</li>
+      <li>Choose the tube (7.0 or 8.0; a 6.0 does not fit over 19 Fr) and <b>Railroad</b> it. Held up at the larynx? <b>Pull back 2 cm, turn 90° anticlockwise, advance</b>.</li>
+      <li><b>Catheter out</b>, <b>Cuff up + ventilate</b>, capnography.</li>
+    </ol>
+
+    <!-- ===== Video ===== -->
+    <h2 id="video">Video mask</h2>
+    <p>A mask with a cuff, a <b>camera and light in the bowl</b>, a screen, an intubation channel for a standard tube (up to 7.5) and a pull tab that lifts the epiglottis.
+      Once it is in, the main picture is its camera.</p>
+    <ol class="steps">
+      <li><b>Screen on + anti-fog the lens</b>, <b>Deflate the cuff flat</b>, <b>Insert</b>, <b>Cuff up</b>.</li>
+      <li>Make the picture good: <b>Clear the lens</b> if it is fogged or smeared; <b>tilt</b> (aim anterior / posterior), <b>in / out</b> and <b>shift</b> left / right until the
+        glottis is in the middle; a pink wall = folded epiglottis → <b>Pull the epiglottis lifter</b> or <b>Up-down manoeuvre</b>.</li>
+      <li>Choose the <b>tube</b> (8.0 jams in the channel) → <b>Tube through the channel to 15 cm</b>: its tip appears at the bottom of the screen.</li>
+      <li><b>Advance</b> and watch where it goes. Wrong way (under the arytenoids, into the front of the larynx, against the epiglottis)? <b>Back to 15 cm</b>, fix the view, go again.</li>
+      <li><b>Tube cuff up + ventilate</b>, capnography, <b>Tube is in the trachea</b>.</li>
+      <li>Either <b>leave the mask in</b> with its cuff down (bite block), or take it out over the tube with the <b>stabiliser</b> as for the rigid mask, and check the CO₂ again.</li>
+    </ol>
+
+    <h2 id="monitor">Monitor &amp; alarms</h2>
+    <p>Ventilation through the mask depends on the alignment and the seal. While the tube (or the scope without a swivel elbow) is being passed the patient is
+      <b>not ventilated</b>: the status line counts the seconds, the oxygen reserve runs down, and once it is gone the saturation falls — faster and faster, and fastest
+      in the obese patient. The monitor alarms like a real one: a yellow alarm (three rising tones) for SpO₂ below 90 %, a red alarm (urgent pulses) below 85 % or after 25 s without a breath.
+      Tap the monitor to silence it for a minute; a worse alarm breaks through.</p>
+    <p>The <b>capnogram</b>: a square trace breath after breath = trachea. A flat line, or a few small breaths that fade, = oesophagus. "No trace, wrong place."</p>
+
+    <h2 id="score">Scoring</h2>
+    <p>You start at 100. The worst outcome sets a ceiling: oesophagus or a tube that came out with the mask → at most 10; not intubated → 20; right main bronchus → 60; no capnography → 60.
+      Then points come off for the mistakes:</p>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>All devices</b></td><td>Wrong mask size −10 · lowest SpO₂ below 90 / 80 / 70 % −8 / −18 / −30 · no capnography −25 · pushing against resistance −12 each · too long (over 7–8 min) up to −10</td></tr>
+      <tr><td><b>Rigid</b></td><td>Cuff not flat −5 · cuff over 60 cmH₂O −5 · tube passed before ventilation was optimised (Chandy 1) −10 · mask out without the rod −10/−15 · no CO₂ after removal −15</td></tr>
+      <tr><td><b>Gel + catheter</b></td><td>Inserted dry −3 · scoped with poor ventilation −8 · over 20 s without ventilation while scoping −10 · jet oxygen −20 · catheter not checked with CO₂ −15 · catheter not held −10</td></tr>
+      <tr><td><b>Video</b></td><td>Lens not prepared −3 · tube passed without a good view −12 · mask out without the stabiliser −10/−15</td></tr>
+    </table>
+    <p class="muted">Best scores are kept on this device for each device, patient and difficulty.</p>
+
+    <h2 id="help">Tips &amp; problems</h2>
+    <ul>
+      <li><b>Saturation falling?</b> Pull the tube back to the 15 cm line (or the scope out) and ventilate through the mask until it recovers. Short attempts.</li>
+      <li><b>The tube went in with no resistance and the capnogram is flat</b>: it is in the oesophagus. Back to 15 cm, aim more anterior or check the mask depth and size.</li>
+      <li><b>The radiotherapy neck</b>: the mask rarely lines up; blind passes often fail. Use the scope or the video mask.</li>
+      <li><b>Nothing happens on the scope picture?</b> The scope buttons must be held, not tapped.</li>
+      <li>The <b>Labels</b> button (scope) names what you see.</li>
+    </ul>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Devices are generic. Sizes, volumes, depths and steps are typical teaching values: follow the maker's instructions,
+      your local guidelines and supervision. It is not a substitute for clinical training.
+    </div>
+  </main>
+</body>
+</html>

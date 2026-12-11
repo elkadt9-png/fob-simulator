@@ -89,7 +89,13 @@ ILMA.Main = {
     FOB.Input.onPress('KeyL', () => { if (this.scope) FOB.Labels.toggle(); });
     $('d-labels').addEventListener('click', () => { if (this.scope) FOB.Labels.toggle(); });
     window.addEventListener('resize', () => this.onResize());
-    if (FOB.Docs && document.getElementById('docs')) FOB.Docs.init(() => { for (const k in this.padHeld) this.padHeld[k] = false; }, {});
+    // 8b-4: reading pages in the slide-in panel (the simulator pauses while it is open)
+    if (FOB.Docs && document.getElementById('docs')) FOB.Docs.init(() => { for (const k in this.padHeld) this.padHeld[k] = false; this.el.pad.querySelectorAll('.down').forEach((b) => b.classList.remove('down')); }, {
+      'ilma-manual':  { file: 'ilma-manual.html',  title: '&#128214; User manual' },
+      'ilma-anatomy': { file: 'ilma-anatomy.html', title: '&#129729; Anatomy' },
+      'ilma-guide':   { file: 'ilma-guide.html',   title: '&#128216; Clinical guide' },
+      'ilma-quiz':    { file: 'ilma-quiz.html',    title: '&#10067; Quiz' },
+    });
     this.reset();
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => this.frame(Math.min(clock.getDelta(), 0.1)));

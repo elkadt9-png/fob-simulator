@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Anatomy — Intubating Laryngeal Mask Simulator</title>
+  <!-- 8b-4 (2026-12-11): anatomy of the intubating-mask page (ilma.html): where a laryngeal mask sits, what its
+       opening faces, and what the video mask's camera shows when it is placed well or badly.
+       Pictures come from the simulator itself: img/ilma/v-*.jpg = the video mask's camera (3D airway),
+       img/ilma/s-*.jpg = the side cut-away drawing (Learning). If the 3D model or the drawing change, retake them. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    /* Camera picture (4:3) with labels on top (positions in % of the picture, set in PICS below) */
+    .lpic { position: relative; width: 100%; max-width: 520px; aspect-ratio: 4 / 3; margin: 0 auto; }
+    .lpic img { width: 100%; height: 100%; display: block; border-radius: 12px; }
+    .lpic .tag {
+      position: absolute; transform: translate(10px, -50%); padding: 2px 8px; border-radius: 7px; white-space: nowrap;
+      background: rgba(10, 12, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.4); color: #fff; font-size: 13px;
+      font-weight: 600; pointer-events: none; transition: opacity 0.2s;
+    }
+    .lpic .tag.left { transform: translate(calc(-100% - 10px), -50%); }
+    .lpic .tag.key { border-color: #f2d27a; color: #f7e3a8; }
+    .lpic .dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.6); transition: opacity 0.2s; }
+    .lpic .dot.key { background: #f2d27a; }
+    .lpic.nolabels .tag, .lpic.nolabels .dot { opacity: 0; }
+    @media (max-width: 560px) { .lpic .tag { font-size: 11px; padding: 1px 5px; } }
+    .view { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 20px; align-items: start; margin: 18px 0; }
+    @media (max-width: 820px) { .view { grid-template-columns: 1fr; } }
+    .view h3 { margin-top: 2px; }
+    .side { width: 100%; display: block; border-radius: 12px; }
+    .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+    .gal figure { margin: 0; }
+    .gal img { width: 100%; display: block; border-radius: 10px; }
+    .gal figcaption { font-size: 14px; margin-top: 6px; line-height: 1.4; }
+    .gal figcaption b { color: #f7e3a8; }
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Anatomy</span>
+    <a class="btn" href="ilma-manual.html">User manual</a>
+    <a class="btn" href="ilma-guide.html">Clinical guide</a>
+    <a class="btn" href="ilma-quiz.html">Quiz</a>
+    <a class="btn go" href="ilma.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Where the mask sits — and what it faces</h1>
+    <p class="lead">A tube passed through a laryngeal mask goes wherever the mask's opening points. A few millimetres or a few degrees decide between
+      the trachea, the front of the larynx and the oesophagus. This page shows the anatomy the mask lies on, and what the video mask's camera
+      sees when it is placed well or badly. All pictures come from this simulator.</p>
+
+    <div class="toc">
+      <a href="#seat">The seated mask</a>
+      <a href="#inlet">The laryngeal inlet</a>
+      <a href="#wrong">Wrong ways for the tube</a>
+      <a href="#screen">Reading the screen</a>
+      <a href="#numbers">Numbers</a>
+    </div>
+
+    <!-- ===== Seated mask ===== -->
+    <h2 id="seat">The seated mask</h2>
+    <div class="view">
+      <div><img class="side" src="img/ilma/s-good.jpg" alt="Side cut-away: intubating mask seated over the larynx, tube through it into the trachea"></div>
+      <div>
+        <h3>Side view, patient lying on the back</h3>
+        <p>Head on the left, face up. A well-seated mask:</p>
+        <ul>
+          <li>Its <b>tip</b> lies in the <b>upper oesophageal sphincter</b>, behind the cricoid cartilage, at the top of the oesophagus.</li>
+          <li>Its <b>bowl</b> covers the <b>laryngeal inlet</b>; the cuff sides lie in the two <b>piriform fossae</b>, the upper edge at the base of the tongue.</li>
+          <li>The <b>epiglottis</b> stands up inside the bowl (or is lifted by the bar of the rigid mask as the tube comes out).</li>
+          <li>The opening points <b>forward and down</b>, at the glottis. The tube leaves it at an angle and has about <b>2–3 cm</b> to travel to the cords.</li>
+        </ul>
+        <p class="muted">The drawing is a simplified teaching outline, not a measurement.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card"><b>Why the shape of the airway matters</b><br>The rigid mask's metal tube follows the curve of the palate and the back of the tongue.
+        It goes in with the head <b>neutral</b> — no sniffing position needed — which is why it suits a patient with an unstable neck.</div>
+      <div class="card"><b>The gel mask</b><br>No cuff to inflate: the soft gel moulds onto the same structures. Its channel is wide and straight, but too short
+        for a standard tube's cuff to get past the cords, so a catheter goes in first and the tube follows it after the mask is off.
+        <img class="side" src="img/ilma/s-gel.jpg" alt="Gel mask with an intubation catheter in the trachea" style="margin-top:10px"></div>
+    </div>
+
+    <!-- ===== Laryngeal inlet ===== -->
+    <h2 id="inlet">The laryngeal inlet, seen from the mask</h2>
+    <div class="view">
+      <div>
+        <div class="lpic" data-pic="ideal"></div>
+        <div class="picbar"><span class="muted">Video mask, well placed: the glottis in the middle</span><button type="button" data-lbl="ideal">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3>Front of the patient at the top</h3>
+        <ul>
+          <li>The <b>epiglottis</b> curves over the top of the picture. Its tip is above, out of view.</li>
+          <li>The white <b>vocal cords</b> form a V with its point at the front (top). Through them you look down the <b>trachea</b> and its rings.</li>
+          <li>At the back (bottom of the V) the two <b>arytenoids</b> with the notch between them.</li>
+          <li>Behind and below them the dark slit of the <b>oesophageal inlet</b> — only a few millimetres behind the glottis.</li>
+          <li>On each side, outside the aryepiglottic folds, the <b>piriform fossae</b>, where the mask's cuff sides lie.</li>
+        </ul>
+        <div class="card tip"><b>The key idea</b><br>The trachea is <b>in front</b> of the oesophagus. A tube aimed a little too far <b>back</b> (posterior) or a mask sitting too
+          <b>deep</b> slides behind the arytenoids into the oesophagus — usually with <b>no resistance</b> at all.</div>
+      </div>
+    </div>
+
+    <!-- ===== Wrong ways ===== -->
+    <h2 id="wrong">The wrong ways for the tube</h2>
+    <p>Where the tube goes depends on where the opening points. In the simulator each wrong way has its own feel — that is how the blind technique
+      is read.</p>
+    <div class="gal">
+      <figure><img src="img/ilma/s-oeso.jpg" alt="Tube in the oesophagus"><figcaption><b>Oesophagus.</b> Opening aimed too far back or mask too deep.
+        The tube slides on with <b>no resistance</b> and no "give" at the cords. Only the capnogram tells you: flat.</figcaption></figure>
+      <figure><img src="img/ilma/s-epi.jpg" alt="Tube against a folded-down epiglottis"><figcaption><b>Folded-down epiglottis.</b> The mask's tip caught it on the way in.
+        <b>Firm resistance about 1.5 cm</b> past the 15 cm line. Fix: tube back to 15, up-down manoeuvre.</figcaption></figure>
+      <figure><img src="img/ilma/s-ant.jpg" alt="Tube against the front of the larynx"><figcaption><b>Front of the larynx.</b> Opening aimed too far forward.
+        <b>Resistance at 2.5–3 cm</b> (vallecula, anterior commissure). Fix: aim a little posterior or lift the handle (Chandy step 2).</figcaption></figure>
+    </div>
+    <p class="muted">An <b>arytenoid</b> (sideways error) also stops the tube at about 2.5 cm, or lets it slip into the oesophagus. A tube held up over an
+      intubation catheter usually catches on the <b>right arytenoid</b>: turning the tube 90° anticlockwise brings the bevel round.</p>
+
+    <!-- ===== Screen ===== -->
+    <h2 id="screen">Reading the video mask's screen</h2>
+    <div class="view">
+      <div>
+        <div class="lpic" data-pic="post"></div>
+        <div class="picbar"><span class="muted">Opening aimed too far back</span><button type="button" data-lbl="post">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3>The glottis high, the oesophagus in the middle</h3>
+        <p>The camera looks where the tube will go. If the dark oesophageal inlet is in the middle of the screen and the glottis is near the top,
+          the tube will go into the oesophagus. <b>Tilt the mask to aim anterior</b> until the glottis is centred.</p>
+        <p>Rule of thumb: <b>move the mask toward the glottis on the screen</b>. Glottis high → aim anterior; low → aim posterior; off to one side → shift that way.</p>
+      </div>
+    </div>
+    <div class="gal">
+      <figure><img src="img/ilma/v-ant.jpg" alt="Camera aimed too far forward"><figcaption><b>Aimed too far forward.</b> The epiglottis and the base of the tongue fill the top; the glottis is low. Aim posterior.</figcaption></figure>
+      <figure><img src="img/ilma/v-deep.jpg" alt="Mask too deep"><figcaption><b>Too deep.</b> The glottis is huge and close, the arytenoids at the bottom edge. A mask one size too small sits like this. Pull out a little.</figcaption></figure>
+      <figure><img src="img/ilma/v-shallow.jpg" alt="Mask too shallow"><figcaption><b>Too shallow.</b> Small and far away, the epiglottis hanging over it. Push in a little.</figcaption></figure>
+      <figure><img src="img/ilma/v-epi.jpg" alt="Folded epiglottis on the screen"><figcaption><b>Folded-down epiglottis.</b> A pink wall across the picture with a gap at the back. Pull the lifter tab or do the up-down manoeuvre.</figcaption></figure>
+      <figure><img src="img/ilma/v-fog.jpg" alt="Fogged lens"><figcaption><b>Fogged lens.</b> Milky and soft. Clear it before you pass the tube — a picture you cannot read is no better than going blind.</figcaption></figure>
+      <figure><img src="img/ilma/v-tube.jpg" alt="Tube passing between the cords"><figcaption><b>Right:</b> the tube goes between the cords into the trachea.</figcaption></figure>
+      <figure><img src="img/ilma/v-oeso.jpg" alt="Tube going into the oesophagus"><figcaption><b>Wrong:</b> the tube slides <b>under</b> the arytenoids into the oesophagus, the open cords above it. Pull back to 15 cm and re-aim.</figcaption></figure>
+    </div>
+
+    <!-- ===== Numbers ===== -->
+    <h2 id="numbers">Numbers used in the simulator</h2>
+    <div class="tblwrap">
+      <table class="meas">
+        <tr><th>What</th><th>Value</th></tr>
+        <tr><td>Tube tip at the mask opening</td><td>15 cm at the top of the handle / the connector (the transverse line on the tube)</td></tr>
+        <tr><td>Opening to the vocal cords</td><td>About 2.5 cm (3 cm in the obese patient)</td></tr>
+        <tr><td>Cords to carina</td><td>11–12.5 cm (the patients in the simulator)</td></tr>
+        <tr><td>Good tube depth</td><td>Tip 4–8 cm below the cords: cuff below the cords, tip well above the carina</td></tr>
+        <tr><td>Alignment that still lets the tube in</td><td>Within about 10° too far forward to 12° too far back, 8 mm in or out, 5 mm to the side</td></tr>
+        <tr><td>Resistance distances (past the 15 cm line)</td><td>≈ 1.5 cm folded epiglottis · ≈ 2.5–3 cm front of the larynx or an arytenoid · none = oesophagus (or the trachea, with a slight give at ≈ 2.5 cm)</td></tr>
+      </table>
+    </div>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> The anatomy is simplified and based on typical adult measurements; the numbers are teaching values. Real airways
+      vary. It is not a substitute for clinical training, local guidelines or supervision.
+    </div>
+  </main>
+
+  <script>
+    // Camera pictures (from the simulator's video mask, front of the patient at the top) and where each label goes
+    // (% of width / height). If the 3D model's look changes, retake the pictures and the positions.
+    const PICS = {
+      ideal: { img: 'img/ilma/v-ideal.jpg', tags: [
+        ['Epiglottis (underside)', 50, 10], ['Vocal cord', 40, 42, 'left'], ['Glottis → trachea', 50, 58, 'key'],
+        ['Arytenoids', 58, 76], ['Oesophageal inlet', 50, 93, 'key'], ['Piriform fossa', 17, 50, 'left'] ] },
+      post: { img: 'img/ilma/v-post.jpg', tags: [
+        ['Glottis (high)', 50, 25, 'key'], ['Arytenoids', 58, 47], ['Oesophageal inlet', 50, 58, 'key'] ] },
+    };
+    document.querySelectorAll('.lpic').forEach((box) => {
+      const p = PICS[box.dataset.pic];
+      let html = `<img src="${p.img}" alt="">`;
+      for (const [name, x, y, cls = ''] of p.tags) {
+        html += `<span class="dot ${cls.includes('key') ? 'key' : ''}" style="left:${x}%;top:${y}%"></span>`;
+        html += `<span class="tag ${cls}" style="left:${x}%;top:${y}%">${name}</span>`;
+      }
+      box.innerHTML = html;
+    });
+    document.querySelectorAll('[data-lbl]').forEach((b) => b.addEventListener('click', () =>
+      document.querySelector(`.lpic[data-pic="${b.dataset.lbl}"]`).classList.toggle('nolabels')));
+  </script>
+</body>
+</html>

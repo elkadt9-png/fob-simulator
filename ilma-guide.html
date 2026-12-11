@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Clinical Guide — Intubating Laryngeal Mask Simulator</title>
+  <!-- 8b-4 (2026-12-11): clinical guide of the intubating-mask page: where intubation through a supraglottic airway
+       fits in a failed intubation, choosing the device, the rigid mask (Chandy), the catheter technique, the video
+       mask, confirming, taking the mask out, hard patients. Generic devices; the user checks the content. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .tblwrap { overflow-x: auto; }
+    .wide { min-width: 640px; }
+    .danger { border-left: 4px solid #ff8a7a; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Clinical Guide</span>
+    <a class="btn" href="ilma-manual.html">User manual</a>
+    <a class="btn" href="ilma-anatomy.html">Anatomy</a>
+    <a class="btn" href="ilma-quiz.html">Quiz</a>
+    <a class="btn go" href="ilma.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Intubation through a laryngeal mask</h1>
+    <p class="lead">When laryngoscopy has failed but a supraglottic airway ventilates, the patient is safe for the moment. Intubating through it is one of the
+      ways forward — not the only one, and never at the cost of oxygenation.</p>
+
+    <div class="toc">
+      <a href="#where">Where it fits</a>
+      <a href="#choose">Choosing the device</a>
+      <a href="#rigid">Rigid mask &amp; Chandy</a>
+      <a href="#scope">Over a scope</a>
+      <a href="#cath">Catheter technique</a>
+      <a href="#video">Video mask</a>
+      <a href="#confirm">Confirming</a>
+      <a href="#remove">The mask afterwards</a>
+      <a href="#hard">Hard patients</a>
+      <a href="#traps">Traps</a>
+    </div>
+
+    <!-- ===== Where ===== -->
+    <h2 id="where">Where it fits in a failed intubation</h2>
+    <p>In the common difficult-airway algorithms (for example the Difficult Airway Society's 2015 guideline for unanticipated difficult intubation in adults),
+      a failed tracheal intubation leads to a <b>supraglottic airway</b> — a second-generation device is preferred, with a limited number of insertion
+      attempts (three in that guideline), changing the size or type between them. If it ventilates and oxygenates: <b>stop and think</b>.</p>
+    <div class="grid2">
+      <div class="card"><b>The options once the mask works</b><ul style="margin:6px 0 0;padding-left:20px">
+        <li>Wake the patient up</li>
+        <li><b>Intubate through the mask</b> — with a fibrescope, ideally</li>
+        <li>Go ahead with the mask (rarely right)</li>
+        <li>A surgical airway / tracheostomy</li></ul>
+        The choice depends on the urgency of the surgery, the patient and your skills.</div>
+      <div class="card danger"><b>Blind or seen?</b><br>Blind techniques through a supraglottic airway are <b>not recommended</b> in that guideline: fibreoptic guidance is
+        preferred. The rigid intubating mask was designed for blind passage and can work well blind — but every blind attempt is a gamble with the oesophagus
+        and with time. With a scope or a camera you see where the tube goes.</div>
+    </div>
+    <div class="card tip"><b>Before you start</b><br>The mask must <b>ventilate well</b> first. Keep oxygenating between attempts. Limit attempts and their length.
+      Call for help. Know your next step (front-of-neck access) if oxygenation fails.</div>
+
+    <!-- ===== Choose ===== -->
+    <h2 id="choose">Choosing the device</h2>
+    <div class="tblwrap">
+      <table class="meas wide">
+        <tr><th></th><th>Rigid-handle intubating mask</th><th>Gel mask + catheter</th><th>Video mask</th></tr>
+        <tr><td><b>Tube</b></td><td>Its own straight, reinforced tube</td><td>Any tube ≥ 7.0 over a 19 Fr catheter</td><td>Standard tube up to 7.5 through the channel</td></tr>
+        <tr><td><b>Blind?</b></td><td>Possible (Chandy manoeuvre)</td><td>No — needs a scope</td><td>No need: you watch</td></tr>
+        <tr><td><b>Equipment</b></td><td>The kit itself (± scope)</td><td>Thin scope (≤ 4 mm), catheter, swivel elbow</td><td>The device and its screen</td></tr>
+        <tr><td><b>Head position</b></td><td>Neutral — good for the unstable neck</td><td>Sniffing or neutral</td><td>Neutral or sniffing</td></tr>
+        <tr><td><b>Gastric drain</b></td><td>No</td><td>Yes (second generation)</td><td>Usually yes</td></tr>
+        <tr><td><b>After intubation</b></td><td>Take it out with the stabilising rod</td><td>Comes out before the tube goes in</td><td>Leave in (cuff down) or out over a stabiliser</td></tr>
+      </table>
+    </div>
+    <p class="muted">Devices here are generic. Real products differ in sizes, channels and tubes: know the ones in your own hospital.</p>
+
+    <!-- ===== Rigid ===== -->
+    <h2 id="rigid">The rigid-handle mask and the Chandy manoeuvre</h2>
+    <div class="card tip">
+      <b>Step by step</b>
+      <ol style="margin:6px 0 0;padding-left:22px">
+        <li>Size by weight (3 = 30–50 kg, 4 = 50–70 kg, 5 = 70–100 kg). Cuff deflated <b>flat</b>, back lubricated.</li>
+        <li>Head neutral. Slide the mask along the hard palate, swing the handle round toward the chest in one movement. Don't use the handle as a lever.</li>
+        <li>Cuff up to the lowest volume that seals, no more than 60 cmH₂O.</li>
+        <li><b>Chandy step 1</b>: rotate the mask in the sagittal plane with the handle (and a little in / out) until bag ventilation is <b>easiest</b>: biggest tidal volume,
+          square CO₂ trace, least pressure. That is the position where the opening faces the glottis.</li>
+        <li>Lubricated tube to the <b>15 cm line</b>: its tip is now at the epiglottis-elevating bar.</li>
+        <li><b>Chandy step 2</b>: lift the handle slightly (lift, don't tilt) as you advance the tube: the mask presses against the back of the larynx and lines the
+          tube up with the trachea.</li>
+        <li>Advance gently. No resistance does <b>not</b> prove the trachea. Cuff up, capnography.</li>
+      </ol>
+    </div>
+    <div class="grid2">
+      <div class="card"><b>Reading the resistance</b><br>Early, firm resistance (about 1.5 cm past the line) = the epiglottis was folded down by the mask's tip: tube back to the
+        line, <b>up-down manoeuvre</b> (withdraw about 6 cm with the cuff up, push back in). Later resistance (2.5–3 cm) = aimed at the front of the larynx or an
+        arytenoid: lift the handle, re-aim. <b>Never push harder.</b></div>
+      <div class="card"><b>Why the cuff must be flat</b><br>A half-inflated cuff tip catches the epiglottis on the way down and folds it over the glottis.
+        The mask then often ventilates reasonably — but the tube hits the epiglottis.</div>
+    </div>
+
+    <!-- ===== Scope ===== -->
+    <h2 id="scope">The scope through the rigid mask</h2>
+    <p>Load the tube on the scope (or the scope in the tube at the 15 cm line). The scope leaves the mask at the bar, about 2–3 cm from the cords. Find the glottis,
+      go through, see the rings and the carina, then <b>railroad</b> the tube. A folded epiglottis shows as a pink wall with a gap at the back: come back and do the
+      up-down manoeuvre rather than forcing the scope under it.</p>
+
+    <!-- ===== Catheter ===== -->
+    <h2 id="cath">The catheter technique (gel mask, or any second-generation mask)</h2>
+    <p>A hollow intubation catheter is passed into the trachea over a thin fibrescope. The mask comes off over the catheter, the tube goes on over it. The technique
+      works through most supraglottic airways whose channel takes the catheter.</p>
+    <div class="card tip">
+      <b>Step by step</b>
+      <ol style="margin:6px 0 0;padding-left:22px">
+        <li>Mask in and ventilating well. Swivel elbow with a bronchoscopy port, so ventilation goes on during the scoping.</li>
+        <li>Catheter (19 Fr, inner diameter 4.7 mm) loaded on a scope of <b>4.0 mm or less</b>; about 1.5 cm of scope sticks out so the tip still bends.</li>
+        <li>Scope through the mask and the cords, tip a few cm above the carina. Advance the catheter over it; take the scope out while you <b>hold the catheter</b>.</li>
+        <li>Confirm the catheter: <b>capnography through it</b> (15 mm adapter), a few gentle hand breaths. <b>No high-pressure (jet) oxygen</b>: gas cannot escape fast enough.</li>
+        <li>Adapters off. Slide the mask off over the catheter while an assistant holds the catheter at the teeth. Keep its depth in view.</li>
+        <li>Railroad a tube of <b>7.0 or more</b> over it (a 6.0 does not fit). A snug fit (7.0) catches less often than a bigger tube.</li>
+        <li>Held up at the larynx? It is usually the bevel on the right arytenoid: <b>pull back 2 cm, rotate 90° anticlockwise</b>, advance. Laryngoscopy to lift the tongue helps.</li>
+        <li>Catheter out, cuff up, capnography.</li>
+      </ol>
+    </div>
+
+    <!-- ===== Video ===== -->
+    <h2 id="video">The video mask</h2>
+    <p>A camera in the bowl shows the larynx while you seat the mask and while the tube passes. It turns the alignment from a guess into something you see. Evidence for
+      these devices is newer and smaller than for the older techniques.</p>
+    <div class="grid2">
+      <div class="card"><b>Make the picture good first</b><br>Anti-fog before insertion. Clear secretions. Then move the mask toward the glottis on the screen: glottis high → aim anterior,
+        low → aim posterior, off to the side → shift; too close → out; far away → in. A pink wall is the epiglottis: lifter tab or up-down.</div>
+      <div class="card"><b>Watch the tube go</b><br>Its tip appears at the bottom of the screen. Between the cords = trachea. Sliding under the arytenoids = oesophagus: pull back
+        before you go further. Butting into tissue = re-aim, never push. <b>Still confirm with capnography</b>: a fogged lens or a quick glance can mislead.</div>
+    </div>
+
+    <!-- ===== Confirm ===== -->
+    <h2 id="confirm">Confirming the tube</h2>
+    <p><b>Sustained capnography</b> — a square CO₂ trace breath after breath — is the standard. A trace that is flat, or a few small breaths that fade, means the oesophagus
+      (gas in the stomach can give a little CO₂ at first). "<b>No trace = wrong place</b>", also in cardiac arrest, where a low but present trace is still expected with good CPR.
+      Listen on both sides and over the stomach as a second check; one-sided sounds and a high pressure mean too deep.</p>
+
+    <!-- ===== Remove ===== -->
+    <h2 id="remove">The mask afterwards</h2>
+    <div class="grid2">
+      <div class="card"><b>Taking it out over the tube</b><br>Cuff down, tube connector off, ease the mask out round the curve to the mouth, a <b>stabilising rod</b> in the tube to hold it
+        while the mask slides off, rod out, pilot balloon through, reconnect — and <b>capnography again</b>. Friction drags an unheld tube out with the mask.</div>
+      <div class="card"><b>Or leave it?</b><br>A rigid mask is usually taken out: it presses on the pharynx if left. Many second-generation and video masks may be left with their cuff
+        down as a bite block, avoiding the risk of pulling the tube out. Follow the maker's advice.</div>
+    </div>
+
+    <!-- ===== Hard ===== -->
+    <h2 id="hard">Hard patients</h2>
+    <div class="grid2">
+      <div class="card"><b>Obese</b><br>Desaturates fast once ventilation stops. Ramp, pre-oxygenate, short attempts, back to the 15 cm line (or the scope out) to re-oxygenate in between.
+        A big tongue and short neck seat the mask less well; secretions smear a lens.</div>
+      <div class="card"><b>Unstable neck</b><br>The rigid intubating mask goes in with the head neutral and in-line stabilisation — one of its strengths. Expect slightly worse alignment.</div>
+      <div class="card"><b>After radiotherapy</b><br>Stiff, woody tissues: the larynx does not move, the mask may never line up, and adjustments spring back. Blind passes often fail here.
+        Use vision (scope or camera), keep attempts few, and have the front-of-neck plan ready.</div>
+      <div class="card"><b>Failed laryngoscopy, mask fine</b><br>The classic indication. You have time — use it to oxygenate and to choose the technique you are best at, not the fastest.</div>
+    </div>
+
+    <!-- ===== Traps ===== -->
+    <h2 id="traps">Traps</h2>
+    <ul>
+      <li>Passing the tube before the mask ventilates well: if gas does not go in, the tube will not either.</li>
+      <li>"It went in easily" — the oesophagus is the easiest way of all.</li>
+      <li>Pushing against resistance: trauma, bleeding, swelling — and a mask that ventilated well may stop doing so.</li>
+      <li>Forgetting the time: the tube or the scope in the mask means no ventilation (unless a swivel elbow is used for the scope).</li>
+      <li>Over-inflating the mask cuff (more than 60 cmH₂O): mucosal injury, worse seal, a mask that sits higher.</li>
+      <li>Taking the mask out without holding the tube or the catheter.</li>
+      <li>Jetting oxygen through an intubation catheter.</li>
+    </ul>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Devices are generic. Sizes, volumes and steps are typical teaching values: follow the maker's instructions,
+      your local guidelines and supervision. It is not a substitute for clinical training.
+    </div>
+  </main>
+</body>
+</html>
