@@ -152,6 +152,7 @@ ILMA.Side = {
     } else {
       label('Real-life: you only see the outside — judge by feel and the monitor', [-45, -100], '#5b3a2c', 'center');
     }
+    if (m && m.dev === 'gel') { this.drawGel(m, show, gc, F, { g, S, poly, stroke, label }); return; }
     if (!m || !m.ins) { if (m && m.size) label(`Size ${m.size} mask ready`, [-150, 125], '#d6dde3'); return; }
     // Device: metal tube (outside always; inside only when shown), handle, mask
     const dev = this.DEV.map(F), bowl = this.BOWL.map(F), A = F(this.A);
@@ -188,5 +189,43 @@ ILMA.Side = {
       label(`tube ${m.d.toFixed(1)} cm`, F([-112, 128]), '#fff', 'right');
     }
     if (show && m.lift) label('lifted (Chandy 2)', F([-56, 136]), '#9fe39f', 'center');
+  },
+
+  // 8b-2: the GEL-CUFF mask (no handle, no cuff to inflate, bite block at the teeth), the intubation catheter (thin,
+  // yellow) and the tube railroaded over it. After the mask comes off the catheter and the tube lie along the same
+  // curve (the mask's nominal pose), straightening into the trachea.
+  drawGel(m, show, gc, F, d) {
+    const { g, S, poly, stroke, label } = d;
+    const I = (p) => p, onMask = m.ins && !m.maskOff, TF = onMask ? F : I;
+    if (onMask) {
+      const dev = this.DEV.slice(1).map(F), bowl = this.BOWL.map(F);
+      if (show) {
+        g.fillStyle = 'rgba(120,200,150,0.55)'; poly(bowl, true); g.fill(); stroke(bowl, 1, '#a8e0bd', true);
+        stroke(dev, 10, 'rgba(120,200,150,0.5)'); stroke(dev, 7, 'rgba(25,55,40,0.85)');
+        label('Gel mask', [bowl[3][0], bowl[3][1] - 7], '#a8e0bd', 'center');
+      } else stroke(dev.filter((p) => p[1] > 68), 10, '#7fc79a');
+      label(`gel mask, size ${m.size}`, F([-100, 104]), '#c9f0d6', 'right');
+    } else if (m.size && !m.maskOff) label(`Size ${m.size} gel mask ready`, [-150, 125], '#d6dde3');
+    // tube over the catheter (drawn first: the catheter shows through it)
+    const e = m.ett;
+    if (e && e.state) {
+      const past = e.state === 'held' ? gc - 0.4 : e.state === 'oeso' ? 6 : gc + e.b;
+      const tp = this.tubePath({ d: 15 + past, path: e.state === 'oeso' ? 'oeso' : 'trachea' }, I, gc);
+      const pts = show ? tp.pts : tp.pts.filter((p) => p[1] > 68);
+      if (pts.length > 1) { stroke(pts, 6.6, '#e9eef2'); stroke(pts, 4.6, 'rgba(207,217,224,0.75)'); }
+      if (show && m.ettCuff && e.state !== 'held') {
+        const back = tp.pts.slice().reverse(), seg = [];
+        for (let L = 12; L <= 36; L += 3) seg.push(this.along(back, L));
+        stroke(seg, 9, 'rgba(120,180,255,0.6)');
+      }
+      label(`tube ${e.size}.0${e.state === 'held' ? ' — held up' : ' · 22 cm'}`, [-112, 132], '#fff', 'right');
+    }
+    if (m.aic) {
+      const tp = this.tubePath({ d: 15 + gc + m.aic.b, path: m.aic.path === 'oeso' ? 'oeso' : 'trachea' }, TF, gc);
+      const pts = show ? tp.pts : tp.pts.filter((p) => p[1] > 68);
+      if (pts.length > 1) stroke(pts, 2.4, '#f2c14e');
+      if (show) { g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(this.X(tp.tip), this.Y(tp.tip), 1.8 * S, 0, 7); g.fill(); }
+      if (!e) label('catheter', [-118, 120], '#f2c14e', 'right');
+    }
   },
 };

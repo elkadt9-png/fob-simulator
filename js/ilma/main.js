@@ -10,11 +10,15 @@
 //   remove → deflate the mask cuff, connector off, swing the mask out, stabilising rod, slide the mask off, rod out,
 //            reconnect and check the capnogram again → Finish → score
 // The numbers are in model.js, the side drawing in side.js, the scope view in view3d.js.
+// 8b-2 (2026-12-11): a second DEVICE, the gel-cuff mask + fibrescope + Aintree catheter (gel.js). When
+// choice.dev === 'gel' the panel, the actions, the ventilation and the score come from ILMA.Gel; the frame loop,
+// the monitor, the scope and the side drawing are shared.
 
 window.ILMA = window.ILMA || {};
 
 ILMA.Main = {
-  choice: { kase: 'cico', level: 'learn', tech: 'blind', size: 5 },
+  choice: { kase: 'cico', level: 'learn', tech: 'blind', size: 5, dev: 'rigid' },
+  gel() { return this.choice.dev === 'gel'; },
 
   start() {
     const $ = (id) => document.getElementById(id);
@@ -49,8 +53,10 @@ ILMA.Main = {
     this.el = {
       cases: $('d-cases'), levels: $('d-levels'), techs: $('d-techs'), sizes: $('i-sizes'), brief: $('d-brief'), steps: $('d-steps'),
       status: $('d-status'), actions: $('c-actions'), result: $('d-result'), msg: $('d-msg'), hud: $('d-hud'), pad: $('d-pad'),
-      setup: $('d-setup'), side: $('i-side'), mon: $('i-mon'), cap: $('i-cap'),
+      setup: $('d-setup'), side: $('i-side'), mon: $('i-mon'), cap: $('i-cap'), devs: $('i-devs'), techwrap: $('i-techwrap'), sub: $('i-sub'),
     };
+    this.el.devs.innerHTML = '<button data-v="rigid">Rigid handle<small>blind (Chandy) or over the scope</small></button>'
+      + '<button data-v="gel">Gel mask + Aintree<small>scope, catheter, tube over it</small></button>';
     ILMA.Side.init(this.el.side);
     this.el.cases.innerHTML = ILMA.Model.CASES.map((k) => `<button data-v="${k.id}">${k.name}</button>`).join('');
     this.el.levels.innerHTML = '<button data-v="learn">Learning</button><button data-v="real">Real-life</button>';
@@ -63,7 +69,7 @@ ILMA.Main = {
       try { localStorage.setItem('fobIlma', JSON.stringify(this.choice)); } catch (er) { /* ignore */ }
       this.reset();
     });
-    chips(this.el.cases, 'kase'); chips(this.el.levels, 'level'); chips(this.el.techs, 'tech'); chips(this.el.sizes, 'size');
+    chips(this.el.cases, 'kase'); chips(this.el.levels, 'level'); chips(this.el.techs, 'tech'); chips(this.el.sizes, 'size'); chips(this.el.devs, 'dev');
     this.el.actions.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) this.act(b.dataset.a); });
     $('d-panel-toggle').addEventListener('click', () => { document.body.classList.toggle('panel-min'); this.onResize(); });
     FX.init();
@@ -109,12 +115,14 @@ ILMA.Main = {
 
   begin() {
     const k = this.kase();
-    this.m = ILMA.Model.create(k, this.choice.level, this.choice.tech);
+    this.m = ILMA.Model.create(k, this.choice.level, this.gel() ? 'scope' : this.choice.tech);
     this.m.size = this.choice.size;
+    if (this.gel()) ILMA.Gel.extend(this.m);
     this.st = { t: 0, breathT: 0, beatT: 0, checkedCO2: false, co2Seen: 0, flatAtInsert: null, optimised: null, listened: false,
       wrongSeen: 0, confirmedWrong: false, overP: false, hits: 0, wasHit: false, co2After: false, co2AfterSeen: 0 };
     this.phase = 'mask';
-    this.say('Pre-oxygenated, head neutral on a pillow. Deflate the cuff flat, then insert the mask.', 'info');
+    if (this.gel()) ILMA.Gel.begin(this);
+    else this.say('Pre-oxygenated, head neutral on a pillow. Deflate the cuff flat, then insert the mask.', 'info');
     this.refresh();
   },
 
@@ -122,6 +130,7 @@ ILMA.Main = {
   act(a) {
     const m = this.m, st = this.st, M = ILMA.Model, k = this.kase();
     const say = (r) => { if (r && r.msg) this.say(r.msg, r.kind || 'info'); };
+    if (this.gel() && m && !['start', 'again', 'newpt', 'finish'].includes(a)) { ILMA.Gel.act(this, a); return; }
     switch (a) {
       case 'start': this.begin(); return;
       case 'again': case 'newpt': this.reset(); return;
@@ -195,10 +204,11 @@ ILMA.Main = {
   },
 
   listen() {
-    const m = this.m, v = ILMA.Model.vent(m);
+    const m = this.m, v = this.gel() ? ILMA.Gel.vent(this) : ILMA.Model.vent(m);
     this.st.listened = true;
     let t;
     if (!v.via) t = 'Nothing: the patient is not being ventilated.';
+    else if (v.via === 'aic') t = 'Small breath sounds both sides with each gentle breath down the catheter.';
     else if (v.via === 'oeso') t = 'Gurgling over the stomach, nothing over the chest.';
     else if (v.one) t = 'Breath sounds on the RIGHT only; left silent. High airway pressure.';
     else if (v.leak) t = 'Breath sounds both sides, and a leak at the mouth with each breath.';
@@ -252,16 +262,21 @@ ILMA.Main = {
     const m = this.m, st = this.st, sc = this.scope, M = ILMA.Model;
     if (m && this.phase !== 'setup' && this.phase !== 'done') {
       st.t += dt;
-      const v = M.vent(m);
-      M.oxygen(m, v, dt);
+      const G = this.gel() ? ILMA.Gel : null;
+      const v = G ? G.vent(this) : M.vent(m);
+      M.oxygen(m, G ? G.oxyV(v) : v, dt);
+      if (G) G.frame(this, dt);
       // breaths (rate 12) → capnogram
       st.breathT += dt;
       if (st.breathT > 5) {
         st.breathT = 0;
+        if (G) G.breath(this, v);
+        else {
         if (v.via === 'oeso') m.oesoBreaths++;
         if (v.via) st.lastCO2 = v.co2; else st.lastCO2 = 0;
         if (v.co2 >= 25 && v.via === 'tube') { st.co2Seen++; if (st.co2Seen >= 2) { st.checkedCO2 = true; if (m.removed) st.co2After = true; } }
         if (v.via === 'oeso' && m.connected && m.tml) { st.wrongSeen++; }
+        }
       }
       const phase = st.breathT;
       const co2now = v.via && phase > 1.2 && phase < 3.6 ? (st.lastCO2 != null ? st.lastCO2 : v.co2) * Math.min(1, (phase - 1.2) * 3) : 0;
@@ -287,7 +302,7 @@ ILMA.Main = {
       st.wasHit = hit;
       sc.applyToCamera(this.camera);
       FOB.Labels.update(dt, this.camera);
-      this.el.hud.innerHTML = `<b>Scope (through the tube)</b><br>${sc.location}<br>${(Math.max(0, sc.depth) / 10).toFixed(1)} cm out of the mask`;
+      this.el.hud.innerHTML = `<b>Scope (${this.gel() ? (this.m.aic ? 'catheter over it' : 'catheter loaded') : 'through the tube'})</b><br>${sc.location}<br>${(Math.max(0, sc.depth) / 10).toFixed(1)} cm out of the mask`;
       FOB.ScopeView.render(this.scene, this.camera);
     } else { FOB.Labels.render(null); this.el.hud.innerHTML = ''; }
     this.renderer.domElement.style.visibility = sc ? 'visible' : 'hidden';
@@ -308,13 +323,13 @@ ILMA.Main = {
     const m = this.m, v = this.vNow || { vt: 0, paw: 0 }, M = ILMA.Model;
     const on = m && this.phase !== 'setup';
     const sp = on ? Math.round(m.spo2) : '--';
-    const cuff = on && m.ins ? `${M.cuffP(m)} cmH₂O` : '—';
+    const cuff = on && m.dev === 'gel' ? (m.ins ? 'gel — no inflation' : '—') : on && m.ins ? `${M.cuffP(m)} cmH₂O` : '—';
     this.el.mon.querySelector('.m-num').innerHTML =
       `<div class="m-sp${on && m.spo2 < 90 ? ' low' : ''}"><small>SpO₂</small><b>${sp}</b></div>`
       + `<div><small>EtCO₂</small><b>${on && this.st.lastCO2 ? Math.round(this.st.lastCO2) : 0}</b></div>`
       + `<div><small>Vt mL</small><b>${on ? v.vt : '--'}</b></div>`
       + `<div><small>Paw</small><b>${on ? v.paw : '--'}</b></div>`
-      + `<div class="m-wide"><small>Mask cuff</small>${cuff}${on && m.ins && M.cuffP(m) > 60 ? ' &#9888;' : ''}</div>`;
+      + `<div class="m-wide"><small>Mask cuff</small>${cuff}${on && m.ins && m.dev !== 'gel' && M.cuffP(m) > 60 ? ' &#9888;' : ''}</div>`;
     const cv = this.el.cap, g = cv.getContext('2d'), W = cv.width, H = cv.height;
     g.fillStyle = '#05080a'; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1;
@@ -340,11 +355,14 @@ ILMA.Main = {
   refresh() {
     const ch = this.choice, e = this.el, k = this.kase();
     const mark = (el, v) => el.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
-    mark(e.cases, ch.kase); mark(e.levels, ch.level); mark(e.techs, ch.tech); mark(e.sizes, ch.size);
+    mark(e.cases, ch.kase); mark(e.levels, ch.level); mark(e.techs, ch.tech); mark(e.sizes, ch.size); mark(e.devs, ch.dev);
+    e.techwrap.hidden = this.gel();
+    e.sub.textContent = this.gel() ? 'gel mask · scope · Aintree catheter · tube over it' : 'rigid handle · blind or over the scope';
     e.setup.classList.toggle('locked', this.phase !== 'setup');
     const real = this.real();
     e.brief.innerHTML = `<b>${k.op}</b> · ${k.sex === 'F' ? 'Woman' : 'Man'}, ${k.h} cm, <b>${k.kg} kg</b><p>${k.desc}</p>`
-      + (real ? '' : `<p class="d-ct">Mask size by weight: 3 = 30–50 kg, 4 = 50–70 kg, 5 = 70–100 kg.</p>`);
+      + (real ? '' : this.gel() ? `<p class="d-ct">Gel mask size by weight: 3 = 30–60 kg, 4 = 50–90 kg, 5 = 90 kg and above.</p>`
+        : `<p class="d-ct">Mask size by weight: 3 = 30–50 kg, 4 = 50–70 kg, 5 = 70–100 kg.</p>`);
     this.steps(); this.status(); this.actions();
   },
 
@@ -352,6 +370,7 @@ ILMA.Main = {
     const m = this.m, st = this.st, ph = this.phase, M = ILMA.Model;
     const done = (x) => (x ? ' class="done"' : '');
     if (ph === 'setup' || !m) { this.el.steps.innerHTML = '<li>Choose the patient, the technique and the mask size</li><li>Press Start</li>'; return; }
+    if (this.gel()) { this.el.steps.innerHTML = ILMA.Gel.steps(this); return; }
     const q = M.vq(m), blind = this.choice.tech === 'blind', past = ph !== 'mask';
     const s = [
       `<li${done(m.flat)}>Deflate the cuff flat, lubricate the back</li>`,
@@ -375,6 +394,11 @@ ILMA.Main = {
     const m = this.m, el = this.el.status, M = ILMA.Model;
     if (!m || this.phase === 'setup') { el.innerHTML = ''; return; }
     const t = Math.round(this.st.t), real = this.real();
+    if (this.gel()) {
+      const ap = Math.round(m.apnoea);
+      el.innerHTML = ILMA.Gel.status(this) + `<br>${ap > 2 ? `<b class="i-alarm">Not ventilated ${ap} s</b> · ` : ''}${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+      return;
+    }
     let h = `Mask size ${m.size}${m.ins ? `, cuff ${m.ml} mL (${M.cuffP(m)} cmH₂O)` : m.removed || m.stage ? ' — out' : ' — not in'}`;
     if (m.d) h += `<br>Tube: <b>${m.d.toFixed(1)} cm</b> at the handle${m.tml ? ', cuff up' : ''}${m.lift ? ' · handle lifted' : ''}`;
     if (!real && m.ins) {
@@ -395,6 +419,7 @@ ILMA.Main = {
     let h = '';
     if (ph === 'setup') h = row(B('start', 'Start &#9654;', { cls: 'c-primary' }));
     else if (ph === 'done') h = row(B('again', '&#8634; Again'));
+    else if (this.gel()) h = ILMA.Gel.actions(this, B, row, lab);
     else if (ph === 'mask' || (ph === 'tube' && m.d <= 15 && !this.scope)) {
       if (!m.ins) {
         h += row(B('flat', m.flat ? 'Cuff flat ✔' : 'Deflate cuff flat + lubricate', { dis: m.flat }));
@@ -431,7 +456,8 @@ ILMA.Main = {
       h += row(B('rRodOut', 'Rod out, pilot balloon through', { dis: s !== 2 }));
       h += row(B('rReconn', 'Reconnect + ventilate', { dis: s < 2 || m.removed || this.out }), B('listen', '&#127897; Listen'));
     }
-    if (ph !== 'setup' && ph !== 'done') h += row(B('finish', '&#10004; Finish', { cls: ph === 'remove' && m.removed ? 'c-primary' : '' }));
+    const ready = m && (this.gel() ? m.ettCuff : ph === 'remove' && m.removed);
+    if (ph !== 'setup' && ph !== 'done') h += row(B('finish', '&#10004; Finish', { cls: ready ? 'c-primary' : '' }));
     this.el.actions.innerHTML = h;
   },
   lastStop() { const m = this.m; const s = ILMA.Model.STOP[m.path]; return s != null && Math.abs(m.d - 15 - s) < 0.01; },
@@ -441,6 +467,7 @@ ILMA.Main = {
     const m = this.m, st = this.st, M = ILMA.Model, k = this.kase();
     if (!m) return;
     this.dropScope();
+    if (this.gel()) { const r = ILMA.Gel.finish(this); this.phase = 'done'; this.showScore(r.head, r.rows, r.tips, r.cap); return; }
     const rows = [], tips = [];
     const pen = (label, p) => rows.push({ label, points: -p });
     const ok = (label) => rows.push({ label, points: 0 });
@@ -502,7 +529,7 @@ ILMA.Main = {
     const grade = total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 60 ? 'Satisfactory' : 'Keep practising';
     let best = {};
     try { best = JSON.parse(localStorage.getItem('fobIlmaBest') || '{}'); } catch (e) { /* ignore */ }
-    const key = `rigid-${this.choice.kase}-${this.choice.level}`, prev = best[key];
+    const key = `${this.gel() ? 'gel' : 'rigid'}-${this.choice.kase}-${this.choice.level}`, prev = best[key];
     if (prev === undefined || total > prev) { best[key] = total; try { localStorage.setItem('fobIlmaBest', JSON.stringify(best)); } catch (e) { /* ignore */ } }
     const r = this.el.result;
     r.hidden = false;

@@ -26,7 +26,7 @@ ILMA.View3D = {
     const group = new THREE.Group(); scene.add(group);
     // Mask bowl rim, just behind the start.
     const rim = new THREE.Mesh(new THREE.TorusGeometry(8, 2, 10, 40),
-      new THREE.MeshStandardMaterial({ color: 0x9aa6ae, roughness: 0.5, transparent: true, opacity: 0.85 }));
+      new THREE.MeshStandardMaterial({ color: m.dev === 'gel' ? 0x8fcfa6 : 0x9aa6ae, roughness: 0.5, transparent: true, opacity: 0.85 }));
     rim.position.copy(P).addScaledVector(dir, 1.5);
     rim.lookAt(rim.position.clone().add(dir));
     group.add(rim);
@@ -34,7 +34,7 @@ ILMA.View3D = {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(12, 1.2, 4), new THREE.MeshStandardMaterial({ color: 0xc9d1d6, roughness: 0.4 }));
     bar.position.copy(P).addScaledVector(dir, 3).addScaledVector(up, 7);
     bar.quaternion.copy(rim.quaternion);
-    group.add(bar);
+    if (m.dev !== 'gel') group.add(bar);        // 8b-2: the gel mask has a plain outlet, no bar
     // Folded epiglottis: a flat flap 12 mm ahead (radius 12 mm, centre 3 mm anterior), open at the back below 7 mm.
     const FR = 12, GAP = 7;
     const flapC = P.clone().addScaledVector(dir, 12).addScaledVector(up, 3);
