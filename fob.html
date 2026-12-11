@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fiberoptic Intubation Simulator</title>
+  <!-- Phones/tablets: use the real screen width, no pinch-zoom, fill the notch area too -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- iPhone/iPad "Add to Home Screen": full-screen app with its own icon and name -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FOB Sim">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- The 3D view is drawn into this box -->
+  <div id="app"></div>
+
+  <!-- On-screen readout (tip angle, rotation, depth) -->
+  <div id="readout">
+    <div id="ro-case-line"><span id="ro-route"></span></div>
+    <div>Location: <span id="ro-loc"></span></div>
+    <div>Tip flex: <span id="ro-flex">0°</span></div>
+    <div>Rotation: <span id="ro-rot">0°</span></div>
+    <div>Insertion depth: <span id="ro-depth">0.0 cm</span></div>
+    <div>Time: <span id="ro-time">starts at the lips</span></div>
+    <div>Wall: <span id="ro-contact">0 hits</span></div>
+    <div class="fluid-line">Lens: <span id="ro-lens">clear</span></div>
+    <div class="awake-line">Lidocaine: <span id="ro-lido">0 mg</span></div>
+    <div class="awake-line">Numb: <span id="ro-numb">nothing yet</span></div>
+    <div class="awake-line">Reflexes: <span id="ro-reflex">0</span></div>
+  </div>
+
+  <!-- Key reminder at the bottom of the screen (computer keyboard) -->
+  <div id="help">
+    <b>Shift</b> tip up &nbsp;·&nbsp; <b>Ctrl</b> tip down &nbsp;·&nbsp;
+    <b>&uarr;/&darr;</b> advance/withdraw &nbsp;·&nbsp;
+    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>L</b> labels &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu &nbsp;·&nbsp; <b>V</b> sound on/off &nbsp;·&nbsp; <b>F</b> fibre look
+    &nbsp;·&nbsp; <b>S</b> (hold) suction<span class="awake-inline"> &nbsp;·&nbsp; <b>A</b> spray lidocaine</span>
+  </div>
+
+  <!-- Blood / secretions on the lens (effects.js): a blur layer and a smear layer -->
+  <div id="lens-blur"></div>
+  <canvas id="lens"></canvas>
+  <div id="suction-ind">Suction…</div>
+
+  <!-- Amber glow around the picture while the tip pushes against something (contact.js) -->
+  <div id="contact-rim"></div>
+  <!-- Awake patient (awake.js): messages (cough, gag, numb…) and the lidocaine spray puff -->
+  <div id="spray-mist"></div>
+  <div id="event-msg"></div>
+
+  <!-- Suction button for mouse users (computer); touch screens use the one in #touch -->
+  <button id="suction-btn" type="button">&#9673; Suction<small>hold, or hold S</small></button>
+  <button id="spray-btn" type="button">&#128167; Spray lidocaine<small>or press A</small></button>
+  <button id="flush-btn" type="button">&#128166; Flush saline<small>or press W</small></button>
+  <!-- R3b: assistant's jaw thrust (collapsible pharynx / floppy epiglottis cases) — jaw.js -->
+  <button id="jaw-btn" type="button">&#129730; Jaw thrust<small>assistant · J</small></button>
+
+  <!-- Menu button (top right) -->
+  <button id="menu-btn" type="button">&#9776; Menu</button>
+  <!-- Labels on / off (also the L key) -->
+  <button id="labels-btn" type="button">&#127991; Labels</button>
+  <!-- Sound + vibration on / off (also the V key) — fx.js -->
+  <button id="sound-btn" type="button">&#128266;</button>
+  <!-- The other modules, always at the top (like the FOB / US buttons on the cric page) -->
+  <nav id="mod-nav">
+    <a href="index.html" title="Home: all airway modules">&#8962; <span>Home</span></a>
+    <a href="cric.html" title="Surgical cricothyrotomy simulator">&#9986;&#65039; <span>Cric</span></a>
+    <a href="us-airway.html" title="Airway ultrasound simulator">&#128266; <span>US</span></a>
+    <a href="blocks.html" title="Airway nerve blocks for awake intubation">&#128137; <span>Blocks</span></a>
+    <a href="dlt.html" title="Double-lumen tube placement">&#129729; <span>DLT</span></a>
+    <a href="iso.html" title="Lung isolation: bronchial blocker">&#127880; <span>Blocker</span></a>
+  </nav>
+
+  <!-- Reading pages (docs.js). Computer: strip of side tabs on the right edge.
+       Touch screens: a small row under Menu / Reset. Each opens the slide-in panel below. -->
+  <nav id="side-docs">
+    <button type="button" data-doc="manual" title="User manual" aria-label="User manual"><span>&#128214;</span>Manual</button>
+    <button type="button" data-doc="anatomy" title="Anatomy guide" aria-label="Anatomy guide"><span>&#129729;</span>Anatomy</button>
+    <button type="button" data-doc="algorithm" title="Difficult airway algorithm" aria-label="Difficult airway algorithm"><span>&#129517;</span>Algorithm</button>
+    <button type="button" data-doc="quiz" title="Quiz" aria-label="Quiz"><span>&#10067;</span>Quiz</button>
+  </nav>
+
+  <!-- Slide-in panel that shows a reading page while the simulator waits (paused) -->
+  <div id="docs">
+    <div id="docs-dim"></div>
+    <div id="docs-panel">
+      <div id="docs-head">
+        <button type="button" class="docs-tab" data-doc="manual">&#128214; Manual</button>
+        <button type="button" class="docs-tab" data-doc="anatomy">&#129729; Anatomy</button>
+        <button type="button" class="docs-tab" data-doc="algorithm">&#129517; Algorithm</button>
+        <button type="button" class="docs-tab" data-doc="quiz">&#10067; Quiz</button>
+        <span id="docs-paused">Simulator paused</span>
+        <button type="button" id="docs-size" title="Full screen / half screen">&#10530; Full screen</button>
+        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
+      </div>
+      <iframe id="docs-frame" title="Reading page"></iframe>
+    </div>
+  </div>
+
+  <!-- Anatomical labels drawn over the scope picture (labels.js) -->
+  <div id="labels"></div>
+
+  <!-- Touch controls (only shown on iPhone / iPad / touch screens) -->
+  <div id="touch">
+    <!-- Left thumb: tip-flex lever -->
+    <div id="t-lever-wrap">
+      <div class="t-label">TIP UP</div>
+      <div id="t-lever">
+        <div class="t-zero"></div>
+        <div id="t-knob"></div>
+      </div>
+      <div class="t-label">TIP DOWN</div>
+    </div>
+
+    <!-- Right thumb: advance / withdraw / rotate (hold down) -->
+    <div id="t-pad">
+      <div class="t-btn" data-btn="advance" style="grid-area: up"><span>&#9650;</span><small>Advance</small></div>
+      <div class="t-btn" data-btn="rotL" style="grid-area: left"><span>&#10226;</span><small>Rotate</small></div>
+      <div class="t-btn" data-btn="rotR" style="grid-area: right"><span>&#10227;</span><small>Rotate</small></div>
+      <div class="t-btn" data-btn="withdraw" style="grid-area: down"><span>&#9660;</span><small>Withdraw</small></div>
+    </div>
+
+    <!-- Suction (hold) — only in the blood / secretions scenarios -->
+    <div class="t-btn" id="t-suction" data-btn="suction"><span>&#9673;</span><small>Suction</small></div>
+    <!-- Lidocaine spray — only for the awake patient -->
+    <div class="t-btn" id="t-spray"><span>&#128167;</span><small>Spray</small></div>
+    <!-- Saline flush — only in the thick-secretions real-life case -->
+    <div class="t-btn" id="t-flush"><span>&#128166;</span><small>Flush</small></div>
+    <!-- Jaw thrust (assistant) — only in cases where it matters -->
+    <div class="t-btn" id="t-jaw"><span>&#129730;</span><small>Jaw</small></div>
+
+    <button id="t-reset" type="button">&#8634; Reset</button>
+  </div>
+
+  <!-- End screen: shown when the carina is reached (session.js) -->
+  <!-- R3: patient monitor (monitor.js) and rescue buttons -->
+  <div id="monitor">
+    <div class="mon-row"><span class="mon-lab">SpO₂</span><span id="mon-spo2">99</span><span class="mon-unit">%</span></div>
+    <div class="mon-row mon-hr"><span class="mon-lab">HR</span><span id="mon-hr">72</span><span id="mon-heart">&#9829;</span></div>
+    <canvas id="mon-pleth" width="150" height="30"></canvas>
+    <div id="mon-state"></div>
+    <button id="mon-mask" type="button">&#128168; Mask ventilate <small>O</small></button>
+    <button id="mon-vl" type="button" style="display:none">&#128249; Switch to videolaryngoscope</button>
+    <button id="mon-nose" type="button" style="display:none">&#8596; Try the other nostril</button>
+    <button id="mon-cico" type="button" style="display:none">&#9888;&#65039; Declare CICO &rarr; front of neck</button>
+  </div>
+
+  <!-- R3: railroading the tube after the carina (tubestep.js) -->
+  <div id="tube">
+    <div class="e-box">
+      <div class="e-head">Railroad the tube</div>
+      <div id="tb-msg"></div>
+      <div id="tb-tubes"></div>
+      <div class="e-actions">
+        <button id="tb-rotate" type="button">&#8634; Rotate 90° anticlockwise</button>
+        <button id="tb-advance" type="button">Advance tube &#9660;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="end">
+    <div class="e-box">
+      <div class="e-head">Carina reached &#10004;</div>
+      <div id="e-case"></div>
+      <div class="e-scoreline"><span id="e-score">0</span><span class="e-of">/ 100</span><span id="e-grade"></span></div>
+      <div id="e-best"></div>
+      <table id="e-rows"></table>
+      <ul id="e-tips"></ul>
+      <div class="e-actions">
+        <button id="e-explore" type="button">Keep exploring</button>
+        <button id="e-retry" type="button">&#8634; Try again</button>
+        <button id="e-menu" type="button">&#9776; New case</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start menu (menu.js) -->
+  <div id="menu">
+    <div class="m-box">
+      <!-- Title across the top-left of the box -->
+      <header class="m-head">
+        <h1>Fiberoptic Intubation Simulator</h1>
+        <div class="m-sub">Airway &middot; flexible bronchoscope &middot; choose a patient and an airway, then Start</div>
+      </header>
+      <div class="m-cols">
+      <div class="m-left">
+        <div class="m-label">Route</div>
+        <div class="m-choices" data-key="route">
+          <button data-value="oral">Oral</button><button data-value="nasal">Nasal</button>
+        </div>
+        <div id="m-side-row">
+          <div class="m-label">Nostril</div>
+          <div class="m-choices" data-key="side">
+            <button data-value="right">Right</button><button data-value="left">Left</button>
+          </div>
+        </div>
+        <div class="m-label">Patient</div>
+        <div class="m-choices" data-key="age">
+          <button data-value="adult">Adult</button><button data-value="child">Child (2 yr)</button>
+        </div>
+        <div class="m-label">Patient state</div>
+        <div class="m-choices" data-key="state">
+          <button data-value="asleep">Asleep</button><button data-value="awake">Awake</button>
+        </div>
+        <div id="m-level-row">
+          <div class="m-label">Difficulty</div>
+          <div class="m-choices" data-key="level">
+            <button data-value="real">Real-life</button><button data-value="learn">Learning</button>
+          </div>
+        </div>
+        <div id="m-glyco-row">
+          <div class="m-label">Drying agent (20 min before)</div>
+          <div class="m-choices" data-key="glyco">
+            <button data-value="yes">Glycopyrrolate</button><button data-value="no">Not given</button>
+          </div>
+        </div>
+        <!-- R3b batch 4: nasal vasoconstrictor before a nasal case (shrinks the turbinates, less bleeding) -->
+        <div id="m-vaso-row">
+          <div class="m-label">Nasal vasoconstrictor (10 min before)</div>
+          <div class="m-choices" data-key="vaso">
+            <button data-value="yes">Phenylephrine</button><button data-value="no">Not given</button>
+          </div>
+        </div>
+        <div id="m-desc"></div>
+        <div class="m-actions">
+          <button id="m-resume" type="button">Resume</button>
+          <button id="m-start" type="button">Start &#9654;</button>
+        </div>
+      </div>
+      <div class="m-right">
+        <div class="m-label">Airway</div>
+        <div id="m-scenarios"></div>
+      </div>
+      </div>
+    </div>
+    <!-- R4a: airway preparation before an awake case (prep.js) -->
+    <div class="m-box" id="prep-box" style="display:none">
+      <header class="m-head"><h1>Airway preparation</h1>
+        <div class="m-sub">Awake intubation: dry, topicalise, sedate (and prepare the nose) before the scope goes in</div></header>
+      <div class="m-cols">
+        <div class="m-left p-col" id="p-left"></div>
+        <div class="m-right p-col">
+          <div id="p-right"></div>
+          <div class="m-actions">
+            <button id="p-back" type="button">&#9664; Back</button>
+            <button id="p-go" type="button">Prepare the patient</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phones held upright: ask to turn sideways -->
+  <div id="rotate-hint"><div>&#10227;</div>Turn your phone sideways</div>
+
+  <!-- Shown until the 3D engine has loaded (or if it fails to load) -->
+  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
+
+  <!-- Our own code. These are ordinary scripts (not "modules") so that
+       double-clicking index.html works. Order matters: config first, main last. -->
+  <script src="js/config.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/touch.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/anatomy.js"></script>
+  <script src="js/airway.js"></script>
+  <script src="js/scope.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/scopeview.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/debris.js"></script>
+  <script src="js/jaw.js"></script>
+  <script src="js/lesion.js"></script>
+  <script src="js/awake.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/contact.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/monitor.js"></script>
+  <script src="js/tubestep.js"></script>
+  <script src="js/prep.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/docs.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- When the simulator is on a website (not double-clicked), it can be installed as an
+       app and work offline. Browsers only allow this on websites, so skip it for file://. -->
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'manifest.webmanifest';
+      document.head.appendChild(link);
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+
+  <!-- Load Three.js (the 3D library) from the internet, then start the simulator. -->
+  <script type="module">
+    const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+    import(THREE_URL)
+      .then((THREE) => {
+        window.THREE = THREE;   // make it available to our other scripts
+        FOB.Main.start();
+      })
+      .catch((err) => {
+        console.error(err);
+        document.getElementById('loading').innerHTML =
+          'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
+      });
+  </script>
+</body>
+</html>

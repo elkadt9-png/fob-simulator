@@ -5,11 +5,11 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v41';
+const CACHE = 'fob-sim-v42';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
-  './', './index.html', './css/style.css', './manifest.webmanifest',
+  './', './index.html', './fob.html', './css/style.css', './manifest.webmanifest',
   './js/config.js', './js/input.js', './js/touch.js', './js/shapes.js', './js/scenarios.js',
   './js/anatomy.js', './js/airway.js', './js/scope.js', './js/hud.js', './js/scopeview.js', './js/effects.js', './js/debris.js', './js/jaw.js', './js/lesion.js', './js/awake.js', './js/fx.js', './js/contact.js', './js/labels.js', './js/session.js', './js/monitor.js', './js/tubestep.js', './js/prep.js', './js/docs.js', './js/pageframe.js', './js/algo.js', './algorithm.html',
   './cric.html', './css/cric.css', './js/cric/neck.js', './js/cric/body.js', './js/cric/hand.js', './js/cric/scalpel.js', './js/cric/tube.js', './js/cric/dissect.js', './js/cric/cico.js', './js/cric/main.js',

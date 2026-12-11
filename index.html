@@ -2,317 +2,211 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Fiberoptic Intubation Simulator</title>
-  <!-- Phones/tablets: use the real screen width, no pinch-zoom, fill the notch area too -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Airway Simulator</title>
+  <!-- HOME PAGE (2026-12-10): the front door of the app. One card per skill module, grouped by topic.
+       The fiberoptic simulator, which used to be this page, now lives in fob.html. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- iPhone/iPad "Add to Home Screen": full-screen app with its own icon and name -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="FOB Sim">
-  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-title" content="Airway Sim">
+  <meta name="theme-color" content="#0f1215">
+  <meta name="description" content="Airway Simulator: practise fiberoptic intubation, nerve blocks, double-lumen tubes, lung isolation, cricothyrotomy and airway ultrasound.">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Same dark look and green accent as the simulators (css/pages.css). */
+    :root {
+      --bg: #0f1215; --card: #181d22; --card2: #1e252b; --line: #2c333a;
+      --text: #e6e8ea; --muted: #9aa3ab; --accent: #9fe39f;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      /* keep clear of the notch / home bar on phones */
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 18px 40px; }
+
+    /* Top: logo, name, one line on what it is */
+    header { display: flex; align-items: center; gap: 16px; padding: 10px 0 18px; border-bottom: 1px solid var(--line); }
+    header img { width: 58px; height: 58px; border-radius: 14px; flex: none; }
+    header h1 { margin: 0; font-size: 28px; letter-spacing: 0.3px; }
+    header h1 span { color: var(--accent); }
+    header p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+
+    /* Section headings (Intubation, Lung isolation, ...) */
+    h2 { margin: 26px 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); font-weight: 600; }
+    h2 b { color: var(--text); font-weight: 600; }
+
+    /* The cards: as many columns as fit, at least 300 px wide each */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .card {
+      position: relative; display: flex; flex-direction: column; gap: 8px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+      transition: border-color 0.15s, transform 0.15s, background 0.15s;
+    }
+    .card:hover { border-color: var(--accent); background: var(--card2); transform: translateY(-2px); }
+    .top { display: flex; align-items: center; gap: 12px; }
+    .ico {
+      width: 48px; height: 48px; flex: none; border-radius: 12px; display: grid; place-items: center;
+      font-size: 26px; background: var(--tint, #24302a);
+    }
+    .card h3 { margin: 0; font-size: 18px; }
+    .card h3 small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+    .card p { margin: 0; color: #c3c9ce; font-size: 14px; }
+    /* The whole card opens the module: the main link is stretched over it... */
+    .card a.go { color: inherit; text-decoration: none; }
+    .card a.go::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+    /* ...and the small links (manual, quiz) sit on top of it. */
+    .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+    .links a {
+      position: relative; z-index: 1; font-size: 12.5px; color: var(--text); text-decoration: none;
+      border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--bg);
+    }
+    .links a:hover { border-color: var(--accent); color: var(--accent); }
+    .open { position: relative; z-index: 1; margin-left: auto; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; padding: 4px 2px; }
+    /* Your progress on this device (best score / quiz), filled in by the script below */
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
+    .badge { font-size: 12px; color: var(--accent); background: rgba(159, 227, 159, 0.1); border-radius: 6px; padding: 2px 8px; }
+
+    /* Coming soon: greyed out, not clickable */
+    .soon .card { opacity: 0.55; }
+    .soon .card:hover { border-color: var(--line); background: var(--card); transform: none; }
+    .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 2px 7px; align-self: flex-start; }
+
+    footer { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+
+    /* Phones */
+    @media (max-width: 560px) {
+      .wrap { padding: 12px 12px 30px; }
+      header img { width: 46px; height: 46px; }
+      header h1 { font-size: 23px; }
+      .grid { grid-template-columns: 1fr; gap: 10px; }
+      .card { padding: 13px; }
+    }
+    /* Phone held sideways: short screen, two columns */
+    @media (max-height: 500px) and (min-width: 561px) {
+      .grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+      header { padding: 4px 0 12px; }
+    }
+  </style>
 </head>
 <body>
-  <!-- The 3D view is drawn into this box -->
-  <div id="app"></div>
+<div class="wrap">
+  <header>
+    <img src="icons/icon-192.png" alt="">
+    <div>
+      <h1>Airway <span>Simulator</span></h1>
+      <p>Hands-on airway skills: learn each step, then manage real-life cases and test yourself.</p>
+    </div>
+  </header>
 
-  <!-- On-screen readout (tip angle, rotation, depth) -->
-  <div id="readout">
-    <div id="ro-case-line"><span id="ro-route"></span></div>
-    <div>Location: <span id="ro-loc"></span></div>
-    <div>Tip flex: <span id="ro-flex">0°</span></div>
-    <div>Rotation: <span id="ro-rot">0°</span></div>
-    <div>Insertion depth: <span id="ro-depth">0.0 cm</span></div>
-    <div>Time: <span id="ro-time">starts at the lips</span></div>
-    <div>Wall: <span id="ro-contact">0 hits</span></div>
-    <div class="fluid-line">Lens: <span id="ro-lens">clear</span></div>
-    <div class="awake-line">Lidocaine: <span id="ro-lido">0 mg</span></div>
-    <div class="awake-line">Numb: <span id="ro-numb">nothing yet</span></div>
-    <div class="awake-line">Reflexes: <span id="ro-reflex">0</span></div>
-  </div>
-
-  <!-- Key reminder at the bottom of the screen (computer keyboard) -->
-  <div id="help">
-    <b>Shift</b> tip up &nbsp;·&nbsp; <b>Ctrl</b> tip down &nbsp;·&nbsp;
-    <b>&uarr;/&darr;</b> advance/withdraw &nbsp;·&nbsp;
-    <b>&larr;/&rarr;</b> rotate anticlockwise/clockwise &nbsp;·&nbsp; <b>L</b> labels &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> menu &nbsp;·&nbsp; <b>V</b> sound on/off &nbsp;·&nbsp; <b>F</b> fibre look
-    &nbsp;·&nbsp; <b>S</b> (hold) suction<span class="awake-inline"> &nbsp;·&nbsp; <b>A</b> spray lidocaine</span>
-  </div>
-
-  <!-- Blood / secretions on the lens (effects.js): a blur layer and a smear layer -->
-  <div id="lens-blur"></div>
-  <canvas id="lens"></canvas>
-  <div id="suction-ind">Suction…</div>
-
-  <!-- Amber glow around the picture while the tip pushes against something (contact.js) -->
-  <div id="contact-rim"></div>
-  <!-- Awake patient (awake.js): messages (cough, gag, numb…) and the lidocaine spray puff -->
-  <div id="spray-mist"></div>
-  <div id="event-msg"></div>
-
-  <!-- Suction button for mouse users (computer); touch screens use the one in #touch -->
-  <button id="suction-btn" type="button">&#9673; Suction<small>hold, or hold S</small></button>
-  <button id="spray-btn" type="button">&#128167; Spray lidocaine<small>or press A</small></button>
-  <button id="flush-btn" type="button">&#128166; Flush saline<small>or press W</small></button>
-  <!-- R3b: assistant's jaw thrust (collapsible pharynx / floppy epiglottis cases) — jaw.js -->
-  <button id="jaw-btn" type="button">&#129730; Jaw thrust<small>assistant · J</small></button>
-
-  <!-- Menu button (top right) -->
-  <button id="menu-btn" type="button">&#9776; Menu</button>
-  <!-- Labels on / off (also the L key) -->
-  <button id="labels-btn" type="button">&#127991; Labels</button>
-  <!-- Sound + vibration on / off (also the V key) — fx.js -->
-  <button id="sound-btn" type="button">&#128266;</button>
-  <!-- The other modules, always at the top (like the FOB / US buttons on the cric page) -->
-  <nav id="mod-nav">
-    <a href="cric.html" title="Surgical cricothyrotomy simulator">&#9986;&#65039; <span>Cric</span></a>
-    <a href="us-airway.html" title="Airway ultrasound simulator">&#128266; <span>US</span></a>
-    <a href="blocks.html" title="Airway nerve blocks for awake intubation">&#128137; <span>Blocks</span></a>
-    <a href="dlt.html" title="Double-lumen tube placement">&#129729; <span>DLT</span></a>
-    <a href="iso.html" title="Lung isolation: bronchial blocker">&#127880; <span>Blocker</span></a>
-  </nav>
-
-  <!-- Reading pages (docs.js). Computer: strip of side tabs on the right edge.
-       Touch screens: a small row under Menu / Reset. Each opens the slide-in panel below. -->
-  <nav id="side-docs">
-    <button type="button" data-doc="manual" title="User manual" aria-label="User manual"><span>&#128214;</span>Manual</button>
-    <button type="button" data-doc="anatomy" title="Anatomy guide" aria-label="Anatomy guide"><span>&#129729;</span>Anatomy</button>
-    <button type="button" data-doc="algorithm" title="Difficult airway algorithm" aria-label="Difficult airway algorithm"><span>&#129517;</span>Algorithm</button>
-    <button type="button" data-doc="quiz" title="Quiz" aria-label="Quiz"><span>&#10067;</span>Quiz</button>
-  </nav>
-
-  <!-- Slide-in panel that shows a reading page while the simulator waits (paused) -->
-  <div id="docs">
-    <div id="docs-dim"></div>
-    <div id="docs-panel">
-      <div id="docs-head">
-        <button type="button" class="docs-tab" data-doc="manual">&#128214; Manual</button>
-        <button type="button" class="docs-tab" data-doc="anatomy">&#129729; Anatomy</button>
-        <button type="button" class="docs-tab" data-doc="algorithm">&#129517; Algorithm</button>
-        <button type="button" class="docs-tab" data-doc="quiz">&#10067; Quiz</button>
-        <span id="docs-paused">Simulator paused</span>
-        <button type="button" id="docs-size" title="Full screen / half screen">&#10530; Full screen</button>
-        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
-      </div>
-      <iframe id="docs-frame" title="Reading page"></iframe>
+  <!-- data-best / data-quiz: where each module keeps its scores on this device (see the script at the bottom). -->
+  <h2><b>Intubation</b></h2>
+  <div class="grid">
+    <div class="card" data-best="fobBest" data-quiz="fob" style="--tint:#22323a">
+      <div class="top"><div class="ico">&#128301;</div>
+        <h3><a class="go" href="fob.html">Fiberoptic intubation</a><small>awake &amp; asleep · oral &amp; nasal</small></h3></div>
+      <p>Steer a bronchoscope from the lips or nose to the carina, in normal and difficult airways, then railroad the tube.</p>
+      <div class="badges"></div>
+      <div class="links"><a href="manual.html">Manual</a><a href="anatomy.html">Anatomy</a><a href="algorithm.html">Algorithm</a><a href="quiz.html">Quiz</a><a class="open" href="fob.html">Open &rsaquo;</a></div>
+    </div>
+    <div class="card" style="--tint:#33283a">
+      <div class="top"><div class="ico">&#128137;</div>
+        <h3><a class="go" href="blocks.html">Airway nerve blocks</a><small>for awake intubation</small></h3></div>
+      <p>Glossopharyngeal, superior laryngeal and transtracheal blocks on a 3D neck. Find the landmarks by feel, then use your blocks in an awake case.</p>
+      <div class="badges"></div>
+      <div class="links"><a class="open" href="blocks.html">Open &rsaquo;</a></div>
     </div>
   </div>
 
-  <!-- Anatomical labels drawn over the scope picture (labels.js) -->
-  <div id="labels"></div>
-
-  <!-- Touch controls (only shown on iPhone / iPad / touch screens) -->
-  <div id="touch">
-    <!-- Left thumb: tip-flex lever -->
-    <div id="t-lever-wrap">
-      <div class="t-label">TIP UP</div>
-      <div id="t-lever">
-        <div class="t-zero"></div>
-        <div id="t-knob"></div>
-      </div>
-      <div class="t-label">TIP DOWN</div>
+  <h2><b>Lung isolation</b></h2>
+  <div class="grid">
+    <div class="card" data-best="fobDltBest" data-quiz="dlt" style="--tint:#3a2a2a">
+      <div class="top"><div class="ico">&#129729;</div>
+        <h3><a class="go" href="dlt.html">Double-lumen tube</a><small>left DLT · one-lung ventilation</small></h3></div>
+      <p>Size it, place it blind or over the scope, read the pictures, manage one-lung ventilation and massive haemoptysis.</p>
+      <div class="badges"></div>
+      <div class="links"><a href="dlt-manual.html">Manual</a><a href="dlt-guide.html">Clinical guide</a><a href="dlt-quiz.html">Quiz</a><a class="open" href="dlt.html">Open &rsaquo;</a></div>
     </div>
-
-    <!-- Right thumb: advance / withdraw / rotate (hold down) -->
-    <div id="t-pad">
-      <div class="t-btn" data-btn="advance" style="grid-area: up"><span>&#9650;</span><small>Advance</small></div>
-      <div class="t-btn" data-btn="rotL" style="grid-area: left"><span>&#10226;</span><small>Rotate</small></div>
-      <div class="t-btn" data-btn="rotR" style="grid-area: right"><span>&#10227;</span><small>Rotate</small></div>
-      <div class="t-btn" data-btn="withdraw" style="grid-area: down"><span>&#9660;</span><small>Withdraw</small></div>
-    </div>
-
-    <!-- Suction (hold) — only in the blood / secretions scenarios -->
-    <div class="t-btn" id="t-suction" data-btn="suction"><span>&#9673;</span><small>Suction</small></div>
-    <!-- Lidocaine spray — only for the awake patient -->
-    <div class="t-btn" id="t-spray"><span>&#128167;</span><small>Spray</small></div>
-    <!-- Saline flush — only in the thick-secretions real-life case -->
-    <div class="t-btn" id="t-flush"><span>&#128166;</span><small>Flush</small></div>
-    <!-- Jaw thrust (assistant) — only in cases where it matters -->
-    <div class="t-btn" id="t-jaw"><span>&#129730;</span><small>Jaw</small></div>
-
-    <button id="t-reset" type="button">&#8634; Reset</button>
-  </div>
-
-  <!-- End screen: shown when the carina is reached (session.js) -->
-  <!-- R3: patient monitor (monitor.js) and rescue buttons -->
-  <div id="monitor">
-    <div class="mon-row"><span class="mon-lab">SpO₂</span><span id="mon-spo2">99</span><span class="mon-unit">%</span></div>
-    <div class="mon-row mon-hr"><span class="mon-lab">HR</span><span id="mon-hr">72</span><span id="mon-heart">&#9829;</span></div>
-    <canvas id="mon-pleth" width="150" height="30"></canvas>
-    <div id="mon-state"></div>
-    <button id="mon-mask" type="button">&#128168; Mask ventilate <small>O</small></button>
-    <button id="mon-vl" type="button" style="display:none">&#128249; Switch to videolaryngoscope</button>
-    <button id="mon-nose" type="button" style="display:none">&#8596; Try the other nostril</button>
-    <button id="mon-cico" type="button" style="display:none">&#9888;&#65039; Declare CICO &rarr; front of neck</button>
-  </div>
-
-  <!-- R3: railroading the tube after the carina (tubestep.js) -->
-  <div id="tube">
-    <div class="e-box">
-      <div class="e-head">Railroad the tube</div>
-      <div id="tb-msg"></div>
-      <div id="tb-tubes"></div>
-      <div class="e-actions">
-        <button id="tb-rotate" type="button">&#8634; Rotate 90° anticlockwise</button>
-        <button id="tb-advance" type="button">Advance tube &#9660;</button>
-      </div>
+    <div class="card" data-best="fobIsoBest" style="--tint:#3a3426">
+      <div class="top"><div class="ico">&#127880;</div>
+        <h3><a class="go" href="iso.html">Blocker &amp; other techniques</a><small>blocker · right DLT · tube into one bronchus</small></h3></div>
+      <p>Bronchial blocker through a single-lumen tube, a right DLT lined up with the upper lobe, and the bleeding-lung emergency.</p>
+      <div class="badges"></div>
+      <div class="links"><a href="dlt-quiz.html">Quiz</a><a class="open" href="iso.html">Open &rsaquo;</a></div>
     </div>
   </div>
 
-  <div id="end">
-    <div class="e-box">
-      <div class="e-head">Carina reached &#10004;</div>
-      <div id="e-case"></div>
-      <div class="e-scoreline"><span id="e-score">0</span><span class="e-of">/ 100</span><span id="e-grade"></span></div>
-      <div id="e-best"></div>
-      <table id="e-rows"></table>
-      <ul id="e-tips"></ul>
-      <div class="e-actions">
-        <button id="e-explore" type="button">Keep exploring</button>
-        <button id="e-retry" type="button">&#8634; Try again</button>
-        <button id="e-menu" type="button">&#9776; New case</button>
-      </div>
+  <h2><b>Front of neck &amp; ultrasound</b></h2>
+  <div class="grid">
+    <div class="card" data-best="cricBest" data-quiz="cric" style="--tint:#3a2626">
+      <div class="top"><div class="ico">&#9986;&#65039;</div>
+        <h3><a class="go" href="cric.html">Cricothyrotomy</a><small>can't intubate, can't oxygenate</small></h3></div>
+      <p>Scalpel, bougie, tube on a 3D neck, including the obese neck, against a falling oxygen level.</p>
+      <div class="badges"></div>
+      <div class="links"><a href="cric-manual.html">Manual</a><a href="cric-anatomy.html">Anatomy</a><a href="cric-quiz.html">Quiz</a><a class="open" href="cric.html">Open &rsaquo;</a></div>
+    </div>
+    <div class="card" data-best="usBest" data-quiz="us-airway" style="--tint:#263440">
+      <div class="top"><div class="ico">&#128266;</div>
+        <h3><a class="go" href="us-airway.html">Airway ultrasound</a><small>live probe</small></h3></div>
+      <p>Find the cricothyroid membrane and check where the tube went (trachea or oesophagus) with a moving probe.</p>
+      <div class="badges"></div>
+      <div class="links"><a href="us-manual.html">Manual</a><a href="us-anatomy.html">Anatomy</a><a href="us-quiz.html">Quiz</a><a class="open" href="us-airway.html">Open &rsaquo;</a></div>
     </div>
   </div>
 
-  <!-- Start menu (menu.js) -->
-  <div id="menu">
-    <div class="m-box">
-      <!-- Title across the top-left of the box -->
-      <header class="m-head">
-        <h1>Fiberoptic Intubation Simulator</h1>
-        <div class="m-sub">Airway &middot; flexible bronchoscope &middot; choose a patient and an airway, then Start</div>
-      </header>
-      <div class="m-cols">
-      <div class="m-left">
-        <div class="m-label">Route</div>
-        <div class="m-choices" data-key="route">
-          <button data-value="oral">Oral</button><button data-value="nasal">Nasal</button>
-        </div>
-        <div id="m-side-row">
-          <div class="m-label">Nostril</div>
-          <div class="m-choices" data-key="side">
-            <button data-value="right">Right</button><button data-value="left">Left</button>
-          </div>
-        </div>
-        <div class="m-label">Patient</div>
-        <div class="m-choices" data-key="age">
-          <button data-value="adult">Adult</button><button data-value="child">Child (2 yr)</button>
-        </div>
-        <div class="m-label">Patient state</div>
-        <div class="m-choices" data-key="state">
-          <button data-value="asleep">Asleep</button><button data-value="awake">Awake</button>
-        </div>
-        <div id="m-level-row">
-          <div class="m-label">Difficulty</div>
-          <div class="m-choices" data-key="level">
-            <button data-value="real">Real-life</button><button data-value="learn">Learning</button>
-          </div>
-        </div>
-        <div id="m-glyco-row">
-          <div class="m-label">Drying agent (20 min before)</div>
-          <div class="m-choices" data-key="glyco">
-            <button data-value="yes">Glycopyrrolate</button><button data-value="no">Not given</button>
-          </div>
-        </div>
-        <!-- R3b batch 4: nasal vasoconstrictor before a nasal case (shrinks the turbinates, less bleeding) -->
-        <div id="m-vaso-row">
-          <div class="m-label">Nasal vasoconstrictor (10 min before)</div>
-          <div class="m-choices" data-key="vaso">
-            <button data-value="yes">Phenylephrine</button><button data-value="no">Not given</button>
-          </div>
-        </div>
-        <div id="m-desc"></div>
-        <div class="m-actions">
-          <button id="m-resume" type="button">Resume</button>
-          <button id="m-start" type="button">Start &#9654;</button>
-        </div>
-      </div>
-      <div class="m-right">
-        <div class="m-label">Airway</div>
-        <div id="m-scenarios"></div>
-      </div>
-      </div>
-    </div>
-    <!-- R4a: airway preparation before an awake case (prep.js) -->
-    <div class="m-box" id="prep-box" style="display:none">
-      <header class="m-head"><h1>Airway preparation</h1>
-        <div class="m-sub">Awake intubation: dry, topicalise, sedate (and prepare the nose) before the scope goes in</div></header>
-      <div class="m-cols">
-        <div class="m-left p-col" id="p-left"></div>
-        <div class="m-right p-col">
-          <div id="p-right"></div>
-          <div class="m-actions">
-            <button id="p-back" type="button">&#9664; Back</button>
-            <button id="p-go" type="button">Prepare the patient</button>
-          </div>
-        </div>
-      </div>
-    </div>
+  <h2><b>Coming soon</b></h2>
+  <div class="grid soon">
+    <div class="card"><div class="top"><div class="ico">&#129701;</div><h3>Intubating LMA<small>intubation through a supraglottic airway</small></h3></div><span class="tag">in progress</span></div>
+    <div class="card"><div class="top"><div class="ico">&#128250;</div><h3>Laryngoscopy<small>direct &amp; video, bougie</small></h3></div><span class="tag">planned</span></div>
+    <div class="card"><div class="top"><div class="ico">&#127795;</div><h3>Bronchoscopy navigation<small>every lobe and segment</small></h3></div><span class="tag">planned</span></div>
+    <div class="card"><div class="top"><div class="ico">&#129658;</div><h3>Tracheostomy<small>insertion &amp; emergencies</small></h3></div><span class="tag">planned</span></div>
+    <div class="card"><div class="top"><div class="ico">&#128168;</div><h3>Bag-mask &amp; extubation<small>oxygenation · difficult extubation</small></h3></div><span class="tag">planned</span></div>
+    <div class="card"><div class="top"><div class="ico">&#129717;</div><h3>Retrograde intubation<small>wire-guided</small></h3></div><span class="tag">planned</span></div>
   </div>
 
-  <!-- Phones held upright: ask to turn sideways -->
-  <div id="rotate-hint"><div>&#10227;</div>Turn your phone sideways</div>
+  <footer>For education and practice only: not a substitute for supervised clinical training. Scores are kept on this device only.</footer>
+</div>
 
-  <!-- Shown until the 3D engine has loaded (or if it fails to load) -->
-  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
-
-  <!-- Our own code. These are ordinary scripts (not "modules") so that
-       double-clicking index.html works. Order matters: config first, main last. -->
-  <script src="js/config.js"></script>
-  <script src="js/input.js"></script>
-  <script src="js/touch.js"></script>
-  <script src="js/shapes.js"></script>
-  <script src="js/scenarios.js"></script>
-  <script src="js/anatomy.js"></script>
-  <script src="js/airway.js"></script>
-  <script src="js/scope.js"></script>
-  <script src="js/hud.js"></script>
-  <script src="js/scopeview.js"></script>
-  <script src="js/effects.js"></script>
-  <script src="js/debris.js"></script>
-  <script src="js/jaw.js"></script>
-  <script src="js/lesion.js"></script>
-  <script src="js/awake.js"></script>
-  <script src="js/fx.js"></script>
-  <script src="js/contact.js"></script>
-  <script src="js/labels.js"></script>
-  <script src="js/session.js"></script>
-  <script src="js/monitor.js"></script>
-  <script src="js/tubestep.js"></script>
-  <script src="js/prep.js"></script>
-  <script src="js/menu.js"></script>
-  <script src="js/docs.js"></script>
-  <script src="js/main.js"></script>
-
-  <!-- When the simulator is on a website (not double-clicked), it can be installed as an
-       app and work offline. Browsers only allow this on websites, so skip it for file://. -->
-  <script>
-    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = 'manifest.webmanifest';
-      document.head.appendChild(link);
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+<script>
+  // Fill in each card's badges from the scores saved on this device (localStorage).
+  // Each simulator stores {case-key: best score 0-100}; the DLT challenge (5 rounds, out of 500) is left out.
+  function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  const quizzes = readJSON('quizBest') || {};
+  document.querySelectorAll('.card').forEach((card) => {
+    const box = card.querySelector('.badges');
+    if (!box) return;
+    const add = (t) => { const s = document.createElement('span'); s.className = 'badge'; s.textContent = t; box.appendChild(s); };
+    const k = card.dataset.best;
+    if (k) {
+      const b = readJSON(k);
+      let vals = [];
+      if (b && k === 'cricBest') { if (b.score != null) add(`Best ${Math.round(b.score)} · ${b.runs || 1} run${b.runs > 1 ? 's' : ''}`); }
+      else if (b) {
+        vals = Object.entries(b).filter(([key, v]) => !key.startsWith('challenge') && typeof v === 'number').map(([, v]) => v);
+        if (vals.length) add(`Best ${Math.round(Math.max(...vals))} · ${vals.length} case${vals.length > 1 ? 's' : ''}`);
+      }
     }
-  </script>
+    const q = card.dataset.quiz;
+    if (q && quizzes[q] != null) add(`Quiz ${Math.round(quizzes[q])}%`);
+  });
+</script>
 
-  <!-- Load Three.js (the 3D library) from the internet, then start the simulator. -->
-  <script type="module">
-    const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-    import(THREE_URL)
-      .then((THREE) => {
-        window.THREE = THREE;   // make it available to our other scripts
-        FOB.Main.start();
-      })
-      .catch((err) => {
-        console.error(err);
-        document.getElementById('loading').innerHTML =
-          'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
-      });
-  </script>
+<!-- When on a website (not double-clicked), the app can be installed and work offline.
+     Browsers only allow this on websites, so skip it for file://. -->
+<script>
+  if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = 'manifest.webmanifest';
+    document.head.appendChild(link);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  }
+</script>
 </body>
 </html>

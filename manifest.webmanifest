@@ -1,7 +1,7 @@
 {
-  "name": "Fiberoptic Intubation Simulator",
-  "short_name": "FOB Sim",
-  "description": "First-person bronchoscope simulator: mouth to carina.",
+  "name": "Airway Simulator",
+  "short_name": "Airway Sim",
+  "description": "Airway skills simulator: fiberoptic intubation, nerve blocks, double-lumen tubes, lung isolation, cricothyrotomy, airway ultrasound.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
