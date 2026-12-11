@@ -87,5 +87,6 @@ LARYNG.Side = {
     g.fillStyle = '#c9d2da'; g.font = '11px sans-serif';
     const name = { flat: 'Flat, no pillow', sniff: 'Sniffing position', ramp: 'Ramped (ear to sternum)', inline: 'Neutral, in line' }[s.pos] || '';
     g.fillText(fixed ? 'Fixed flexed neck' : name, 8, 14);
+    if (s.dev && s.dev !== 'mac') { g.fillStyle = '#7fe0ff'; g.font = '10px sans-serif'; g.fillText(s.dev === 'hyper' ? 'hyperangulated video blade' : 'video Mac blade', 8, 27); }
   },
 };

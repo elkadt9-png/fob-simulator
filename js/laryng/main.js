@@ -9,6 +9,8 @@
 //   check → laryngoscope out, cuff up, ventilate: capnogram, listen, adjust the depth; a wrong tube comes out
 //   done  → score
 // Numbers: model.js. Pictures: view.js (what you see), side.js (the side drawing). Sounds and alarms: js/fx.js.
+// 8f-2 (2026-12-11): the laryngoscope is chosen in prep — Macintosh (direct), video Macintosh, hyperangulated video
+// (with the stylet's shape). The video steps (fog, soiled lens, steering the tube on the screen) are in video.js.
 
 window.LARYNG = window.LARYNG || {};
 
@@ -73,6 +75,7 @@ LARYNG.Main = {
     this.m = LARYNG.Model.create(k, this.choice.level);
     this.m.pos = k.inlineOnly ? null : 'flat';
     this.m.bladeSize = 3;
+    this.m.dev = 'mac'; this.m.stylet = 'hockey';
     this.st = { t: 0, tInd: 0, breathT: 0, beatT: 0, lastCO2: 0, co2Seen: 0, checkedCO2: false, bmv: false, earlyBMV: false,
       oesoBreaths: 0, oesoTubes: 0, oesoRecognised: 0, pulledGood: 0, fluidT: 0, leverT: 0, levered: false, passes: [],
       bougieUsed: false, bougieForced: 0, pushedTube: 0, caught: false, rot: false, listened: false, suction: false,
@@ -87,6 +90,7 @@ LARYNG.Main = {
     const m = this.m, st = this.st, k = this.kase(), M = LARYNG.Model;
     switch (a) {
       case 'start': this.begin(); return;
+      default: if (m && LARYNG.Video.act(this, a)) { this.refresh(); return; } break;
       case 'again': this.reset(); return;
       // ---- preparation ----
       case 'pFlat': case 'pSniff': case 'pRamp': case 'pInline':
@@ -154,6 +158,8 @@ LARYNG.Main = {
     st.bmv = false;
     m.in = true; m.swept = right; m.depth = m.V - 45; m.F = 0;
     m.attempts++; st.bestNow = -2;
+    m.direct = false; m.vt = null;
+    LARYNG.Video.onInsert(this);
     FX.tick();
     let msg = right ? 'Blade in on the right, the tongue swept to the left. Slide the tip down the tongue toward the vallecula (↑), then LIFT (Space).'
       : 'Blade in the middle of the mouth — the tongue rolls over the right side of the blade.';
@@ -211,7 +217,8 @@ LARYNG.Main = {
     const m = this.m, st = this.st, M = LARYNG.Model, real = this.real();
     const g = this.nowGrade();
     st.bougieUsed = true; st.passes.push(g);
-    const ok = Math.random() < M.P_BOUGIE[g] || (!real && M.gi(g) <= 2);
+    // 8f-2: a straight bougie cannot follow a hyperangulated blade's curve well (ASSUMPTION: chance × 0.6)
+    const ok = Math.random() < M.P_BOUGIE[g] * (m.dev === 'hyper' ? 0.6 : 1) || (!real && M.gi(g) <= 2 && m.dev !== 'hyper');
     m.bougie = { where: ok ? 'trachea' : 'oeso', d: 22, clicks: ok && (!real || Math.random() < 0.85), heldUp: false };
     st.caught = false;
     FX.tick();
@@ -314,7 +321,9 @@ LARYNG.Main = {
           if (!m.chipped && st.leverT > (this.real() ? 1.5 + Math.random() * 3 : 3)) { m.chipped = true; FX.bump(1); this.say('CRACK — an upper incisor has chipped. Never lever on the teeth: lift along the handle.', 'warn'); }
         }
       }
+      LARYNG.Video.tick(this, dt);
       view = M.view(m);
+      this.view = view;
       if (m.in) {
         const gi = M.gi(M.grade(view.x));
         if (st.bestNow < 0 || gi < st.bestNow) st.bestNow = gi;
@@ -352,12 +361,14 @@ LARYNG.Main = {
     LARYNG.View.draw(showView ? {
       x: view ? view.x : -1, zone: m.in ? view.zone : 'out', swept: m.swept, fluid: m.in ? m.fluid : 0, F: m.F, lever: m.lever,
       tube: m.in && m.tube ? m.tube : null, bougie: m.in && m.bougie ? m.bougie : null, chipped: m.chipped, mouth: k.mouth * (k.collar && !m.collarOpen ? 0.6 : 1),
+      vl: m.in && LARYNG.Video.is(m) && !m.direct ? m.dev : null, zoom: LARYNG.Video.is(m) ? LARYNG.Video.zoom(m) : 1,
+      fog: m.fog || 0, dirty: m.lensDirty, vt: m.in ? m.vt : null,
     } : { zone: 'out', mouth: k.mouth, x: -1 }, dt);
     this.tick = (this.tick || 0) + dt;
     if (this.tick > 0.1) {
       this.tick = 0;
       LARYNG.Side.draw({ pos: m ? m.pos || 'flat' : 'flat', k, x: view ? view.x : -1, inBlade: m && m.in, F: m ? m.F : 0, burp: m && m.burp, cric: m && m.cric,
-        collarOpen: m ? m.collarOpen : !k.collar, inlineHeld: m && m.inlineHeld });
+        collarOpen: m ? m.collarOpen : !k.collar, inlineHeld: m && m.inlineHeld, dev: m && m.dev });
       this.drawMonitor(); this.hud(view);
       this.slow = (this.slow || 0) + 1;
       if (this.slow % 3 === 0) { this.status(); this.steps(); }
@@ -369,9 +380,12 @@ LARYNG.Main = {
     if (!m || !m.in) { this.el.hud.innerHTML = ''; document.body.classList.remove('blade-in'); return; }
     document.body.classList.add('blade-in');
     const bar = (f, need) => `<span class="l-bar"><i style="width:${Math.round(f * 100)}%"></i>${need != null ? `<u style="left:${Math.round(need * 100)}%"></u>` : ''}</span>`;
-    let h = `<b>Lift</b> ${bar(m.F, this.real() ? null : m.need / (m.lever ? 0.55 : 1) > 1 ? null : m.need / (m.lever ? 0.55 : 1))}`;
+    const need = m.need * M.dev(m).need / (m.lever ? 0.55 : 1);
+    let h = `<b>Lift</b> ${bar(m.F, this.real() || need > 1 ? null : need)}`;
     if (!this.real()) {
-      const z = { tongue: 'on the tongue — go deeper', short: 'short of the vallecula — a little deeper', vall: 'in the vallecula ✔', deep: 'past the vallecula — pull back a little', oeso: 'far too deep — the larynx is lifted away; pull back' }[view.zone];
+      let z = { tongue: 'on the tongue — go deeper', short: 'short of the vallecula — a little deeper', vall: 'in the vallecula ✔', deep: 'past the vallecula — pull back a little', oeso: 'far too deep — the larynx is lifted away; pull back' }[view.zone];
+      if (m.dev === 'hyper' && !m.direct) z = LARYNG.Video.close(m) ? 'TOO CLOSE — the glottis fills the screen; pull back a little' : view.zone === 'short' || view.zone === 'vall' ? 'good — glottis in the upper half of the screen ✔' : z;
+      if (m.vt && m.vt.stage !== 'through') { const ty = LARYNG.Video.aim(this); z += `<br>Tube tip: ${Math.abs(m.vt.tx) > 0.09 ? (m.vt.tx > 0 ? 'to the RIGHT — turn left' : 'to the LEFT — turn right') : 'in the middle ✔'}${ty > 0.15 ? ', aiming BELOW the glottis' : ''}`; }
       h += `<br>Blade tip: ${z}<br>View: <b>Cormack–Lehane ${M.grade(view.x)}</b>`;
     }
     if (m.burp) h += '<br><span class="c-muted">BURP on</span>';
@@ -440,7 +454,7 @@ LARYNG.Main = {
     const m = this.m, st = this.st, el = this.el.status;
     if (!m || this.phase === 'setup') { el.innerHTML = ''; return; }
     const t = Math.round(st.tInd), real = this.real();
-    let h = `Blade ${m.bladeSize}${m.in ? ' — in' : ''} · attempt ${m.attempts}`;
+    let h = `${LARYNG.Video.NAME[m.dev]}${m.dev !== 'hyper' ? ` ${m.bladeSize}` : ''}${m.in ? ' — in' : ''} · attempt ${m.attempts}`;
     if (m.tube) h += `<br>Tube: <b>${m.tube.depth} cm</b> at the teeth${m.tube.cuff && this.phase === 'check' ? ', cuff up' : ''}${!real ? ` <span class="c-muted">(${m.tube.where === 'oeso' ? 'in the OESOPHAGUS' : 'in the trachea'})</span>` : ''}`;
     if (m.bougie) h += `<br>Bougie at ${m.bougie.d} cm${!real ? ` <span class="c-muted">(${m.bougie.where === 'oeso' ? 'oesophagus' : 'trachea'})</span>` : ''}`;
     if (m.sad) h += '<br>Supraglottic airway in';
@@ -464,7 +478,10 @@ LARYNG.Main = {
       h += lab('Head position') + row(B('pFlat', 'Flat', { cls: on(m.pos === 'flat') }), B('pSniff', 'Sniffing', { cls: on(m.pos === 'sniff') }))
         + row(B('pRamp', 'Ramped', { cls: on(m.pos === 'ramp') }), B('pInline', 'Neutral', { cls: on(m.pos === 'inline') }));
       if (k.collar) h += lab('Neck') + row(B('collar', m.collarOpen ? 'Collar front open ✔' : 'Open the collar front', { dis: m.collarOpen }), B('mils', m.inlineHeld ? 'Held in line ✔' : 'Hold the head in line', { dis: m.inlineHeld }));
-      h += lab('Blade') + row(B('b3', 'Mac 3', { cls: on(m.bladeSize === 3) }), B('b4', 'Mac 4', { cls: on(m.bladeSize === 4) }));
+      h += lab('Laryngoscope') + row(B('dMac', 'Macintosh', { cls: on(m.dev === 'mac') }), B('dVmac', 'Video Mac', { cls: on(m.dev === 'vmac') }), B('dHyper', 'Hyperangulated', { cls: on(m.dev === 'hyper') }));
+      if (m.dev !== 'hyper') h += row(B('b3', 'Blade 3', { cls: on(m.bladeSize === 3) }), B('b4', 'Blade 4', { cls: on(m.bladeSize === 4) }));
+      h += lab('Stylet in the tube') + row(B('sNone', 'None', { cls: on(m.stylet === 'none') }), B('sHock', 'Hockey stick', { cls: on(m.stylet === 'hockey') }), B('sCurve', 'Bent to the blade', { cls: on(m.stylet === 'curved') }));
+      if (m.dev !== 'mac') h += row(B('antifog', m.antifog ? 'Lens warmed / anti-fog ✔' : 'Warm the blade / anti-fog', { dis: m.antifog }));
       h += lab('Oxygen') + row(B('preox', m.preox ? 'Pre-oxygenated ✔' : 'Pre-oxygenate 3 min', { dis: m.preox }), B('nasal', m.nasal ? 'Nasal O₂ 15 L/min ✔' : 'Nasal O₂ 15 L/min', { cls: on(m.nasal) }));
       if (k.regurg) h += lab('Full stomach') + row(B('suction', st.suction ? 'Suction ready ✔' : 'Suction on, under the pillow', { dis: st.suction }), B('cric', m.cric ? 'Cricoid pressure ✔' : 'Cricoid pressure', { cls: on(m.cric) }));
       h += row(B('induce', 'Give the drugs &#9654;', { cls: 'c-primary' }));
@@ -488,7 +505,8 @@ LARYNG.Main = {
           h += row(B('rail', 'Railroad the tube'), st.caught ? B('railRot', 'Pull back 2 cm, turn 90° ↺, advance', { cls: 'c-primary' }) : B('railRot', 'Railroad, turned 90° ↺'));
           if (st.caught) h += row(B('railPush', 'Push harder', { cls: 'c-warn' }));
           h += row(B('bOut', 'Bougie out'));
-        } else h += lab('Through the cords') + row(B('tube', 'Pass the tube (stylet) &#9654;', { cls: 'c-primary' }), B('bougie', 'Bougie first'));
+        } else if (LARYNG.Video.is(m) && !m.direct) h += LARYNG.Video.actions(this, B, row, lab);
+        else h += (m.dev === 'vmac' ? row(B('vlDirect', '&#128250; Back to the screen')) : '') + lab('Through the cords') + row(B('tube', 'Pass the tube (stylet) &#9654;', { cls: 'c-primary' }), B('bougie', 'Bougie first'));
         h += row(B('out', 'Laryngoscope out'));
       }
     } else if (ph === 'check') {
@@ -530,7 +548,8 @@ LARYNG.Main = {
     if (st.oesoTubes && st.oesoRecognised) { pen(`Oesophageal intubation, recognised and corrected (${st.oesoTubes}×)`, 10 * st.oesoTubes); }
     if (st.pulledGood) pen('Took out a tube that was in the trachea', 15);
     // ---- the view ----
-    rows.push({ label: `Best view: Cormack–Lehane grade ${m.bestGrade}`, points: 0, info: true });
+    rows.push({ label: `Best view: Cormack–Lehane grade ${m.bestGrade}${LARYNG.Video.is(m) ? ' (on the screen)' : ''}`, points: 0, info: true });
+    LARYNG.Video.score(this, pen, ok, tips);
     // ---- attempts ----
     if (m.attempts > 3) { pen(`${m.attempts} laryngoscopy attempts (more than 3)`, 25); cap = Math.min(cap, 50);
       tips.push('Each attempt swells and bleeds a little; the fourth look is rarely better than the third. After 3 (a 4th only by someone more experienced): Plan B — oxygenate with a supraglottic airway.'); }

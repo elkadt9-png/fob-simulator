@@ -85,12 +85,21 @@ LARYNG.Model = {
     return d < -35 ? 'tongue' : d < -8 ? 'short' : d <= 6 ? 'vall' : d <= 22 ? 'deep' : 'oeso';
   },
   // What this patient allows right now (blade in the vallecula, full lift).
+  // 8f-2: what each laryngoscope changes (ASSUMPTIONS). add = better view (the camera at the tip looks round the
+  // tongue); pos / burp / cric = how much head position, BURP and cricoid pressure still matter; need = lift force
+  // needed; short = penalty for a tip short of the vallecula (the camera still sees from there).
+  DEV: {
+    mac:   { add: 0,    pos: 1,   burp: 1,   cric: 1,   need: 1,    short: 1 },
+    vmac:  { add: 0.35, pos: 0.6, burp: 0.8, cric: 0.7, need: 0.75, short: 0.5 },
+    hyper: { add: 0.75, pos: 0.3, burp: 0.5, cric: 0.5, need: 0.5,  short: 0.2 },
+  },
+  dev(m) { return this.DEV[m.direct ? 'mac' : m.dev || 'mac']; },      // m.direct: looking past a video Mac blade directly
   target(m) {
-    const k = m.k;
-    let t = m.best + (k.pos[m.pos] || 0);
-    if (!k.blade.includes(m.bladeSize)) t -= 0.12;
-    if (m.burp) t += k.burp;
-    if (m.cric) t -= 0.12;
+    const k = m.k, D = this.dev(m);
+    let t = m.best + (k.pos[m.pos] || 0) * D.pos + D.add;
+    if (!k.blade.includes(m.bladeSize) && m.dev !== 'hyper') t -= 0.12;
+    if (m.burp) t += k.burp * D.burp;
+    if (m.cric) t -= 0.12 * D.cric;
     if (!m.swept) t -= 0.25;
     if (k.collar && !m.collarOpen) t -= 0.25;
     return t;
@@ -103,11 +112,14 @@ LARYNG.Model = {
     if (z === 'oeso') return { x: -0.8, zone: z, epi: 0 };
     const t = this.target(m);
     const L = m.F * (m.lever ? 0.55 : 1);
-    const f = Math.pow(Math.max(0, Math.min(1, L / m.need)), 0.8);
+    const f = Math.pow(Math.max(0, Math.min(1, L / (m.need * this.dev(m).need))), 0.8);
     const x0 = Math.min(0.05, t - 0.1);                     // no lift: the epiglottis lying over (or nothing)
     let x = x0 + (t - x0) * f;
     const d = m.depth - m.V;
-    if (z === 'short') x -= 0.15 + 0.5 * (-8 - d) / 27;
+    if (z === 'short') x -= (0.15 + 0.5 * (-8 - d) / 27) * this.dev(m).short;
+    // video blades: lens fog (clears as the lens warms) and a lens soiled by blood / vomit (nothing seen)
+    if (m.fog && !m.direct) x -= 0.6 * m.fog;
+    if (m.lensDirty && !m.direct) x = Math.min(x, -0.3);
     if (z === 'deep') x -= 0.12 + 0.25 * (d - 6) / 16;
     return { x, zone: z, epi: Math.max(0, Math.min(1, z === 'deep' ? 0.9 : f * (t > 0.15 ? 1 : 0.35))) };
   },

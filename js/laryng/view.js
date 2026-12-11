@@ -39,6 +39,7 @@ LARYNG.View = {
     const jx = Math.sin(this.t * 23) * tr, jy = Math.cos(this.t * 19) * tr;
     const P = (u, v) => [cx + u * R + jx, cy + v * R + jy];
     if (s.zone === 'out') { this.mouth(g, P, R, s); return; }
+    if (s.vl) { this.screen(g, W, H, s); return; }          // 8f-2: video laryngoscope — the picture is on its screen
 
     // ---- the aperture: lips and teeth framing a tunnel ----
     g.save();
@@ -54,6 +55,7 @@ LARYNG.View = {
       if (s.x >= 0.12) this.larynx(g, P, R, s, vO);      // grade 3–4: nothing of the larynx is seen, only the back wall
       this.fluid(g, P, R, s);
       this.tools(g, P, R, s, vO);
+      this.vtube(g, P, R, s);
       this.occluder(g, P, R, s, vO);
     }
     // the blade itself, its flange on the left
@@ -66,6 +68,70 @@ LARYNG.View = {
     g.restore();
     // lips + upper teeth round the edge
     this.rim(g, cx, cy, R, s);
+  },
+
+  // ---- 8f-2: the video laryngoscope's SCREEN: the camera at the blade tip, magnified when close (s.zoom), lens fog
+  // (s.fog 0…1) and a lens soiled by fluid (s.dirty). No lips or teeth: the camera is already past them. ----
+  screen(g, W, H, s) {
+    const sw = Math.min(W * 0.92, H * 1.18), sh = sw * 0.75, x0 = (W - sw) / 2, y0 = (H - sh) / 2 + H * 0.02;
+    // the monitor's housing
+    g.fillStyle = '#1b1f23'; this.rr(g, x0 - 14, y0 - 14, sw + 28, sh + 40, 18); g.fill();
+    g.fillStyle = '#7fe0ff'; g.font = `${Math.round(sh * 0.032)}px ui-monospace, Consolas, monospace`;
+    g.fillText(s.vl === 'hyper' ? 'HYPERANGULATED' : 'VIDEO MAC', x0 + 6, y0 + sh + 19);
+    g.fillStyle = '#e04040'; g.beginPath(); g.arc(x0 + sw - 12, y0 + sh + 13, 4, 0, Math.PI * 2); g.fill();
+    g.save();
+    this.rr(g, x0, y0, sw, sh, 8); g.clip();
+    const z = s.zoom || 1, R = sh * 0.5 * z, cx = x0 + sw / 2, cy = y0 + sh * (0.5 + 0.1 * (z - 1));
+    const tr = (s.F > 0.8 ? 1.2 : 0.4) * (W / 900);
+    const jx = Math.sin(this.t * 23) * tr, jy = Math.cos(this.t * 19) * tr;
+    const P = (u, v) => [cx + u * R + jx, cy + v * R + jy];
+    let gr = g.createRadialGradient(cx, cy - R * 0.1, R * 0.05, cx, cy, R * 1.4);
+    gr.addColorStop(0, '#d0766c'); gr.addColorStop(0.5, '#93423d'); gr.addColorStop(1, '#2a0e0c');
+    g.fillStyle = gr; g.fillRect(x0, y0, sw, sh);
+    if (s.zone === 'oeso') this.oesoView(g, P, R, s);
+    else {
+      const vO = this.occ(s.x);
+      if (s.x >= 0.12) this.larynx(g, P, R, s, vO);
+      this.fluid(g, P, R, s);
+      this.tools(g, P, R, s, vO);
+      this.vtube(g, P, R, s);
+      this.occluder(g, P, R, s, vO);
+    }
+    // the blade's tip at the top edge of the picture
+    g.fillStyle = 'rgba(30,34,38,0.9)';
+    g.beginPath(); g.moveTo(...P(-0.35, -1.6)); g.lineTo(...P(0.35, -1.6)); g.quadraticCurveTo(...P(0.3, this.occ(s.x) - 0.45), ...P(0, this.occ(s.x) - 0.42));
+    g.quadraticCurveTo(...P(-0.3, this.occ(s.x) - 0.45), ...P(-0.35, -1.6)); g.fill();
+    // wide-angle vignette
+    gr = g.createRadialGradient(cx, y0 + sh / 2, sh * 0.35, cx, y0 + sh / 2, sw * 0.62);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.8)');
+    g.fillStyle = gr; g.fillRect(x0, y0, sw, sh);
+    // lens fog: milky haze; soiled lens: brown blur with smears
+    if (s.fog) { g.fillStyle = `rgba(235,238,240,${0.75 * s.fog})`; g.fillRect(x0, y0, sw, sh); }
+    if (s.dirty) {
+      g.fillStyle = 'rgba(92,62,30,0.93)'; g.fillRect(x0, y0, sw, sh);
+      g.fillStyle = 'rgba(170,140,60,0.35)';
+      for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(x0 + sw * (0.15 + 0.11 * i), y0 + sh * (0.3 + 0.07 * (i % 4)), sw * 0.09, sh * 0.06, i, 0, Math.PI * 2); g.fill(); }
+    }
+    g.restore();
+  },
+  rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); },
+
+  // the tube being steered on a video blade (before it is through): tip at tx (left/right of the glottis) and
+  // below the glottis if it aims too low
+  vtube(g, P, R, s) {
+    const vt = s.vt; if (!vt || vt.stage === 'through') return;
+    let u, v;
+    if (vt.hung) { u = 0; v = -0.05; }
+    else if (vt.below) { u = vt.tx * 0.6; v = 0.42; }
+    else if (vt.stage === 'glottis') { u = vt.tx * 0.5; v = 0.12; }
+    else { u = 0.32 + vt.tx; v = 0.62; }
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(232,240,245,0.95)'; g.lineWidth = R * 0.13;
+    g.beginPath(); g.moveTo(...P(1.2, 1.25)); g.quadraticCurveTo(...P(u + 0.45, v + 0.5), ...P(u, v)); g.stroke();
+    g.strokeStyle = 'rgba(40,80,170,0.9)'; g.lineWidth = R * 0.014;
+    g.beginPath(); g.moveTo(...P(1.2, 1.2)); g.quadraticCurveTo(...P(u + 0.42, v + 0.46), ...P(u - 0.02, v - 0.02)); g.stroke();
+    // bevel: a dark open end
+    g.fillStyle = 'rgba(30,20,20,0.8)'; g.beginPath(); g.ellipse(...P(u, v), R * 0.05, R * 0.03, -0.7, 0, Math.PI * 2); g.fill();
   },
 
   // ---- before the blade: the open mouth, looking from above the head ----
