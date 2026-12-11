@@ -1,0 +1,35 @@
+/* ilma.css — 8b-1 intubating laryngeal mask page. Builds on cric.css + blocks.css + dlt.css (same layout as the DLT page). */
+
+/* The picture area starts under the top bar, however many rows it wraps to (--c-top-h from js/fx.js). */
+:root { --d-top: calc(var(--c-top-h, 44px) + 8px); }
+
+/* Side cut-away drawing: fills the picture area (blind technique); a small inset while the scope is in. */
+#i-side { position: fixed; z-index: 1; left: var(--d-left); top: var(--d-top); right: 0; bottom: 0; width: auto; height: auto;
+  width: calc(100vw - var(--d-left)); height: calc(100vh - var(--d-top)); background: #0d1114; }
+body.scope-on #i-side { left: auto; top: auto; right: 12px; bottom: 130px; width: 260px; height: 190px; z-index: 5;
+  border: 1px solid #2c343c; border-radius: 12px; opacity: 0.92; }
+
+/* Monitor (top right): SpO2, EtCO2, Vt, airway pressure, mask cuff + the capnogram */
+#i-mon { position: fixed; z-index: 4; right: 10px; top: calc(var(--d-top) + 8px); width: 250px; padding: 7px 9px;
+  border-radius: 10px; background: rgba(4, 10, 14, 0.9); border: 1px solid #23424f; color: #cfe7d6;
+  font: 12px/1.3 ui-monospace, Consolas, monospace; }
+#i-mon .m-num { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 2px 8px; align-items: end; }
+#i-mon .m-num small { display: block; color: #8fb3a0; font-size: 10px; }
+#i-mon .m-num b { font-size: 17px; color: #e9f5ee; }
+#i-mon .m-sp b { font-size: 26px; color: #7ff0a0; }
+#i-mon .m-sp.low b { color: #ff8a7a; }
+#i-mon .m-wide { grid-column: 1 / -1; font-size: 11px; color: #cfe7d6; }
+#i-mon .m-wide small { display: inline; margin-right: 6px; }
+#i-cap { display: block; width: 100%; height: 46px; margin-top: 5px; border-radius: 4px; }
+#d-msg { right: 270px; }
+.c-warn { border-color: #ff8a7a !important; }
+.i-alarm { color: #ff8a7a; }
+#i-sizes { margin-top: 2px; }
+
+@media (max-width: 700px) {
+  #i-mon { width: 190px; font-size: 10.5px; padding: 5px 7px; }
+  #i-mon .m-num b { font-size: 13px; } #i-mon .m-sp b { font-size: 19px; }
+  #i-cap { height: 34px; }
+  #d-msg { right: 205px; }
+  body.scope-on #i-side { width: 170px; height: 125px; bottom: 120px; }
+}

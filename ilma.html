@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Intubating Laryngeal Mask Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#101418">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/cric.css">
+  <link rel="stylesheet" href="css/blocks.css">
+  <link rel="stylesheet" href="css/dlt.css">
+  <link rel="stylesheet" href="css/ilma.css">
+</head>
+<body class="no-scope">
+  <!-- 8b-1: intubation through a RIGID-HANDLE intubating laryngeal mask (js/ilma/*.js). Blind (Chandy manoeuvre) or
+       scope-guided. Main picture: a side cut-away drawing (canvas #i-side); the 3D scope view (#app) only while the
+       scope is in. -->
+  <div id="app"></div>
+  <div id="labels"></div>
+  <canvas id="i-side"></canvas>
+  <div id="d-hud"></div>
+  <div id="d-msg"></div>
+
+  <!-- Monitor -->
+  <div id="i-mon"><div class="m-num"></div><canvas id="i-cap" width="460" height="80"></canvas></div>
+
+  <!-- Scope buttons (hold) for mouse / touch. Keyboard: arrows, Shift / Ctrl, as in the FOB simulator -->
+  <div id="d-pad">
+    <button data-p="up" title="Tip up (Shift)">Tip &#9650;</button>
+    <button data-p="adv" title="Advance (&uarr;)">&#9650; Advance</button>
+    <button data-p="rl" title="Rotate anticlockwise (&larr;)">&#10226;</button>
+    <button data-p="rr" title="Rotate clockwise (&rarr;)">&#10227;</button>
+    <button data-p="dn" title="Tip down (Ctrl)">Tip &#9660;</button>
+    <button data-p="wd" title="Withdraw (&darr;)">&#9660; Withdraw</button>
+    <button id="d-labels" title="Labels (L)">&#127991; Labels</button>
+  </div>
+
+  <!-- Top bar -->
+  <div id="c-top">
+    <span class="c-title">&#128567; Intubating LMA <small id="i-sub">rigid handle · blind or over the scope</small></span>
+    <div class="c-group">
+      <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
+    </div>
+    <a class="c-btn" href="index.html" title="Home: all airway modules">&#8962; Home</a>
+  </div>
+
+  <!-- Side panel -->
+  <div id="c-panel">
+    <button id="d-panel-toggle" title="Hide / show this panel">&#9776;</button>
+    <div class="c-scroll">
+      <div id="d-setup">
+        <div class="d-pick">
+          <div class="c-label">Patient</div>
+          <div id="d-cases" class="c-chips"></div>
+          <div class="c-label">Difficulty</div>
+          <div id="d-levels" class="b-row"></div>
+        </div>
+        <div class="c-card c-brief" id="d-brief"></div>
+        <div class="d-pick">
+          <div class="c-label">Technique</div>
+          <div id="d-techs" class="c-chips"></div>
+          <div class="c-label">Mask size</div>
+          <div id="i-sizes" class="b-row"></div>
+        </div>
+      </div>
+      <div class="c-label">Steps</div>
+      <ol id="d-steps" class="c-steps"></ol>
+      <div id="d-status" class="c-muted"></div>
+      <div id="d-result" class="c-card" hidden></div>
+    </div>
+    <div id="c-actions"></div>
+  </div>
+
+  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/anatomy.js"></script>
+  <script src="js/airway.js"></script>
+  <script src="js/scope.js"></script>
+  <script src="js/scopeview.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/ilma/model.js"></script>
+  <script src="js/ilma/side.js"></script>
+  <script src="js/ilma/view3d.js"></script>
+  <script src="js/ilma/main.js"></script>
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+  <script type="module">
+    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
+      .then((THREE) => { window.THREE = THREE; ILMA.Main.start(); })
+      .catch((err) => {
+        console.error(err);
+        document.getElementById('loading').innerHTML = 'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
+      });
+  </script>
+</body>
+</html>
