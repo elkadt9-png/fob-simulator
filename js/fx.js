@@ -228,3 +228,16 @@ window.FX = {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => FX.init());
 else FX.init();
+
+// 2026-12-11: the simulators' top bar (#c-top) wraps to 2-3 rows on a phone held upright. Keep its real height in the
+// CSS variable --c-top-h so the side panel (css/cric.css) always starts just below it instead of under it.
+(function () {
+  const watch = () => {
+    const top = document.getElementById('c-top');
+    if (!top || !window.ResizeObserver) return;
+    const set = () => document.documentElement.style.setProperty('--c-top-h', top.offsetHeight + 'px');
+    new ResizeObserver(set).observe(top);
+    set();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();

@@ -26,7 +26,8 @@ button.on { background: #2f5a35; border-color: #9fe39f; color: #fff; }
 
 /* Side panel */
 #c-panel {
-  position: fixed; z-index: 4; left: calc(12px + env(safe-area-inset-left)); top: 64px; bottom: 12px;
+  /* top: just under the top bar, which can wrap to 2-3 rows on a phone held upright (--c-top-h is set by js/fx.js) */
+  position: fixed; z-index: 4; left: calc(12px + env(safe-area-inset-left)); top: calc(var(--c-top-h, 52px) + 12px); bottom: 12px;
   width: min(300px, 34vw); display: flex; flex-direction: column; gap: 8px;
   background: rgba(22, 27, 32, 0.92); border: 1px solid #2c343c; border-radius: 16px; padding: 12px;
 }
@@ -106,7 +107,7 @@ ul.c-checks li.note::before { content: "!"; color: #f2d27a; font-weight: 800; le
   .c-title small { display: none; }
   .c-title { font-size: 15px; }
   button, .c-btn { font-size: 12.5px; padding: 4px 8px; }
-  #c-panel { top: 48px; bottom: 8px; padding: 9px; width: min(250px, 34vw); }
+  #c-panel { top: calc(var(--c-top-h, 40px) + 8px); bottom: 8px; padding: 9px; width: min(250px, 34vw); }
   .c-feel { min-height: 0; padding: 6px 9px; }
   .c-feel b { font-size: 14px; }
   .c-feel span, #c-steps li, .c-steps li, .c-muted { font-size: 12px; }

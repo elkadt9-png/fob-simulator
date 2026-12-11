@@ -107,6 +107,14 @@ ISO.Main = {
     FOB.Input.onPress('KeyL', () => { if (this.scope) FOB.Labels.toggle(); });
     $('d-labels').addEventListener('click', () => { if (this.scope) FOB.Labels.toggle(); });
     window.addEventListener('resize', () => this.onResize());
+    // 8e-3: manual, anatomy, clinical guide and quiz in the slide-in panel (js/docs.js). Opening it lets go of
+    // held buttons; the simulator pauses while it is open (frame()).
+    FOB.Docs.init(() => { for (const k in this.padHeld) this.padHeld[k] = false; this.el.pad.querySelectorAll('.down').forEach((b) => b.classList.remove('down')); }, {
+      'iso-manual':  { file: 'iso-manual.html',  title: '&#128214; User manual' },
+      'dlt-anatomy': { file: 'dlt-anatomy.html', title: '&#129729; Bronchial tree anatomy' },
+      'iso-guide':   { file: 'iso-guide.html',   title: '&#128216; Clinical guide' },
+      'iso-quiz':    { file: 'iso-quiz.html',    title: '&#10067; Quiz' },
+    });
     this.newPatient();
     this.reset();
     const clock = new THREE.Clock();

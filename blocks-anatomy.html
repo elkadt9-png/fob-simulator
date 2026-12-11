@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Airway Nerve Anatomy — Nerve Blocks Simulator</title>
+  <!-- Anatomy page of the airway nerve blocks module (blocks.html), added 2026-12-10 at the user's request:
+       which nerve supplies which part of the airway, and the landmarks for each block.
+       Pictures: the simulator's mouth view and its see-through neck (img/blocks/). Diagrams: drawn here (SVG). -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    /* Picture with labels on top (positions in % of the picture, set in PICS below) */
+    .lpic { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #101418; }
+    .lpic img { width: 100%; display: block; }
+    .lpic .tag {
+      position: absolute; transform: translate(10px, -50%); padding: 2px 8px; border-radius: 7px; white-space: nowrap;
+      background: rgba(10, 12, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.4); color: #fff; font-size: 13px;
+      font-weight: 600; pointer-events: none; transition: opacity 0.2s;
+    }
+    .lpic .tag.left { transform: translate(calc(-100% - 10px), -50%); }
+    .lpic .tag.key { border-color: #f2d27a; color: #f7e3a8; }
+    .lpic .dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.6); transition: opacity 0.2s; }
+    .lpic .dot.key { background: #f2d27a; }
+    .lpic.nolabels .tag, .lpic.nolabels .dot { opacity: 0; }
+    @media (max-width: 560px) { .lpic .tag { font-size: 11px; padding: 1px 5px; } }
+    .view { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 20px; align-items: start; margin: 18px 0; }
+    .view.narrow { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
+    @media (max-width: 760px) { .view, .view.narrow { grid-template-columns: 1fr; } }
+    .view h3 { margin-top: 2px; }
+    svg.diag { width: 100%; height: auto; display: block; }
+    svg.diag text { font-family: inherit; fill: var(--text); font-size: 15px; }
+    svg.diag .small { font-size: 12.5px; fill: var(--muted); }
+    svg.diag .gold { fill: #f7e3a8; font-weight: 600; }
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .tblwrap { overflow-x: auto; }
+    .danger { border-left: 4px solid #ff8a7a; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Airway Nerve Anatomy</span>
+    <a class="btn go" href="blocks.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Which nerve numbs what</h1>
+    <p class="lead">The airway gets its feeling from several nerves, one stretch each. An awake intubation is comfortable only
+      when every stretch the tube and scope touch is numb. Here is the map, and the landmarks for each block in the simulator.</p>
+
+    <div class="toc">
+      <a href="#map">The sensory map</a>
+      <a href="#gp">Glossopharyngeal</a>
+      <a href="#sln">Superior laryngeal</a>
+      <a href="#tt">Transtracheal</a>
+      <a href="#safety">Doses and safety</a>
+      <a href="#numbers">Numbers used</a>
+    </div>
+
+    <!-- ===== Sensory map ===== -->
+    <h2 id="map">The sensory map, from the nose down</h2>
+    <div class="card" style="padding:12px">
+      <svg class="diag" viewBox="0 0 760 420" role="img" aria-label="Which nerve supplies each part of the airway, and the block for it">
+        <text class="small" x="20" y="22">PART OF THE AIRWAY</text>
+        <text class="small" x="330" y="22">NERVE</text>
+        <text class="small" x="560" y="22">HOW TO NUMB IT</text>
+        <!-- one band per territory -->
+        <rect x="270" y="36" width="34" height="62" rx="6" fill="#7cc4f2"/>
+        <rect x="270" y="104" width="34" height="62" rx="6" fill="#9fb8f2"/>
+        <rect x="270" y="172" width="34" height="78" rx="6" fill="#f0a35e"/>
+        <rect x="270" y="256" width="34" height="78" rx="6" fill="#c9a3f0"/>
+        <rect x="270" y="340" width="34" height="62" rx="6" fill="#9fe39f"/>
+        <!-- gold line: the vocal cords -->
+        <line x1="250" y1="337" x2="324" y2="337" stroke="#f2d27a" stroke-width="3"/>
+        <text class="gold" x="20" y="342">vocal cords</text>
+
+        <text x="20" y="62">Nose, nasopharynx</text><text class="small" x="20" y="80">septum, turbinates, roof of the mouth</text>
+        <text x="330" y="62">Trigeminal (V1, V2)</text><text class="small" x="330" y="80">sphenopalatine ganglion branches</text>
+        <text x="560" y="62">Topical: spray,</text><text class="small" x="560" y="80">soaked swabs in the nose</text>
+
+        <text x="20" y="130">Front of the tongue</text><text class="small" x="20" y="148">front two-thirds</text>
+        <text x="330" y="130">Lingual (V3)</text><text class="small" x="330" y="148">touch only, no gag</text>
+        <text x="560" y="130">Topical spray</text><text class="small" x="560" y="148">or gargle / paste</text>
+
+        <text x="20" y="200">Back of the tongue, tonsils,</text><text x="20" y="220">oropharynx, vallecula</text><text class="small" x="20" y="238">front of the epiglottis</text>
+        <text x="330" y="200">Glossopharyngeal (IX)</text><text class="small" x="330" y="218">→ the GAG reflex</text>
+        <text x="560" y="200"><a href="#gp" style="fill:#9fe39f">Glossopharyngeal block</a></text><text class="small" x="560" y="218">or topical</text>
+
+        <text x="20" y="284">Back of the epiglottis</text><text x="20" y="304">down to the vocal cords</text><text class="small" x="20" y="322">aryepiglottic folds, false cords</text>
+        <text x="330" y="284">Superior laryngeal,</text><text x="330" y="304">internal branch (X)</text><text class="small" x="330" y="322">→ cough, laryngospasm</text>
+        <text x="560" y="284"><a href="#sln" style="fill:#9fe39f">Superior laryngeal block</a></text><text class="small" x="560" y="302">both sides, or topical</text>
+
+        <text x="20" y="366">Below the cords, trachea</text><text class="small" x="20" y="384">subglottis down to the carina</text>
+        <text x="330" y="366">Recurrent laryngeal (X)</text><text class="small" x="330" y="384">→ cough</text>
+        <text x="560" y="366"><a href="#tt" style="fill:#9fe39f">Transtracheal injection</a></text><text class="small" x="560" y="384">or "spray as you go"</text>
+      </svg>
+    </div>
+    <div class="grid2">
+      <div class="card"><b>Feeling vs movement</b><br>These blocks take away <b>feeling</b>. The same nerves also move muscles: the external branch of
+        the superior laryngeal nerve tightens the cords (cricothyroid muscle), and the recurrent laryngeal nerve works all the others.
+        A sensory block does not paralyse the cords.</div>
+      <div class="card danger"><b>The price of a numb airway</b><br>With the gag and cough gone, the patient cannot protect the airway.
+        In a <b>full stomach</b> or active bleeding, numbing below the cords can let material into the lungs. Weigh that before you block.</div>
+    </div>
+
+    <!-- ===== Glossopharyngeal ===== -->
+    <h2 id="gp">Glossopharyngeal block</h2>
+    <div class="view">
+      <div>
+        <div class="lpic" data-pic="mouth"></div>
+        <div class="picbar"><span class="muted">Looking into the mouth, tongue held down. Patient's right on the left.</span><button type="button" data-lbl="mouth">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3>Landmarks</h3>
+        <ul>
+          <li><b>Anterior tonsillar pillar</b> (palatoglossal arch): the front fold, curving down from the soft palate to the side of the tongue.</li>
+          <li><b>Posterior pillar</b> (palatopharyngeal arch): the fold behind it. The <b>tonsil</b> sits between the two.</li>
+          <li>The nerve's lingual branch runs <b>just under the mucosa at the base of the anterior pillar</b>, where it meets the tongue: the target (gold).</li>
+        </ul>
+        <div class="card warn" style="margin:10px 0 0"><b>The internal carotid artery is about 1 cm away</b>, behind and to the side of the tonsil.
+          Stay shallow (2–5 mm) and <b>aspirate before every injection</b>. Bright red blood means stop and move.</div>
+        <p>No needle option: lidocaine-soaked swabs held at the base of each pillar for about 5 minutes. Safer, a little less complete.</p>
+      </div>
+    </div>
+
+    <!-- ===== Superior laryngeal ===== -->
+    <h2 id="sln">Superior laryngeal nerve block</h2>
+    <div class="card" style="padding:12px">
+      <svg class="diag" viewBox="0 0 760 470" role="img" aria-label="Side view of the larynx showing the superior laryngeal nerve">
+        <text class="small" x="14" y="24">SIDE VIEW · the patient faces left</text>
+        <!-- thyrohyoid membrane (between hyoid and thyroid cartilage) -->
+        <path d="M165 128 L400 102 L392 150 L370 162 L165 172 Z" fill="#5a4a40"/>
+        <!-- thyroid cartilage with its superior horn -->
+        <path d="M165 172 L370 162 L388 116 L398 120 L384 168 L392 318 L185 332 L148 250 Z" fill="#c9cfd6" stroke="#8a939b" stroke-width="2"/>
+        <!-- hyoid: body in front, greater horn running back -->
+        <path d="M158 126 L400 100" stroke="#e8dcc3" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <circle cx="400" cy="100" r="9" fill="#e8dcc3"/>
+        <!-- cricothyroid membrane, cricoid, trachea -->
+        <path d="M185 334 L208 352" stroke="#e2c46f" stroke-width="12"/>
+        <path d="M195 354 L392 328 L395 398 L205 384 Z" fill="#b5bcc4" stroke="#8a939b" stroke-width="2"/>
+        <g fill="none" stroke="#b5bcc4" stroke-width="8"><path d="M210 408 L395 414"/><path d="M214 432 L395 438"/><path d="M218 456 L395 462"/></g>
+        <!-- vagus and the superior laryngeal nerve -->
+        <path d="M545 20 V466" stroke="#f2d27a" stroke-width="6" fill="none"/>
+        <path d="M545 52 C522 76 486 92 452 100" stroke="#f2d27a" stroke-width="5" fill="none"/>
+        <!-- superior laryngeal artery, running with the internal branch -->
+        <path d="M460 112 C424 126 392 140 356 150" stroke="#e0584a" stroke-width="4" fill="none"/>
+        <!-- internal branch: forward, through the membrane (dashed once inside) -->
+        <path d="M452 100 C418 114 388 128 352 138" stroke="#f2d27a" stroke-width="5" fill="none"/>
+        <path d="M352 138 L262 158" stroke="#f2d27a" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
+        <!-- external branch: down the outside of the larynx to the cricothyroid muscle -->
+        <path d="M452 100 C444 170 424 250 372 300 C332 336 262 350 222 346" stroke="#f2d27a" stroke-width="3" fill="none"/>
+        <!-- needle target -->
+        <circle cx="352" cy="140" r="16" fill="none" stroke="#9fe39f" stroke-width="3" stroke-dasharray="5 4"/>
+
+        <text x="14" y="122">Hyoid bone</text>
+        <text x="352" y="80">Greater horn</text>
+        <text x="14" y="150">Thyrohyoid</text><text x="14" y="168">membrane</text>
+        <text x="14" y="244">Thyroid</text><text x="14" y="262">cartilage</text>
+        <text x="14" y="344">Cricothyroid</text><text x="14" y="362">membrane</text>
+        <text x="408" y="372">Cricoid</text>
+        <text x="408" y="440">Trachea</text>
+        <text style="fill:#9fe39f" x="150" y="54">Target: just below the greater horn,</text>
+        <text style="fill:#9fe39f" x="150" y="72">through the membrane</text>
+        <text x="558" y="36">Vagus nerve (X)</text>
+        <text x="558" y="72">Superior laryngeal nerve</text>
+        <text class="gold" x="558" y="124">Internal branch</text><text class="small" x="558" y="142">feeling: epiglottis → cords</text>
+        <text x="558" y="174" style="fill:#ff9a8a">Superior laryngeal artery</text><text class="small" x="558" y="192">runs with it: aspirate</text>
+        <text x="558" y="262">External branch</text><text class="small" x="558" y="280">movement: cricothyroid muscle</text>
+      </svg>
+    </div>
+    <div class="view narrow">
+      <div>
+        <div class="lpic" data-pic="front"></div>
+        <div class="picbar"><span class="muted">See-through neck from the front (simulator)</span><button type="button" data-lbl="front">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3>Finding it</h3>
+        <ol>
+          <li>Feel the <b>hyoid</b> high in the neck. Push it gently <b>toward the side you are blocking</b>: the greater horn on that side becomes easy to feel.</li>
+          <li>Needle onto the <b>greater horn</b> (bone: you now know the depth).</li>
+          <li><b>Walk off its lower edge</b> and go on 1–3 mm. You feel a <b>give</b> as you pass the thyrohyoid membrane.</li>
+          <li><b>Aspirate.</b> Nothing = good. <b>Air</b> = too deep, you are in the airway (piriform recess): pull back. <b>Blood</b> = the artery: move.</li>
+          <li>Inject 2 mL of 2 % lidocaine. Repeat on the other side.</li>
+        </ol>
+        <p class="muted">The nerve and artery pierce the membrane about 2–3 cm from the midline, between the greater horn of the hyoid and the superior horn of the thyroid cartilage.
+          The carotid sheath lies further out and behind: another reason to stay close to the horn.</p>
+      </div>
+    </div>
+
+    <!-- ===== Transtracheal ===== -->
+    <h2 id="tt">Transtracheal (cricothyroid) injection</h2>
+    <div class="grid2">
+      <div class="card"><b>Landmarks</b><br>Thyroid notch → slide down the front of the thyroid cartilage → the soft dip before the firm
+        <b>cricoid ring</b>: the <b>cricothyroid membrane</b>, in the midline (same landmarks as a cricothyrotomy).</div>
+      <div class="card"><b>Where on the membrane</b><br>The <b>lower half</b>. The small cricothyroid arteries cross its upper part.
+        Stay exactly in the midline.</div>
+      <div class="card"><b>The proof</b><br>A <b>pop</b> through the membrane, then aspirate: <b>air must bubble freely</b> into the
+        saline-filled syringe. No air, no injection.</div>
+      <div class="card"><b>The injection</b><br>4 mL of 4 % lidocaine, quickly, at the <b>end of a breath out</b>. The patient coughs and
+        sprays it up onto the cords and down the trachea. A cannula (needle out, plastic left in) is safer while they cough.</div>
+    </div>
+    <div class="card warn"><b>Do not go through the back wall.</b> The airway behind the membrane is only about 2 cm deep before the back of the
+      cricoid and the oesophagus. Angle the needle slightly toward the feet and stop at the pop.</div>
+
+    <!-- ===== Safety ===== -->
+    <h2 id="safety">Doses and safety</h2>
+    <div class="tblwrap">
+      <table class="meas">
+        <tr><th>Block</th><th>Dose in the simulator</th><th>Main danger</th></tr>
+        <tr><td>Glossopharyngeal</td><td>2 mL of 2 % (40 mg) each side</td><td>Injection into the internal carotid artery: seizures from a tiny dose</td></tr>
+        <tr><td>Superior laryngeal</td><td>2 mL of 2 % (40 mg) each side</td><td>Artery; injecting into the airway (too deep)</td></tr>
+        <tr><td>Transtracheal</td><td>4 mL of 4 % (160 mg)</td><td>Bleeding, needle through the back wall, coughing on a needle</td></tr>
+      </table>
+    </div>
+    <div class="card note"><b>Add it all up.</b> Sprays, gels, nebulisers and blocks all count toward the total.
+      The simulator stops you at <b>9 mg/kg</b> of lidocaine (630 mg for 70 kg), the usual ceiling for topical airway lidocaine
+      (use lean body weight). Watch for early toxicity: tingling lips, metallic taste, ringing ears, confusion.</div>
+    <div class="card"><b>Don't block</b> through infection, a tumour or a big goitre at the site, or where you cannot feel the landmarks.
+      Be careful with bleeding disorders. Topical lidocaine alone is often enough. The blocks help most when topical spread is poor.</div>
+
+    <!-- ===== Numbers ===== -->
+    <h2 id="numbers">Numbers used in the simulator</h2>
+    <div class="tblwrap">
+      <table class="meas">
+        <tr><th>What</th><th>Value</th></tr>
+        <tr><td>Glossopharyngeal target</td><td>Within about 5 mm of the base of the anterior pillar, 2–5 mm deep. Deeper than 7 mm: carotid</td></tr>
+        <tr><td>Superior laryngeal nerve entry</td><td>19 mm from the midline, 5 mm below the hyoid (each side); target 0–4 mm deep to the membrane</td></tr>
+        <tr><td>Carotid sheath</td><td>More than 24 mm off the midline and more than 14 mm behind the cricothyroid membrane</td></tr>
+        <tr><td>Airway behind the cricothyroid membrane</td><td>About 20 mm front to back</td></tr>
+        <tr><td>Maximum lidocaine</td><td>9 mg/kg (630 mg for a 70 kg adult)</td></tr>
+      </table>
+    </div>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> The anatomy is simplified and the doses follow common teaching practice. Follow your local guidelines
+      and supervision. It is not a substitute for clinical training.
+    </div>
+  </main>
+
+  <script>
+    // Pictures from the simulator (img/blocks/) and where each label goes (% of width / height).
+    // Mouth: the drawing of blocks/mouth.js, cropped to drawing units x 160–840, y 60–655.
+    // Neck: the see-through 3D neck from the front; positions projected from the 3D model.
+    const PICS = {
+      mouth: { img: 'img/blocks/mouth.jpg', tags: [
+        ['Uvula', 51, 34], ['Anterior pillar', 31.5, 42, 'left'], ['Posterior pillar', 64, 47],
+        ['Tonsil', 29.5, 55, 'left'], ['Back wall of the pharynx', 50, 52],
+        ['Target: base of the pillar', 27.6, 75, 'left key'], ['Target', 72.4, 75, 'key'], ['Tongue (held down)', 38, 86, 'left'] ] },
+      front: { img: 'img/blocks/neck-front.jpg', tags: [
+        ['Hyoid bone', 50, 27], ['Greater horn', 30, 29, 'left'], ['SLN entry', 33, 33, 'left key'],
+        ['Thyrohyoid membrane', 59, 32], ['Thyroid notch', 50, 38], ['Thyroid cartilage', 61, 45],
+        ['Cricothyroid membrane', 50, 58, 'key'], ['Cricoid', 50, 65], ['Thyroid gland', 37, 74, 'left'],
+        ['Sternocleidomastoid', 81, 51, 'left'] ] },
+    };
+    document.querySelectorAll('.lpic').forEach((box) => {
+      const p = PICS[box.dataset.pic];
+      let html = `<img src="${p.img}" alt="">`;
+      for (const [name, x, y, cls = ''] of p.tags) {
+        html += `<span class="dot ${cls.includes('key') ? 'key' : ''}" style="left:${x}%;top:${y}%"></span>`;
+        html += `<span class="tag ${cls}" style="left:${x}%;top:${y}%">${name}</span>`;
+      }
+      box.innerHTML = html;
+    });
+    document.querySelectorAll('[data-lbl]').forEach((b) => b.addEventListener('click', () =>
+      document.querySelector(`.lpic[data-pic="${b.dataset.lbl}"]`).classList.toggle('nolabels')));
+  </script>
+</body>
+</html>

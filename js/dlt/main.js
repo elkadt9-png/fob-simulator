@@ -85,6 +85,7 @@ DLT.Main = {
     // the simulator pauses while it is open (frame()).
     FOB.Docs.init(() => { for (const k in this.padHeld) this.padHeld[k] = false; this.el.pad.querySelectorAll('.down').forEach((b) => b.classList.remove('down')); }, {
       'dlt-manual': { file: 'dlt-manual.html', title: '&#128214; User manual' },
+      'dlt-anatomy': { file: 'dlt-anatomy.html', title: '&#129729; Bronchial tree anatomy' },   // added 2026-12-10
       'dlt-guide':  { file: 'dlt-guide.html',  title: '&#128216; Clinical guide' },
       'dlt-quiz':   { file: 'dlt-quiz.html',   title: '&#10067; Quiz' },
     });

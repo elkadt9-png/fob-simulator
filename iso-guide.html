@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Clinical Guide — Lung Isolation Simulator</title>
+  <!-- 8e-3 (2026-12-11): clinical guide of the lung-isolation page: when to use a blocker, a right DLT or an
+       endobronchial single-lumen tube instead of a left DLT, how to place them, and their problems. Generic devices. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .tblwrap { overflow-x: auto; }
+    .wide { min-width: 640px; }   /* the 5-column comparison scrolls sideways on a phone instead of squashing */
+    .danger { border-left: 4px solid #ff8a7a; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Clinical Guide</span>
+    <a class="btn" href="iso-manual.html">User manual</a>
+    <a class="btn" href="dlt-anatomy.html">Anatomy</a>
+    <a class="btn" href="iso-quiz.html">Quiz</a>
+    <a class="btn go" href="iso.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Beyond the left double-lumen tube</h1>
+    <p class="lead">A left double-lumen tube is the workhorse. This guide is about the times it is the wrong tool, or not available:
+      which alternative to pick, how to place it, and how each one fails.</p>
+
+    <div class="toc">
+      <a href="#choose">Choosing</a>
+      <a href="#compare">Side by side</a>
+      <a href="#blocker">Bronchial blockers</a>
+      <a href="#rdlt">Right DLT</a>
+      <a href="#slt">Tube into one bronchus</a>
+      <a href="#bleed">Massive haemoptysis</a>
+      <a href="#trouble">Trouble-shooting</a>
+      <a href="#numbers">Numbers</a>
+    </div>
+
+    <!-- ===== Choosing ===== -->
+    <h2 id="choose">Choosing the device</h2>
+    <div class="grid2">
+      <div class="card"><b>Bronchial blocker</b> when…<ul style="margin:6px 0 0;padding-left:20px">
+        <li>the airway is <b>difficult</b>: swapping for a double-lumen tube risks losing it;</li>
+        <li>the patient already has a tube in, or a <b>tracheostomy</b>;</li>
+        <li>the patient will stay <b>ventilated after surgery</b> (no tube exchange at the end);</li>
+        <li>only <b>one lobe</b> needs to collapse (a blocker in a lobar bronchus);</li>
+        <li>the patient is <b>small</b>: a child, or an adult whose bronchi are too narrow for a double-lumen tube.</li></ul></div>
+      <div class="card"><b>Right double-lumen tube</b> when the <b>left main bronchus must stay free</b>:<ul style="margin:6px 0 0;padding-left:20px">
+        <li>tumour in or near the left main bronchus, <b>left pneumonectomy</b> or sleeve resection;</li>
+        <li>left main bronchus squeezed or distorted (a thoracic <b>aneurysm</b>, a mass);</li>
+        <li>left lung transplant (some centres).</li></ul>
+        It needs the most care of all: the slot must sit on the right upper lobe opening.</div>
+      <div class="card danger"><b>Single-lumen tube into one bronchus</b> when there is <b>no time</b> and no other device:
+        massive bleeding or pus from one lung, with the saturation falling. It buys time; it is not the long-term answer.</div>
+      <div class="card"><b>Left double-lumen tube</b> is still best when you need to <b>switch sides quickly</b>, <b>suction</b> the collapsed lung,
+        give it <b>CPAP</b>, or isolate a <b>dirty</b> lung reliably (pus, blood, lavage).</div>
+    </div>
+
+    <!-- ===== Compare ===== -->
+    <h2 id="compare">Side by side</h2>
+    <div class="tblwrap">
+      <table class="meas wide">
+        <tr><th></th><th>Left DLT</th><th>Blocker</th><th>Right DLT</th><th>Tube into one bronchus</th></tr>
+        <tr><td><b>Placement</b></td><td>Moderate</td><td>Needs a scope every time</td><td>Hardest (slot)</td><td>Quick with a scope; blind goes right</td></tr>
+        <tr><td><b>Lung collapse</b></td><td>Fast</td><td>Slow (tiny channel): empty the lung first</td><td>Fast</td><td>Fast</td></tr>
+        <tr><td><b>Suction / CPAP to the collapsed lung</b></td><td>Yes</td><td>Barely (tiny channel)</td><td>Yes</td><td>No</td></tr>
+        <tr><td><b>Switch sides</b></td><td>Yes</td><td>No: re-place it</td><td>Yes</td><td>No</td></tr>
+        <tr><td><b>Moves on turning</b></td><td>Some</td><td>Most (right side worst)</td><td>Some, and the slot loses the lobe</td><td>Some</td></tr>
+        <tr><td><b>Difficult airway / tracheostomy</b></td><td>Poor</td><td><b>Best</b></td><td>Poor</td><td>Uses the tube already in</td></tr>
+        <tr><td><b>Ventilated after surgery</b></td><td>Exchange the tube</td><td>Just remove the blocker</td><td>Exchange the tube</td><td>Pull back into the trachea</td></tr>
+      </table>
+    </div>
+
+    <!-- ===== Blocker ===== -->
+    <h2 id="blocker">Bronchial blockers</h2>
+    <p>A thin catheter with a balloon near its tip, passed through an ordinary tube beside the scope (multiport adapter). Two ways to steer it,
+      both found in real devices: an <b>angled tip</b> you rotate toward the bronchus, or a <b>wire loop</b> that rides on the scope.
+      Some tubes have a blocker built into their wall.</p>
+    <div class="card tip">
+      <b>Placement, step by step</b>
+      <ol style="margin:6px 0 0;padding-left:22px">
+        <li>A tube big enough for scope and blocker together (adult: 7.5–8.0 if you can).</li>
+        <li>Look at the carina from the tube tip. Know which side is which before you move anything.</li>
+        <li>Steer the blocker into the bronchus of the lung to <b>collapse</b>.</li>
+        <li>Top of the balloon <b>just below the carina</b>. Right side: above the upper lobe opening, a window of only about 1.5–2 cm.</li>
+        <li><b>Empty the lung first</b>: disconnect the circuit for 20–30 s on 100 % oxygen (or let the surgeon open the chest), then inflate.</li>
+        <li>Inflate <b>under vision</b> with the smallest volume that seals. Listen, turn, and look again.</li>
+      </ol>
+    </div>
+    <div class="grid2">
+      <div class="card danger"><b>Into the trachea</b><br>A blocker that slips back (turning, surgical traction, coughing) can sit in the trachea and block
+        <b>both</b> lungs: sudden high airway pressure, no ventilation, falling saturation. <b>Deflate first</b>, think second.</div>
+      <div class="card"><b>Slow collapse</b><br>The channel is about 1–2 mm wide. Inflate the balloon on a full lung and the lung collapses only by absorption.
+        Nitrogen absorbs slowly, which is why 100 % oxygen before inflating helps.</div>
+      <div class="card"><b>The right side</b><br>The short right main bronchus gives little room: too shallow and the balloon falls out; too deep and the upper lobe stays up.
+        Some cases need the balloon placed deliberately in the bronchus intermedius plus a second plan for the upper lobe.</div>
+      <div class="card"><b>Don't</b><br>Advance or pull the blocker with the balloon up. Over-inflate it to "make it stay": it herniates over the carina instead.
+        Forget that a stapler can catch a blocker left in a bronchus that is being cut.</div>
+    </div>
+
+    <!-- ===== Right DLT ===== -->
+    <h2 id="rdlt">The right double-lumen tube</h2>
+    <p>The bronchial cuff of a right tube is shaped, with a <b>slot</b> (ventilation window) for the right upper lobe. The upper lobe opening is only
+      about 2 cm below the carina and differs from patient to patient, so the slot has to be found, not assumed.</p>
+    <div class="card tip">
+      <b>Placement</b>
+      <ol style="margin:6px 0 0;padding-left:22px">
+        <li>Blind: through the cords, turn <b>90° right</b>, advance. Or (better) <b>over the scope</b> into the right main bronchus.</li>
+        <li>Tracheal lumen: the carina, the top of the blue cuff just inside the right main bronchus, the left main bronchus open.</li>
+        <li>Bronchial lumen: look out through the slot. <b>The right upper lobe opening must be seen through it.</b> Adjust a few mm in or out, and twist.</li>
+        <li>Inflate the bronchial cuff under vision. Clamp and listen, including the <b>right upper zone</b>. Re-check after turning.</li>
+      </ol>
+    </div>
+    <div class="grid2">
+      <div class="card"><b>Trap: the tracheal view looks perfect</b><br>The tracheal lumen cannot see the slot. A tube can look ideal from above while
+        the upper lobe is blocked. Only the bronchial lumen proves it.</div>
+      <div class="card"><b>Trap: short right main bronchus</b><br>If the upper lobe opens 1 cm or less below the carina, the slot cannot meet it without the cuff
+        reaching the carina. Check the CT; consider a blocker or a left tube.</div>
+      <div class="card"><b>Trap: narrow bronchus intermedius</b><br>A big tube stops early, before the slot is level with the opening. Resistance means "too big", not "push harder".</div>
+      <div class="card"><b>Sign of a blocked upper lobe</b><br>During one-lung ventilation on the right: higher airway pressure and a lower saturation than expected (two lobes
+        doing the work of three), and no breath sounds in the right upper zone.</div>
+    </div>
+
+    <!-- ===== SLT ===== -->
+    <h2 id="slt">A single-lumen tube into one bronchus</h2>
+    <p>Advancing the tube that is already in, into the <b>healthy</b> lung's main bronchus. The opposite of a blocker: you ventilate the side you go into.</p>
+    <div class="grid2">
+      <div class="card"><b>With a scope</b> (preferred): scope through the tube into the healthy main bronchus, then slide the tube over it. The side is certain in seconds.</div>
+      <div class="card"><b>Blind</b>: a tube pushed blindly almost always goes <b>right</b>. To aim left, turn the tube 90° left (bevel) and the head to the right,
+        then push. Then <b>prove</b> it: listen, and look as soon as you can.</div>
+      <div class="card"><b>Left side</b>: the cuff must be wholly in the left main bronchus, the tip above the upper / lower lobe split. With an ordinary cuff the
+        window is under a centimetre. A small adult may need a smaller tube.</div>
+      <div class="card"><b>Right side</b>: the cuff nearly always covers the right upper lobe opening. You ventilate two lobes: expect a saturation around 90 %. Plan the next step
+        (a blocker in the bleeding side, or a double-lumen tube) once the patient is stable.</div>
+    </div>
+    <div class="card note"><b>Cuff volume:</b> a high-volume cuff seals a bronchus with very little air. Add it slowly and stop as soon as the leak stops: the bronchial wall is thin.</div>
+
+    <!-- ===== Bleed ===== -->
+    <h2 id="bleed">Massive haemoptysis: the isolation plan</h2>
+    <div class="card danger">
+      <ol style="margin:0;padding-left:22px">
+        <li><b>Call for help</b>: anaesthesia, the bronchoscopy team, interventional radiology, thoracic surgery.</li>
+        <li><b>Bleeding side down</b> (if known), so blood runs away from the good lung. 100 % oxygen.</li>
+        <li><b>Secure the airway</b> with the biggest tube you can (8.0 or more lets a large scope suction).</li>
+        <li><b>Isolate</b>, by what is quickest in your hands:
+          <ul style="margin:4px 0;padding-left:20px">
+            <li>tube into the <b>healthy</b> main bronchus (with the scope if possible);</li>
+            <li>a <b>blocker</b> in the <b>bleeding</b> bronchus;</li>
+            <li>a <b>double-lumen tube</b>, if you are skilled and the view allows. Its narrow lumens clog with clot.</li>
+          </ul></li>
+        <li><b>Treat the source</b>: cold saline, tranexamic acid, bronchial artery embolisation, surgery.</li>
+      </ol>
+    </div>
+    <p class="muted">Which side is bleeding? The CT, the chest X-ray, the history, or the scope: look for the bronchus the blood is coming out of, not where it has pooled.</p>
+
+    <!-- ===== Trouble ===== -->
+    <h2 id="trouble">Trouble-shooting during the case</h2>
+    <div class="tblwrap">
+      <table class="meas">
+        <tr><th>You see</th><th>Think</th><th>Do</th></tr>
+        <tr><td>Sudden high pressure, no ventilation (blocker in)</td><td>Balloon in the trachea</td><td>Deflate at once; ventilate; then re-place it under vision</td></tr>
+        <tr><td>The lung won't collapse (blocker)</td><td>Not emptied before inflating; leak; wrong bronchus</td><td>Look; deflate, disconnect 30 s, re-inflate; suction through the channel</td></tr>
+        <tr><td>Saturation falls on one-lung ventilation (right DLT)</td><td>Right upper lobe blocked</td><td>Bronchial lumen: find the opening through the slot; adjust</td></tr>
+        <tr><td>Part of the operated lung stays up (blocker, right)</td><td>Balloon too deep: the upper lobe is outside it</td><td>Deflate, pull back under vision, re-inflate</td></tr>
+        <tr><td>Poor saturation after a tube into the right bronchus</td><td>Right upper lobe covered (expected)</td><td>FiO₂ 1.0, PEEP; plan a definitive device</td></tr>
+        <tr><td>Device moved after turning</td><td>Usual: blockers worst</td><td>Always look again after every position change</td></tr>
+      </table>
+    </div>
+
+    <!-- ===== Numbers ===== -->
+    <h2 id="numbers">Numbers used in the simulator</h2>
+    <div class="tblwrap">
+      <table class="meas">
+        <tr><th>What</th><th>Value</th></tr>
+        <tr><td>Blocker catheter</td><td>9 Fr (3 mm); balloon 16 mm long, 3 mm above the tip</td></tr>
+        <tr><td>Blocker seal volume</td><td>About 4 mL for a 12 mm left main bronchus, 5 mL for a 15 mm right one; more than 2.5 mL over that = herniation</td></tr>
+        <tr><td>Blocker ideal depth</td><td>Top of the balloon 0–8 mm below the carina (left), 0–6 mm (right)</td></tr>
+        <tr><td>Single-lumen tube cuff</td><td>24 mm long, starting 9 mm above the tip; Murphy eye 3–8 mm above the tip</td></tr>
+        <tr><td>Right DLT</td><td>Slot centred 12 mm above the tip, 9 mm long; sizes 35–41 Fr</td></tr>
+        <tr><td>Turning the patient (Real-life)</td><td>Blocker: half the time out 6–14 mm. Right DLT: half the time out 4–9 mm and twisted 5–20°</td></tr>
+      </table>
+    </div>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Devices are generic. Sizes, volumes and steps are typical teaching values: follow the maker's instructions,
+      your local guidelines and supervision. It is not a substitute for clinical training.
+    </div>
+  </main>
+</body>
+</html>

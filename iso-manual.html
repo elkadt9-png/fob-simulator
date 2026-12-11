@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>User Manual — Lung Isolation Simulator</title>
+  <!-- 8e-3 (2026-12-11): user manual of the lung-isolation page (iso.html): bronchial blocker, right DLT,
+       single-lumen tube into one bronchus. Numbers and scoring copied from js/iso/*.js — keep them in step. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">User Manual</span>
+    <a class="btn" href="iso-guide.html">Clinical guide</a>
+    <a class="btn" href="dlt-anatomy.html">Anatomy</a>
+    <a class="btn" href="iso-quiz.html">Quiz</a>
+    <a class="btn go" href="iso.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Lung Isolation Simulator</h1>
+    <p class="lead">Three other ways to separate the lungs when a left double-lumen tube is not the answer: a <b>bronchial blocker</b>
+      through an ordinary tube, a <b>right double-lumen tube</b>, and a <b>single-lumen tube pushed into one bronchus</b> in an emergency.</p>
+
+    <div class="toc">
+      <a href="#quick">Quick start</a>
+      <a href="#screen">The screen</a>
+      <a href="#controls">Controls</a>
+      <a href="#blocker">Bronchial blocker</a>
+      <a href="#rdlt">Right DLT</a>
+      <a href="#slt">Tube into one bronchus</a>
+      <a href="#check">Checking</a>
+      <a href="#score">Scoring</a>
+      <a href="#help">Tips &amp; problems</a>
+    </div>
+
+    <h2 id="quick">Quick start</h2>
+    <ol class="steps">
+      <li>Open the page from the home screen (<b>Blocker &amp; other techniques</b>) or the <b>&#127880; Blocker</b> button on the double-lumen tube page.</li>
+      <li>Choose a <b>Device</b>, a <b>Patient</b> and <b>Learning</b>. Read the patient card: it says which lung to isolate and why.</li>
+      <li>Pick the technique (blocker type, or blind / fibreoptic-guided), press <b>Start</b> and follow the <b>Steps</b> list in the panel. Each step ticks green when it is done.</li>
+      <li>Press <b>Finish</b> when you are sure. Read the score and the tips, then try <b>Real-life</b> and the harder patients.</li>
+    </ol>
+
+    <h2 id="screen">The screen</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Top bar</b></td><td><b>&larr; DLT</b> the double-lumen tube page. &#128214; &#129729; &#128216; &#10067; open this manual, the bronchial tree anatomy,
+        the clinical guide and the quiz beside the simulator (it pauses while they are open). &#128276; sound on / off. <b>&#8962; Home</b> all the modules.</td></tr>
+      <tr><td><b>Panel (left)</b></td><td>Device, patient, difficulty and the patient card; then the <b>Steps</b>, the <b>status</b> (where the device is,
+        balloon or cuff volume, time, and SpO₂ in the bleeding cases) and the buttons. &#9776; folds it away.</td></tr>
+      <tr><td><b>Scope picture</b></td><td>The round bronchoscope view. Front of the patient at the top, so the patient's <b>left is on the right</b>.</td></tr>
+      <tr><td><b>Laryngoscope view</b></td><td>Right DLT, blind technique: before the scope goes in you see the cords and the tube going through them,
+        with the depth at the teeth and the next step at the bottom.</td></tr>
+      <tr><td><b>Scope buttons</b></td><td>Bottom right: tip up / down, advance / withdraw, rotate, and <b>Labels</b> (names of the bronchi on the picture).</td></tr>
+      <tr><td><b>Front view</b></td><td>Learning only: a live drawing of the airway and the device. In Real-life it appears only at the end, so you must judge from the scope.</td></tr>
+    </table>
+
+    <h2 id="controls">Controls</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><span class="key">&uarr;</span> <span class="key">&darr;</span></td><td>Advance / withdraw the scope</td></tr>
+      <tr><td><span class="key">&larr;</span> <span class="key">&rarr;</span></td><td>Rotate the scope</td></tr>
+      <tr><td><span class="key">Shift</span> <span class="key">Ctrl</span></td><td>Tip up / tip down</td></tr>
+      <tr><td><span class="key">L</span></td><td>Labels on / off</td></tr>
+      <tr><td><span class="key">V</span></td><td>Sound on / off</td></tr>
+      <tr><td><b>Phone / tablet</b></td><td>Hold the round buttons at the bottom right to move the scope. Everything else is a button in the panel.</td></tr>
+    </table>
+
+    <!-- ===== Blocker ===== -->
+    <h2 id="blocker">Bronchial blocker</h2>
+    <p>The patient already has an ordinary single-lumen tube. The scope and the blocker go down it side by side through a multiport adapter.
+      You block the lung that must <b>collapse</b>.</p>
+    <div class="grid2">
+      <div class="card"><b>Steerable tip</b><br>The tip is angled. <b>Turn tip</b> rotates it 30° at a time. Point it at the bronchus you want
+        <b>before</b> it reaches the carina, then <b>In</b>. The status line says where the tip points.</div>
+      <div class="card"><b>Wire loop</b><br>The scope goes through a loop at the blocker's tip. Drive the <b>scope</b> into the target bronchus,
+        press <b>Railroad the blocker off the scope</b>, then bring the scope back to the tube tip to watch.</div>
+    </div>
+    <ol class="steps">
+      <li>Look out of the tube: find the carina.</li>
+      <li>Get the blocker into the target main bronchus.</li>
+      <li>Depth: the <b>top of the balloon just below the carina</b>. On the right it must also sit <b>above the upper lobe opening</b> (about 2 cm down).</li>
+      <li><b>Disconnect 30 s</b> to let the lung empty. The blocker's channel is tiny, so a lung sealed full of air collapses very slowly.</li>
+      <li>Inflate (<b>+ 1 mL</b>, <b>&minus; 0.5 mL</b>) <b>while watching</b> until it seals. Too much and it bulges out over the carina.</li>
+      <li><b>Listen</b>, <b>Turn to lateral</b>, then look again: blockers slip easily.</li>
+    </ol>
+    <div class="card warn"><b>The blocker disaster:</b> a balloon that slips back into the trachea blocks <b>both</b> lungs. The status line flashes
+      <b>TRACHEA BLOCKED</b>. Deflate at once.</div>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Left lung</b></td><td>Standard adult, 8.0 tube. The easy one: a long left main bronchus.</td></tr>
+      <tr><td><b>Right lung</b></td><td>The upper lobe opening is close to the carina: the window for the balloon is short.</td></tr>
+      <tr><td><b>Difficult airway</b></td><td>Small woman, awake fibreoptic intubation, 7.0 tube: little room beside the scope, narrow bronchus.</td></tr>
+      <tr><td><b>Tracheostomy</b></td><td>The blocker goes through the tracheostomy tube, whose tip lies close to the carina: little room to steer.</td></tr>
+    </table>
+
+    <!-- ===== Right DLT ===== -->
+    <h2 id="rdlt">Right double-lumen tube</h2>
+    <p>Used when the left main bronchus must stay free. The bronchial cuff has a <b>slot</b> (a window): it must face the right upper lobe opening.</p>
+    <ol class="steps">
+      <li><b>Blind:</b> through the cords, <b>Turn 90° right</b>, advance (<b>In 1 cm / In 0.5</b>) to the depth on the patient card or gentle resistance.
+        <b>Fibreoptic-guided:</b> scope down the bronchial lumen into the right main bronchus, then <b>Railroad the tube</b>.</li>
+      <li><b>Tracheal cuff up &middot; check</b>. Now the scope can go down either lumen.</li>
+      <li><b>Scope: tracheal</b> — the carina, the blue cuff top just inside the right main bronchus, the left main bronchus free.</li>
+      <li><b>Scope: bronchial</b> — look sideways through the slot: you must see the <b>right upper lobe opening through it</b>.
+        Fix it with <b>In / Out</b> (0.5 or 1 cm) and <b>Twist 15°</b>.</li>
+      <li>Bronchial cuff up under vision until it seals, <b>Clamp &amp; listen</b> (the right upper zone too), <b>Turn to lateral</b>, look through both lumens again.</li>
+    </ol>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Left pneumonectomy</b></td><td>Standard adult; the tumour reaches into the left main bronchus.</td></tr>
+      <tr><td><b>Small woman</b></td><td>Narrow bronchus intermedius: a big tube jams before the slot reaches the upper lobe. Only 35 Fr fits.</td></tr>
+      <tr><td><b>Short right main bronchus</b></td><td>The upper lobe opens about 1 cm below the carina: with the slot on it the cuff top reaches the carina.</td></tr>
+    </table>
+
+    <!-- ===== SLT into one bronchus ===== -->
+    <h2 id="slt">Single-lumen tube into one bronchus</h2>
+    <p>The emergency move when there is no double-lumen tube or no time. The opposite of a blocker: you push the tube into the
+      <b>healthy</b> lung and ventilate that side only. The SpO₂ falls while you work.</p>
+    <ol class="steps">
+      <li><b>Fibreoptic-guided</b> (reliable): scope into the healthy main bronchus, <b>Railroad the tube</b>.
+        <b>Blind:</b> to go left, <b>Turn tube 90° left + head right</b>, then push. It still often goes right.</li>
+      <li>Depth: the <b>whole cuff below the carina</b>. On the left the tip must stay <b>above the upper / lower lobe split</b>.</li>
+      <li>Cuff up in small steps until it seals: a bronchus needs very little air.</li>
+      <li><b>Scope to the tube tip</b> to check, then <b>Listen</b>.</li>
+    </ol>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Bleeding right lung</b></td><td>7.5 tube: go into the LEFT main bronchus.</td></tr>
+      <tr><td><b>Bleeding left lung</b></td><td>7.0 tube: go into the RIGHT main bronchus. The cuff covers the right upper lobe: expect a saturation around 90 %.</td></tr>
+      <tr><td><b>Small woman</b></td><td>Pus from the right lung; 6.0 tube; short left main bronchus: a window of only a few mm.</td></tr>
+    </table>
+
+    <!-- ===== Checking ===== -->
+    <h2 id="check">Checking</h2>
+    <div class="grid2">
+      <div class="card"><b>Look</b><br>A step counts as checked only when the scope has actually seen the right thing for about a second
+        (the carina from the tube; the slot and the upper lobe opening from the bronchial lumen). Moving the device afterwards means checking again.</div>
+      <div class="card"><b>Listen</b><br><b>Listen</b> or <b>Clamp &amp; listen</b> tells you, side by side, what you would hear: open, silent,
+        an upper lobe still sounding, or a leak.</div>
+      <div class="card"><b>Turn to lateral</b><br>Turning the patient moves the device (in Real-life, by a random amount, often out). Look again after turning.</div>
+      <div class="card"><b>Deflate before moving</b><br>Moving a device with its balloon or cuff up costs points: it injures the bronchus and drags the device out of place.</div>
+    </div>
+
+    <!-- ===== Score ===== -->
+    <h2 id="score">Scoring</h2>
+    <p>Out of 100. A serious error also <b>caps</b> the score, so a quick but wrong placement can never score well.</p>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Position</b></td><td>Ideal 0. A little deep &minus;5. Too deep or too shallow &minus;30 (max 60). Wrong lung or still in the trachea &minus;50 (max 30).
+        Right DLT: upper lobe partly blocked &minus;15, blocked &minus;30 (max 60).</td></tr>
+      <tr><td><b>Seal</b></td><td>Not inflated &minus;30 (max 50). Leaking &minus;15. Over-filled / bulging &minus;10.</td></tr>
+      <tr><td><b>Safety</b></td><td>Trachea blocked by the balloon &minus;15 (over 20 s &minus;30, max 50). Pushed against resistance &minus;10 each. Moved while inflated &minus;3 each.
+        Inflated without watching &minus;5. Lung not emptied first (blocker) &minus;5.</td></tr>
+      <tr><td><b>Checks</b></td><td>No look after the last change &minus;10 to &minus;15. Not listened &minus;5. Not turned and re-checked &minus;10.</td></tr>
+      <tr><td><b>Skill</b></td><td>Scope hitting the walls more than 4 times; time over 5 min (4 min in the bleeding cases). Lowest SpO₂ below 80 % or 70 % in the bleeding cases.</td></tr>
+    </table>
+    <p class="muted">Your best score for each device, patient and difficulty is kept on this device and shown on the home screen.</p>
+
+    <h2 id="help">Tips &amp; problems</h2>
+    <ul>
+      <li><b>Lost?</b> <b>Scope to the tube tip</b> brings the scope back to where it can see the carina.</li>
+      <li><b>Left and right mixed up?</b> The front of the patient is at the top of the picture, so the patient's left is on the right. The right upper lobe's three-way split proves you are on the right.</li>
+      <li><b>Balloon won't seal?</b> Add 0.5 mL at a time while you watch. If it starts to bulge over the carina, the device is too shallow, not too empty.</li>
+      <li><b>Picture dark or frozen?</b> Close the reading panel (&#10005;): the simulator pauses while it is open.</li>
+    </ul>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Devices are generic (no particular brand). Sizes and volumes are typical teaching values; follow the maker's
+      instructions, your local guidelines and supervision.
+    </div>
+  </main>
+</body>
+</html>

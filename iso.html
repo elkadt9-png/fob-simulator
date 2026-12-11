@@ -40,6 +40,10 @@
   <!-- Top bar -->
   <div id="c-top">
     <a class="c-btn" href="dlt.html" title="Double-lumen tube simulator">&larr; DLT</a>
+    <!-- 8e-3: reading pages in the slide-in panel (js/docs.js, as on the DLT page) -->
+    <div id="d-docs" class="c-group">
+      <button data-doc="iso-manual" title="User manual">&#128214;<span> Manual</span></button><button data-doc="dlt-anatomy" title="Anatomy of the bronchial tree">&#129729;<span> Anatomy</span></button><button data-doc="iso-guide" title="Clinical guide: choosing the device, placement, problems">&#128216;<span> Guide</span></button><button data-doc="iso-quiz" title="Test yourself">&#10067;<span> Quiz</span></button>
+    </div>
     <span class="c-title">&#127880; Lung isolation <small id="i-sub">bronchial blocker · through a single-lumen tube</small></span>
     <div class="c-group">
       <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
@@ -78,6 +82,22 @@
     <div id="c-actions"></div>
   </div>
 
+  <!-- Slide-in panel with a reading page (js/docs.js) -->
+  <div id="docs">
+    <div id="docs-dim"></div>
+    <div id="docs-panel">
+      <div id="docs-head">
+        <button type="button" class="docs-tab" data-doc="iso-manual">&#128214; Manual</button>
+        <button type="button" class="docs-tab" data-doc="dlt-anatomy">&#129729; Anatomy</button>
+        <button type="button" class="docs-tab" data-doc="iso-guide">&#128216; Guide</button>
+        <button type="button" class="docs-tab" data-doc="iso-quiz">&#10067; Quiz</button>
+        <button type="button" id="docs-size" title="Full screen / half screen">&#10530; Full screen</button>
+        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
+      </div>
+      <iframe id="docs-frame" title="Reading page"></iframe>
+    </div>
+  </div>
+
   <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
 
   <script src="js/config.js"></script>
@@ -90,6 +110,7 @@
   <script src="js/scopeview.js"></script>
   <script src="js/labels.js"></script>
   <script src="js/fx.js"></script>
+  <script src="js/docs.js"></script>
   <script src="js/dlt/tree.js"></script>
   <script src="js/dlt/tube.js"></script>
   <script src="js/dlt/laryngo.js"></script>

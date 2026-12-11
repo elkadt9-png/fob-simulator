@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Bronchial Tree Anatomy — Double-Lumen Tube Simulator</title>
+  <!-- Anatomy page of the lung-isolation modules (DLT page + iso page), added 2026-12-10 at the user's request:
+       the landmarks below the carina that decide where a DLT, a blocker or an endobronchial tube can sit.
+       Pictures: scope views taken from the simulator's own 3D bronchial tree (img/dlt/a-*.jpg). -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    /* Round scope picture with labels on top (positions in % of the picture, set in PICS below) */
+    .lpic { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; margin: 0 auto; }
+    .lpic img { width: 100%; height: 100%; display: block; border-radius: 50%; }
+    .lpic .tag {
+      position: absolute; transform: translate(10px, -50%); padding: 2px 8px; border-radius: 7px; white-space: nowrap;
+      background: rgba(10, 12, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.4); color: #fff; font-size: 13px;
+      font-weight: 600; pointer-events: none; transition: opacity 0.2s;
+    }
+    .lpic .tag.left { transform: translate(calc(-100% - 10px), -50%); }
+    .lpic .tag.key { border-color: #f2d27a; color: #f7e3a8; }
+    .lpic .dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.6); transition: opacity 0.2s; }
+    .lpic .dot.key { background: #f2d27a; }
+    .lpic.nolabels .tag, .lpic.nolabels .dot { opacity: 0; }
+    @media (max-width: 560px) { .lpic .tag { font-size: 11px; padding: 1px 5px; } }
+    .view { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 20px; align-items: start; margin: 18px 0; }
+    @media (max-width: 760px) { .view { grid-template-columns: 1fr; } }
+    .view h3 { margin-top: 2px; }
+    /* Drawn map of the tree */
+    .treemap { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto; }
+    .treemap text { font-family: inherit; fill: var(--text); font-size: 15px; }
+    .treemap .small { font-size: 12.5px; fill: var(--muted); }
+    .treemap .num { font-size: 13px; fill: #f7e3a8; font-weight: 600; }
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Bronchial Tree Anatomy</span>
+    <a class="btn" href="dlt-manual.html">User manual</a>
+    <a class="btn" href="dlt-guide.html">Clinical guide</a>
+    <a class="btn" href="dlt-quiz.html">Quiz</a>
+    <a class="btn go" id="back" href="dlt.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>The airway below the carina</h1>
+    <p class="lead">The landmarks that decide where a double-lumen tube, a bronchial blocker or an endobronchial tube can sit,
+      and how to recognise each one through the scope. The scope pictures come from this simulator; tap <b>Labels</b> to hide
+      the names and test yourself.</p>
+
+    <div class="toc">
+      <a href="#map">The map</a>
+      <a href="#orient">Finding your way</a>
+      <a href="#carina">Carina</a>
+      <a href="#right">Right side</a>
+      <a href="#left">Left side</a>
+      <a href="#why">Why it matters</a>
+      <a href="#variants">Variants</a>
+      <a href="#segments">Segments</a>
+      <a href="#numbers">Numbers used</a>
+    </div>
+
+    <!-- ===== Map ===== -->
+    <h2 id="map">The map</h2>
+    <p>Seen from the front, as on a chest X-ray: the patient's <b>right is on the left</b> of the drawing.
+      Lengths and widths are typical adult values; they vary a lot between people.</p>
+    <div class="card" style="padding:10px">
+      <svg class="treemap" viewBox="0 0 760 470" role="img" aria-label="Drawing of the trachea and bronchial tree with lengths">
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <!-- airways drawn as thick pale lines with a darker outline -->
+          <g stroke="#3a4148" stroke-width="40">
+            <path d="M380 20 V170"/>
+          </g>
+          <g stroke="#c98b7f" stroke-width="34"><path d="M380 20 V170"/></g>
+          <!-- right main bronchus (short, steep) + RUL + bronchus intermedius -->
+          <g stroke="#3a4148" stroke-width="32"><path d="M380 170 L340 240"/></g>
+          <g stroke="#c98b7f" stroke-width="27"><path d="M380 170 L340 240"/></g>
+          <g stroke="#3a4148" stroke-width="22"><path d="M345 232 L250 215"/><path d="M340 240 L322 330"/></g>
+          <g stroke="#e0a090" stroke-width="17"><path d="M345 232 L250 215"/></g>
+          <g stroke="#c98b7f" stroke-width="17"><path d="M340 240 L322 330"/></g>
+          <g stroke="#3a4148" stroke-width="16"><path d="M326 315 L262 360"/><path d="M322 330 L315 430"/></g>
+          <g stroke="#9fc9a0" stroke-width="11"><path d="M326 315 L262 360"/></g>
+          <g stroke="#c98b7f" stroke-width="11"><path d="M322 330 L315 430"/></g>
+          <!-- left main bronchus (long, less steep) + LUL + LLL -->
+          <g stroke="#3a4148" stroke-width="28"><path d="M380 170 L490 285"/></g>
+          <g stroke="#c98b7f" stroke-width="23"><path d="M380 170 L490 285"/></g>
+          <g stroke="#3a4148" stroke-width="20"><path d="M488 283 L575 250"/><path d="M490 285 L520 420"/></g>
+          <g stroke="#e0a090" stroke-width="15"><path d="M488 283 L575 250"/></g>
+          <g stroke="#c98b7f" stroke-width="15"><path d="M490 285 L520 420"/></g>
+          <!-- RUL takeoff (the slot of a right DLT must face it) -->
+          <circle cx="345" cy="232" r="9" stroke="#f2d27a" stroke-width="3"/>
+          <!-- left secondary carina (a left DLT's bronchial cuff must stay above it) -->
+          <circle cx="490" cy="285" r="9" stroke="#f2d27a" stroke-width="3"/>
+        </g>
+        <text x="400" y="60">Trachea</text>
+        <text class="small" x="400" y="80">10–13 cm long · ~18 mm wide (man)</text>
+        <text class="small" x="400" y="98">cricoid (C6) → carina (about T4–5)</text>
+        <text x="396" y="170">Carina</text>
+        <text x="126" y="190">Right upper lobe (RUL)</text>
+        <text class="num" x="126" y="208">opens ~2 cm below the carina</text>
+        <text x="140" y="262">Right main bronchus</text>
+        <text class="small" x="140" y="280">short ~2 cm · wide ~15 mm</text>
+        <text class="small" x="140" y="297">steep: ~25° off the trachea's line</text>
+        <text x="345" y="352">Bronchus</text>
+        <text x="345" y="370">intermedius</text>
+        <text class="small" x="345" y="387">~2.5 cm</text>
+        <text x="146" y="380">Middle lobe (RML)</text>
+        <text class="small" x="146" y="397">points forward</text>
+        <text x="240" y="455">Right lower lobe (RLL)</text>
+        <text x="510" y="200">Left main bronchus</text>
+        <text class="small" x="510" y="218">long 4.5–5 cm · ~12 mm wide (man)</text>
+        <text class="small" x="510" y="235">less steep: ~45° · under the aortic arch</text>
+        <text x="586" y="262">Left upper lobe (LUL)</text>
+        <text class="small" x="586" y="279">+ lingula</text>
+        <text x="510" y="305">Secondary carina</text>
+        <text class="num" x="510" y="322">left cuff must stay above it</text>
+        <text x="535" y="440">Left lower lobe (LLL)</text>
+      </svg>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><b>Right main bronchus</b><br>Short, wide and close to the line of the trachea. That is why a tube or a
+        foreign body tends to go right, and why there is so little room for a cuff before the right upper lobe opening.</div>
+      <div class="card"><b>Left main bronchus</b><br>Twice as long or more, narrower, and at a wider angle. That long stretch is the
+        reason a <b>left</b> double-lumen tube is the usual choice, even for many right-sided operations.</div>
+    </div>
+
+    <!-- ===== Orientation ===== -->
+    <h2 id="orient">Finding your way through the scope</h2>
+    <div class="card tip">
+      <p style="margin-top:0">Hold the scope so that the <b>front of the patient (anterior) is at the top</b> of the picture.
+        The black notch at the top edge of each picture marks "up".</p>
+      <ul>
+        <li>The <b>cartilage rings</b> run round the front and the sides. The <b>back wall is soft</b>: no cartilage, with fine
+          lengthwise folds. Find it at the bottom of the picture.</li>
+        <li>With the front at the top, the patient's <b>right is on the left of the screen</b>, as if you looked down from the head end.</li>
+        <li>If you lose your way, <b>pull back to the carina</b> and start again. Twisting the scope without noticing is the commonest way to mix up left and right.</li>
+        <li>The <b>right upper lobe is the only lobe with three openings in a row</b> just inside it (apical, posterior, anterior). Seeing that
+          three-way split proves you are on the right.</li>
+      </ul>
+    </div>
+
+    <!-- ===== Carina ===== -->
+    <h2 id="carina">The carina</h2>
+    <div class="view">
+      <div>
+        <div class="lpic" data-pic="trachea"></div>
+        <div class="picbar"><span class="muted">From the trachea, 2 cm above the carina</span><button type="button" data-lbl="trachea">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3>Where the trachea splits</h3>
+        <p>A sharp ridge between the two main bronchi. The <b>right</b> opening (left of screen) looks more "in line"
+          with the trachea; the <b>left</b> one turns away more.</p>
+        <p>For every left DLT check, the scope in the <b>tracheal lumen</b> should see the carina just below the tube's tip,
+          with the edge of the blue bronchial cuff just inside the left main bronchus, not bulging over the carina.</p>
+        <div class="pearl">A blunt, wide carina can mean enlarged lymph nodes or a tumour underneath. Look before you place anything.</div>
+      </div>
+    </div>
+
+    <!-- ===== Right side ===== -->
+    <h2 id="right">The right side</h2>
+    <div class="view">
+      <div>
+        <div class="lpic" data-pic="right"></div>
+        <div class="picbar"><span class="muted">Just inside the right main bronchus</span><button type="button" data-lbl="right">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3>The right upper lobe opening</h3>
+        <p>Only about <b>2 cm</b> below the carina (less in a short person) the right upper lobe bronchus leaves the
+          <b>side wall</b> (lateral, on the left of the screen). The main channel carries on as the <b>bronchus intermedius</b>.</p>
+        <p>A right DLT has a <b>slot</b> (a window) in its bronchial cuff that must face this opening. Shift it a few millimetres or twist it
+          a few degrees and the upper lobe is blocked: it collapses, or it cannot be ventilated.</p>
+      </div>
+    </div>
+    <div class="view">
+      <div>
+        <div class="lpic" data-pic="bi"></div>
+        <div class="picbar"><span class="muted">Down the bronchus intermedius</span><button type="button" data-lbl="bi">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3>Bronchus intermedius → middle and lower lobes</h3>
+        <p>About 2.5 cm further down, the <b>middle lobe</b> leaves from the <b>front</b> (top of the screen) and the
+          <b>lower lobe</b> carries straight on. The superior segment of the lower lobe opens from the back wall at almost the same level.</p>
+        <p>A blocker placed for a right lower lobe has to sit here, which is why it often blocks the middle lobe too.</p>
+      </div>
+    </div>
+
+    <!-- ===== Left side ===== -->
+    <h2 id="left">The left side</h2>
+    <div class="view">
+      <div>
+        <div class="lpic" data-pic="left"></div>
+        <div class="picbar"><span class="muted">End of the left main bronchus</span><button type="button" data-lbl="left">&#127991; Labels</button></div>
+      </div>
+      <div>
+        <h3>The secondary carina: upper and lower lobes</h3>
+        <p>After 4.5–5 cm of plain tube, the left main bronchus splits into the <b>upper lobe</b> (front and to the side: top right of the screen)
+          and the <b>lower lobe</b> (straight on, toward the back).</p>
+        <p>A left DLT's blue cuff sits in the left main bronchus <b>below the carina and above this split</b>. Too deep and the tube tip goes into
+          one lobe (usually the lower lobe), so the upper lobe can collapse. Too shallow and the cuff bulges over the carina.</p>
+        <div class="pearl">Through the <b>bronchial lumen</b> of a well-placed left DLT you should see the secondary carina a little ahead,
+          with <b>both</b> lobes open.</div>
+      </div>
+    </div>
+
+    <!-- ===== Why it matters ===== -->
+    <h2 id="why">Why it matters for each technique</h2>
+    <div class="tblwrap">
+      <table class="meas">
+        <tr><th>Technique</th><th>The landmark that limits it</th><th>What goes wrong</th></tr>
+        <tr><td><b>Left DLT</b></td><td>Room between the carina and the left secondary carina (~4.5–5 cm)</td>
+          <td>Too deep: left upper lobe blocked. Too shallow: cuff over the carina, poor seal. Short left main bronchus: very little margin.</td></tr>
+        <tr><td><b>Right DLT</b></td><td>Right upper lobe opening ~2 cm below the carina</td>
+          <td>Slot not lined up: right upper lobe not ventilated. Small margin for error, and the tube moves when the patient is turned.</td></tr>
+        <tr><td><b>Bronchial blocker</b></td><td>Main bronchus length (right: short)</td>
+          <td>Right side: the balloon can sit above the upper lobe opening and fall back into the trachea, or below it and leave the upper lobe open.</td></tr>
+        <tr><td><b>Single-lumen tube into one bronchus</b></td><td>Right upper lobe opening; left main bronchus width</td>
+          <td>Right: the cuff usually blocks the upper lobe. Left: needs a small tube; the cuff must stay below the carina.</td></tr>
+      </table>
+    </div>
+    <div class="card note"><b>Before you choose a size:</b> measure the <b>width of the left main bronchus</b> on the CT, just below the carina.
+      The bronchial part of the tube must pass it with a little room to spare. Also check the CT for anything pressing on or growing into the bronchus.</div>
+
+    <!-- ===== Variants ===== -->
+    <h2 id="variants">Variants and traps</h2>
+    <div class="grid2">
+      <div class="card"><b>Tracheal bronchus</b><br>A right upper lobe bronchus (or one of its segments) that leaves the <b>trachea itself</b>,
+        above the carina. Uncommon (about 1 in 100–300 people). A right DLT or a right-sided blocker cannot isolate that lobe in the usual way. Look for it on the CT.</div>
+      <div class="card"><b>Short right main bronchus</b><br>The upper lobe can open 1 cm or less below the carina. A right DLT may then be impossible to line up: think of a blocker or a left DLT.</div>
+      <div class="card"><b>Short or narrow left main bronchus</b><br>Small adults, and some women: little room for the cuff, and only the smallest tubes fit. Read the CT numbers.</div>
+      <div class="card"><b>Distorted anatomy</b><br>A tumour, previous lobectomy, a big aortic aneurysm or a shifted mediastinum can kink or squeeze a main bronchus. The usual depth formula no longer applies.</div>
+    </div>
+
+    <!-- ===== Segments ===== -->
+    <h2 id="segments">Lobes and segments (for reference)</h2>
+    <p class="muted">Used when you check a blocker's position, suction a lobe or describe what you see. Numbers are the usual B1–B10 names.</p>
+    <div class="tblwrap">
+      <table class="meas">
+        <tr><th>Lobe</th><th>Segments</th></tr>
+        <tr><td><b>Right upper</b></td><td>B1 apical · B2 posterior · B3 anterior (the three-way split)</td></tr>
+        <tr><td><b>Right middle</b></td><td>B4 lateral · B5 medial</td></tr>
+        <tr><td><b>Right lower</b></td><td>B6 superior · B7 medial basal · B8 anterior basal · B9 lateral basal · B10 posterior basal</td></tr>
+        <tr><td><b>Left upper</b></td><td>Upper division: B1+2 apicoposterior · B3 anterior. Lingula: B4 superior · B5 inferior</td></tr>
+        <tr><td><b>Left lower</b></td><td>B6 superior · B7+8 anteromedial basal · B9 lateral basal · B10 posterior basal</td></tr>
+      </table>
+    </div>
+
+    <!-- ===== Numbers ===== -->
+    <h2 id="numbers">Numbers used in the simulator</h2>
+    <div class="tblwrap">
+      <table class="meas">
+        <tr><th>What</th><th>Value</th></tr>
+        <tr><td>Right main bronchus, length</td><td>About 20 mm (man), 18 mm (woman), ± 1.5 mm; 6.5–8.5 mm in the short case on the right-DLT page</td></tr>
+        <tr><td>Right main bronchus, width · angle</td><td>15 mm (× 0.9 in a woman) · 25° from the trachea's line</td></tr>
+        <tr><td>Left main bronchus, length</td><td>46–50 mm (man), 42–46 mm (woman), 40–43 mm (small woman), 34–37 mm (short case), 52–55 mm (tall man)</td></tr>
+        <tr><td>Left main bronchus, width · angle</td><td>11.8–13.2 mm (man), 10.7–11.9 mm (woman), 10.2–10.8 mm (small woman) · 45°</td></tr>
+        <tr><td>Bronchus intermedius</td><td>25 mm long, 11.5 mm wide (man)</td></tr>
+        <tr><td>Teeth to carina</td><td>About (12 + height in cm ÷ 10) cm − 2.4 cm, ± 0.9 cm</td></tr>
+      </table>
+    </div>
+
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> The anatomy is simplified and based on typical adult measurements. Real airways vary: always look at the CT
+      and confirm with the scope. It is not a substitute for clinical training, local guidelines or supervision.
+    </div>
+  </main>
+
+  <script>
+    // Scope pictures (taken from the simulator's 3D tree, front of the patient at the top) and where each label goes
+    // (% of width / height). If the 3D model's look changes, retake the pictures and the positions.
+    const PICS = {
+      trachea: { img: 'img/dlt/a-trachea.jpg', tags: [
+        ['Carina', 54, 50, 'key'], ['Right main bronchus', 37, 50, 'left'], ['Left main bronchus', 66, 46] ] },
+      right: { img: 'img/dlt/a-right.jpg', tags: [
+        ['Right upper lobe opening', 35, 50, 'left key'], ['Bronchus intermedius', 59, 55] ] },
+      bi: { img: 'img/dlt/a-bi.jpg', tags: [
+        ['Middle lobe (RML)', 50, 38], ['Lower lobe (RLL)', 49, 59, 'left'] ] },
+      left: { img: 'img/dlt/a-left.jpg', tags: [
+        ['Upper lobe (LUL)', 61, 43], ['Secondary carina', 52, 49, 'key'], ['Lower lobe (LLL)', 41, 58, 'left'] ] },
+    };
+    document.querySelectorAll('.lpic').forEach((box) => {
+      const p = PICS[box.dataset.pic];
+      let html = `<img src="${p.img}" alt="">`;
+      for (const [name, x, y, cls = ''] of p.tags) {
+        html += `<span class="dot ${cls.includes('key') ? 'key' : ''}" style="left:${x}%;top:${y}%"></span>`;
+        html += `<span class="tag ${cls}" style="left:${x}%;top:${y}%">${name}</span>`;
+      }
+      box.innerHTML = html;
+    });
+    document.querySelectorAll('[data-lbl]').forEach((b) => b.addEventListener('click', () =>
+      document.querySelector(`.lpic[data-pic="${b.dataset.lbl}"]`).classList.toggle('nolabels')));
+    // Opened from the lung-isolation page (blocker, right DLT): go back there instead.
+    // Opened from the lung-isolation page or one of its reading pages: its Back and reading-page links instead.
+    if (/\/iso(-manual|-guide|-quiz)?\.html/.test(document.referrer)) {
+      document.getElementById('back').href = 'iso.html';
+      document.querySelectorAll('.topbar a.btn[href^="dlt-"]').forEach((a) => { a.href = a.getAttribute('href').replace('dlt-', 'iso-'); });
+    }
+  </script>
+</body>
+</html>

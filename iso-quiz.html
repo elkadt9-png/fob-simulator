@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Quiz — Lung Isolation Simulator</title>
+  <!-- 8e-3 (2026-12-11): lung-isolation quiz. Own bank (js/iso/quiz-data.js, id 'iso') + the DLT quiz's
+       "Other ways to separate" questions. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Quiz</span>
+    <a class="btn" href="dlt-anatomy.html">Anatomy</a>
+    <a class="btn" href="iso-manual.html">User manual</a>
+    <a class="btn" href="iso-guide.html">Clinical guide</a>
+    <a class="btn go" href="iso.html">&larr; Back to simulator</a>
+    <button class="btn fx-btn" type="button" title="Sound and vibration (V)">&#128276;</button>
+  </div>
+
+  <main>
+    <h1>Test yourself</h1>
+    <p class="lead">Blockers, right double-lumen tubes and the tube pushed into one bronchus: mostly real situations, where you decide what is
+      happening and what to do. Not sure? The <a href="iso-guide.html">clinical guide</a> covers it all.</p>
+    <!-- The quiz engine (js/quiz.js) draws everything in here -->
+    <div id="quiz"></div>
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Original questions written for this simulator. Real patients vary:
+      follow your local guidelines and training.
+    </div>
+  </main>
+
+  <script src="js/fx.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/dlt/quiz-data.js"></script>
+  <script src="js/iso/quiz-data.js"></script>
+  <script>
+    // This page's own questions, then the DLT quiz's questions about the other ways to separate the lungs.
+    const fromDlt = DLT.QUIZ.questions.filter((q) => q.topic === 'Other ways to separate');
+    QUIZ.start({ ...ISO.QUIZ, questions: [...ISO.QUIZ.questions, ...fromDlt] });
+  </script>
+</body>
+</html>
