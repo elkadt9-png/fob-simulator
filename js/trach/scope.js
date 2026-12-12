@@ -10,7 +10,7 @@ window.TRACH = window.TRACH || {};
 
 TRACH.Scope = {
   R_IN: 9.5,          // inner radius of the trachea (mm) — the cric model's rings are 11 mm outer
-  D0: 5,              // perspective: a wall point level with the lens sits at the edge of the picture
+  D0: 10,             // perspective (wide-angle lens): a wall point level with the lens sits at the edge; 2 cm away ≈ a third of the radius
   CARINA_Y: -120,     // about 11–12 cm of trachea below the cricoid in this model (only its look matters)
   CORDS_Y: 10,
 
@@ -143,7 +143,8 @@ TRACH.Scope = {
       const tag = (t, x, y) => { const w = g.measureText(t).width + 8; g.fillStyle = 'rgba(10,14,18,0.78)'; g.fillRect(x - 2, y - 9, w, 18); g.fillStyle = '#fff'; g.fillText(t, x + 2, y); };
       for (let k = 0; k < 4; k++) {
         const yMid = A.ringFirstTop - k * (A.ringH + A.ringGap) - A.ringH / 2, r = rAt(yMid);
-        if (yS - yMid > 1.5 && r > 26 && r < RC * 0.97) tag(`ring ${k + 1}`, cx + r * 0.72 + 4, cy - r * 0.72);
+        const ang = -0.9 + k * 0.42;          // each ring's tag at a different clock position, so they don't pile up
+        if (yS - yMid > 1.5 && r > 34 && r < RC * 0.97) tag(`ring ${k + 1}`, cx + r * Math.cos(ang) + 3, cy + r * Math.sin(ang));
       }
       const rc = rAt(-8); if (yS > -5 && rc < RC * 0.97 && rc > 26) tag('cricoid', cx - rc * 0.72 - 58, cy - rc * 0.72);
       tag('membranous (back) wall', cx - 72, cy + RC * 0.84);

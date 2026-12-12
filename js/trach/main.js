@@ -51,6 +51,7 @@ TRACH.Main = {
     Object.assign(this, { renderer, scene, camera });
     this.cutPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
     this.ray = new THREE.Raycaster();
+    this.tmpV = new THREE.Vector3();
     this.buildTools();
 
     this.el = {
@@ -289,7 +290,9 @@ TRACH.Main = {
     // camera
     const a = this.camAt, b = this.camTo, f = Math.min(1, dt * 5 || 1);
     a.pos.lerp(b.pos, f); a.look.lerp(b.look, f);
-    this.camera.position.copy(a.pos); this.camera.lookAt(a.look);
+    // Narrow (portrait) picture: step back so the whole width of the neck stays in view.
+    const back = Math.max(1, 1.05 / this.camera.aspect);
+    this.camera.position.copy(a.look).addScaledVector(this.tmpV.subVectors(a.pos, a.look), back); this.camera.lookAt(a.look);
     this.renderer.render(this.scene, this.camera);
     this.drawLabels();
     TRACH.Scope.draw(this.el.scope, this.scopeState());
