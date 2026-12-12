@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>User Manual — Bronchoscopy Navigation</title>
+  <!-- 8g-3 (2026-12-12): user manual of bronch.html. Numbers and scoring copied from js/bronch/main.js and clinical.js —
+       keep them in step. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">User Manual</span>
+    <a class="btn" href="bronch-anatomy.html">Anatomy</a>
+    <a class="btn" href="bronch-guide.html">Clinical guide</a>
+    <a class="btn" href="bronch-quiz.html">Quiz</a>
+    <a class="btn go" href="bronch.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Bronchoscopy Navigation</h1>
+    <p class="lead">A flexible scope down the tracheal tube of a ventilated adult, into every lobe and all 18 segments.
+      Learn the map, find any segment fast, wash out a segment, clear a plug — and know where you are when you are lost.</p>
+
+    <div class="toc">
+      <a href="#quick">Quick start</a>
+      <a href="#screen">The screen</a>
+      <a href="#controls">Controls</a>
+      <a href="#levels">Learning and Real-life</a>
+      <a href="#tasks">The five tasks</a>
+      <a href="#score">Scoring</a>
+      <a href="#tips">Tips</a>
+    </div>
+
+    <h2 id="quick">Quick start</h2>
+    <ol class="steps">
+      <li>Choose <b>what to practise</b> and the <b>difficulty</b> in the panel, then press <b>Start &#9654;</b>.</li>
+      <li>The scope comes out of the tracheal tube about 4 cm above the carina. <b>Screen up = anterior; screen left = the patient's right.</b></li>
+      <li>Steer: flex the tip toward the opening you want, advance, and rotate to line the opening up.</li>
+      <li>Lost? <b>&#8617; Back above the carina</b> puts the scope back in the trachea. <b>&#9776; Bronchoscopy menu</b> (top bar) takes you back to the choices.</li>
+    </ol>
+
+    <h2 id="screen">The screen</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Top bar</b></td><td>&#8962; Home: all the modules. &#9776; Bronchoscopy menu: back to the start of this module. &#128214; &#129729; &#128216; &#10067; this manual, the anatomy page, the clinical guide and the quiz beside the simulator (it pauses while they are open). &#128276; sound.</td></tr>
+      <tr><td><b>Panel (left)</b></td><td>Choices, the patient card, the <b>status card</b> (target, time, and in the clinical tasks SpO₂, FiO₂, airway pressure), the <b>map</b> of the tree, the steps and the buttons. &#9776; folds it away.</td></tr>
+      <tr><td><b>Scope picture</b></td><td>The round fibreoptic view. The notch at the top marks "up" on the scope.</td></tr>
+      <tr><td><b>Readout (bottom left)</b></td><td>Where the tip is (Learning only), tip flex and rotation.</td></tr>
+      <tr><td><b>Map</b></td><td>Front view of the tree, patient's right on the LEFT as on the screen. Green = the way to the target, yellow = where you are (Learning).</td></tr>
+    </table>
+
+    <h2 id="controls">Controls</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><kbd>&uarr;</kbd> / <kbd>&darr;</kbd></td><td>Advance / withdraw (hold). Withdrawing retraces the path the tip came in on.</td></tr>
+      <tr><td><kbd>&larr;</kbd> / <kbd>&rarr;</kbd></td><td>Rotate the scope anticlockwise / clockwise — the whole picture turns.</td></tr>
+      <tr><td><kbd>Shift</kbd> / <kbd>Ctrl</kbd></td><td>Tip up / tip down. Holding flex while you advance steers the scope in a curve.</td></tr>
+      <tr><td><kbd>S</kbd></td><td>Suction (hold) — also the &#128167; Suction button.</td></tr>
+      <tr><td><kbd>L</kbd></td><td>Labels on / off (Learning only).</td></tr>
+      <tr><td>Buttons</td><td>The same moves for mouse and touch: Tip &#9650; / &#9660;, Advance, Withdraw, rotate &#10226; &#10227;.</td></tr>
+    </table>
+
+    <h2 id="levels">Learning and Real-life</h2>
+    <div class="grid2">
+      <div class="card"><b>Learning</b><br>Textbook tree. Labels, your position on the map and in the readout, and a hint: <i>Next: BI — opening at 9 o'clock</i>, or <i>Wrong branch — withdraw to the right main bronchus</i>. In a lavage, the status card says when you are wedged.</div>
+      <div class="card"><b>Real-life</b><br>Every patient's tree is a little different (directions and lengths vary). No labels, no position, no hints. The mucus plug gives only the X-ray; "Where am I?" also rotates the scope.</div>
+    </div>
+
+    <h2 id="tasks">The five tasks</h2>
+    <h3>Guided tour</h3>
+    <p>13 stops: right main bronchus, upper lobe, bronchus intermedius, middle lobe, RB6, right basal trunk, then the left side. At each stop a note says what you should see and how to reach the next one. Stop reached = a few mm into that bronchus (or anywhere below it), held for 0.6 s.</p>
+    <h3>Find the segment</h3>
+    <p>Five random segments, one after the other, from wherever the scope is. Entering a different segment counts as a wrong turn.</p>
+    <h3>BAL (bronchoalveolar lavage)</h3>
+    <ol class="steps">
+      <li><b>FiO₂ 1.0</b>.</li>
+      <li>Go to the segment <b>without using suction</b> on the way.</li>
+      <li><b>Wedge</b>: advance gently until the tip closes the segment off (the end of the segment).</li>
+      <li><b>Instil 20 mL</b>, then <b>Aspirate gently</b> — staying wedged. Repeat: 3 to 5 aliquots.</li>
+      <li><b>Finish now</b> when the sample is complete.</li>
+    </ol>
+    <h3>Mucus plug</h3>
+    <p>SpO₂ is falling and the airway pressure is up. Read the X-ray, find the plug, bring the tip close and <b>suction in short bursts</b>. A <b>Saline 10 mL flush</b> makes the plug come away about three times faster for 15 s. More than 10 s of suction in one go strips out PEEP and oxygen.</p>
+    <h3>&#127942; Where am I?</h3>
+    <p>Five rounds. The scope is already somewhere in the tree, looking at a split. Read the openings and choose the bronchus from four answers. The map, labels and position appear once you have answered.</p>
+
+    <h2 id="score">Scoring</h2>
+    <div class="card">
+      <p><b>Find the segment</b> — each segment 100, minus 1.5 per second over 25 s, 12 per wrong segment, 4 per bump into the wall; the score is the average of the five.</p>
+      <p><b>BAL</b> — right segment 30 · wedged for every aliquot 20 · FiO₂ 1.0 first 10 · no suction before wedging 10 · at least 3 aliquots 10 · return ≥ 30 % 10 · lowest SpO₂ ≥ 90 % 10.</p>
+      <p><b>Mucus plug</b> — plug cleared 40 (less if it took longer than 45 s, 60 s in Real-life) · FiO₂ 1.0 within 20 s 15 · suction in short bursts 20 (10 if one burst was over 10 s) · lowest SpO₂ 15 (≥ 85 %; 8 if ≥ 80 %) · bumps 10 (−2 each).</p>
+      <p><b>Where am I?</b> — 20 per right answer, a little less if it took more than 20 s (never under 10).</p>
+      <p class="muted">The best score of each task and level is kept on this device and shown on the home page.</p>
+    </div>
+
+    <h2 id="tips">Tips</h2>
+    <div class="grid2">
+      <div class="card tip"><b>Keep rotation at 0° until you need it.</b> Then "up" stays anterior and the map in your head matches the screen.</div>
+      <div class="card tip"><b>Count the openings.</b> Three = right upper lobe. Four = right basal trunk. One going up at the end of the bronchus intermedius = middle lobe.</div>
+      <div class="card tip"><b>Lost? Go back to a carina you know</b> — the main carina if need be — and start again.</div>
+      <div class="card tip"><b>Approach an opening in line.</b> Flex toward it, advance a little, relax the flex as you enter: fewer bumps.</div>
+    </div>
+
+    <div class="card warn" style="margin-top:30px"><b>For practice only.</b> The bronchial tree is schematic; real anatomy varies. Follow your local guidelines and training.</div>
+  </main>
+</body>
+</html>

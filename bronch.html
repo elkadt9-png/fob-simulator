@@ -41,6 +41,10 @@
     <div class="c-group">
       <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
     </div>
+    <!-- 8g-3: reading pages in the slide-in panel (js/docs.js) -->
+    <div id="d-docs" class="c-group">
+      <button data-doc="br-manual" title="User manual">&#128214;<span> Manual</span></button><button data-doc="br-anatomy" title="Anatomy: the tree, each split down the scope, the 18 segments">&#129729;<span> Anatomy</span></button><button data-doc="br-guide" title="Clinical guide: the ventilated patient, navigation, lavage, plugs">&#128216;<span> Guide</span></button><button data-doc="br-quiz" title="Test yourself">&#10067;<span> Quiz</span></button>
+    </div>
   </div>
 
   <!-- Side panel -->
@@ -68,6 +72,22 @@
     <div id="c-actions"></div>
   </div>
 
+  <!-- Slide-in panel with a reading page (js/docs.js) -->
+  <div id="docs">
+    <div id="docs-dim"></div>
+    <div id="docs-panel">
+      <div id="docs-head">
+        <button type="button" class="docs-tab" data-doc="br-manual">&#128214; Manual</button>
+        <button type="button" class="docs-tab" data-doc="br-anatomy">&#129729; Anatomy</button>
+        <button type="button" class="docs-tab" data-doc="br-guide">&#128216; Guide</button>
+        <button type="button" class="docs-tab" data-doc="br-quiz">&#10067; Quiz</button>
+        <button type="button" id="docs-size" title="Full screen / half screen">&#10530; Full screen</button>
+        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
+      </div>
+      <iframe id="docs-frame" title="Reading page"></iframe>
+    </div>
+  </div>
+
   <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
 
   <!-- Ordinary scripts (double-clicking bronch.html works) -->
@@ -81,6 +101,7 @@
   <script src="js/scopeview.js"></script>
   <script src="js/labels.js"></script>
   <script src="js/fx.js"></script>
+  <script src="js/docs.js"></script>
   <script src="js/modmenu.js" data-name="Bronchoscopy" data-ns="BR"></script>
   <script src="js/bronch/tree.js"></script>
   <script src="js/bronch/clinical.js"></script>

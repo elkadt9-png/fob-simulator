@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Clinical Guide — Bronchoscopy Navigation</title>
+  <!-- 8g-3 (2026-12-12): clinical guide of bronch.html. Own wording; the user (anaesthesiologist) checks every statement.
+       ASSUMPTIONS to check are marked in CLAUDE.md (8g-3). -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Clinical guide</span>
+    <a class="btn" href="bronch-manual.html">User manual</a>
+    <a class="btn" href="bronch-anatomy.html">Anatomy</a>
+    <a class="btn" href="bronch-quiz.html">Quiz</a>
+    <a class="btn go" href="bronch.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Flexible bronchoscopy in the ventilated patient</h1>
+    <p class="lead">In theatre and intensive care the scope goes down the tracheal tube of a patient who depends on the ventilator.
+      Every minute with the scope in, the patient gets less tidal volume, more pressure and — with suction — less PEEP. Plan, be quick, and know the map.</p>
+
+    <div class="toc">
+      <a href="#why">Why</a>
+      <a href="#prep">Preparation</a>
+      <a href="#vent">The ventilator</a>
+      <a href="#nav">Navigation</a>
+      <a href="#bal">Lavage</a>
+      <a href="#plug">Plugs and secretions</a>
+      <a href="#risk">Complications</a>
+      <a href="#traps">Traps</a>
+    </div>
+
+    <h2 id="why">Why bronchoscopy in a ventilated patient</h2>
+    <div class="grid2">
+      <div class="card"><b>Diagnose</b><br>Lavage or protected specimens for suspected ventilator-associated pneumonia or an unexplained infiltrate; look at the airway (inflammation, bleeding, tumour, injury).</div>
+      <div class="card"><b>Treat</b><br>Secretions and mucus plugs causing collapse; blood clot; foreign body (often with a rigid scope).</div>
+      <div class="card"><b>Tubes</b><br>Check or guide the position of a tracheal tube, a double-lumen tube or a bronchial blocker; fibreoptic intubation; percutaneous tracheostomy guidance.</div>
+      <div class="card"><b>Haemoptysis</b><br>Find the bleeding side and lobe, guide isolation of the bleeding lung.</div>
+    </div>
+
+    <h2 id="prep">Preparation</h2>
+    <ul>
+      <li><b>Tube and scope size</b>: the scope should fill no more than about half of the tube's inner cross-section. As a rule of thumb the tube's inner diameter should be at least 2 mm larger than the scope (e.g. a 5–5.5 mm scope through an 8.0 tube). A small tube with a large scope makes ventilation and suction very difficult.</li>
+      <li><b>Swivel (bronchoscopy) connector</b> with a seal on the catheter mount, so the ventilator keeps working with the scope in.</li>
+      <li><b>FiO₂ 1.0</b> a few minutes before and during the procedure.</li>
+      <li><b>Deep sedation, and often neuromuscular blockade</b>: coughing against the scope raises airway pressure and can injure the airway.</li>
+      <li>Lubricate the scope; monitoring with capnography, SpO₂ and invasive or frequent blood pressure.</li>
+    </ul>
+
+    <h2 id="vent">The ventilator during bronchoscopy</h2>
+    <div class="tblwrap card" style="padding:4px 10px">
+      <table class="meas">
+        <tr><th>What happens</th><th>Why</th><th>What to do</th></tr>
+        <tr><td>Peak pressure rises; set tidal volume not delivered</td><td>The scope narrows the tube: high resistance</td><td>Raise the pressure limit for the procedure (with care); watch the exhaled tidal volume</td></tr>
+        <tr><td>Intrinsic PEEP, breath stacking</td><td>Exhalation through the narrowed tube is slow</td><td>Longer expiratory time, lower rate; watch the pressure and the blood pressure</td></tr>
+        <tr><td>Tidal volume and PEEP lost during suction</td><td>Suction removes gas from the lungs</td><td>Short bursts; let the patient recover between them; recruit afterwards if needed</td></tr>
+        <tr><td>Falling SpO₂, rising CO₂</td><td>All of the above</td><td>Stop, withdraw the scope into the tube or out, ventilate, then continue</td></tr>
+      </table>
+    </div>
+
+    <h2 id="nav">Navigation</h2>
+    <ol class="steps">
+      <li><b>Orient in the trachea</b>: rings in front and at the sides, the flat membranous wall at the back. Rotate until posterior is at the bottom of the screen.</li>
+      <li><b>At the carina</b>: the right main bronchus is on the screen's left. On the right, the upper lobe opening comes off the lateral wall about 1.5–2.5 cm down.</li>
+      <li><b>Count the openings</b> at each split and match them to the map in your head: three (right upper lobe), two going forward and straight on (middle lobe vs lower lobe), four (right basal trunk).</li>
+      <li><b>Systematic examination</b>: always the same order — e.g. the normal side first, then the abnormal side, every lobe and every segmental opening named as you pass.</li>
+      <li><b>Lost? Go back</b> to the last carina you are sure of — the main carina if need be — and start again. Never advance when you do not know where you are.</li>
+    </ol>
+
+    <h2 id="bal">Bronchoalveolar lavage (BAL)</h2>
+    <ol class="steps">
+      <li>Choose the segment from the imaging (the most affected area). If diffuse, the middle lobe or lingula are easy to reach and give the best return in a supine patient.</li>
+      <li><b>Avoid suction and minimise local anaesthetic on the way in</b>: suction drags upper-airway secretions into the channel; lidocaine can inhibit bacterial growth in the sample.</li>
+      <li><b>Wedge</b> the tip in the segmental (or subsegmental) bronchus so it closes it off.</li>
+      <li>Instil <b>sterile saline in aliquots</b> (commonly 20–50 mL; a total of about 100–150 mL in 3–5 aliquots), each followed by <b>gentle</b> aspiration — strong suction collapses the airway and the return drops.</li>
+      <li><b>Return</b>: a return of at least about 30 % of the instilled volume is usually considered adequate. The first aliquot returns least and is mostly bronchial; some centres send it separately.</li>
+      <li>Keep the wedge until the last aliquot is back. If the wedge is lost, saline spills into other segments and the sample is diluted.</li>
+    </ol>
+    <div class="card note">Hypoxaemia after a lavage is common and can last some time; keep FiO₂ high, consider recruitment, and expect transient worsening of the chest X-ray.</div>
+
+    <h2 id="plug">Mucus plugs and secretions</h2>
+    <ul>
+      <li><b>Clue</b>: sudden desaturation, higher airway pressures, reduced breath sounds on one side, and collapse on the X-ray — e.g. a "sail sign" behind the heart (left lower lobe) or a raised horizontal fissure (right upper lobe).</li>
+      <li><b>First</b>: FiO₂ 1.0, check the tube (blocked? kinked? too deep?), pass a suction catheter. Bronchoscopy when that fails or the collapse persists.</li>
+      <li><b>Suction in short bursts</b> of a few seconds, close to the plug. Thick plugs: flush 5–10 mL saline through the channel to loosen them, then suction.</li>
+      <li>After clearing: re-expand the lobe (recruitment), humidify, physiotherapy — plugs come back.</li>
+    </ul>
+
+    <h2 id="risk">Complications and cautions</h2>
+    <div class="grid2">
+      <div class="card"><b>Gas exchange</b><br>Hypoxaemia, hypercapnia, intrinsic PEEP and barotrauma (pneumothorax).</div>
+      <div class="card"><b>Haemodynamics</b><br>Hypertension and tachycardia (light sedation), or hypotension (high intrathoracic pressure, sedation); arrhythmias.</div>
+      <div class="card"><b>Raised intracranial pressure</b><br>Coughing and CO₂ retention raise it: deep sedation, paralysis, short procedure.</div>
+      <div class="card"><b>Bleeding, bronchospasm</b><br>More with biopsy, coagulopathy, low platelets; bronchospasm in reactive airways.</div>
+    </div>
+    <div class="card warn" style="margin-top:12px"><b>Think twice</b> when the patient already needs very high FiO₂ and PEEP, is haemodynamically unstable, or has a small tube. Ask: will what I find change what I do? Is a blind (non-bronchoscopic) sample enough?</div>
+
+    <h2 id="traps">Traps</h2>
+    <div class="grid2">
+      <div class="card tip"><b>Rotation confusion.</b> Rotate the scope 90° and anterior is on the side. Find the membranous wall before naming anything.</div>
+      <div class="card tip"><b>Mistaking RB6 for the middle lobe.</b> Both arise at the end of the bronchus intermedius — RML in front, RB6 behind.</div>
+      <div class="card tip"><b>Long continuous suction.</b> SpO₂ falls fast. Count: a few seconds, then let go.</div>
+      <div class="card tip"><b>Poor BAL return.</b> Not wedged, or suction too strong. Wedge, then aspirate gently.</div>
+      <div class="card tip"><b>The left main bronchus feels endless.</b> It is twice as long as the right — keep going to the secondary carina.</div>
+      <div class="card tip"><b>Forgetting the patient.</b> Look at the monitor between steps, not only at the screen.</div>
+    </div>
+
+    <div class="card warn" style="margin-top:30px"><b>For practice only.</b> Written in our own words for this simulator. Follow your local guidelines, your institution's protocols and your training.</div>
+  </main>
+</body>
+</html>

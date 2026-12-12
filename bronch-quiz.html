@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Quiz — Bronchoscopy Navigation</title>
+  <!-- 8g-3 (2026-12-12): bronchoscopy quiz. Questions in js/bronch/quiz-data.js (id 'bronch'). -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Quiz</span>
+    <a class="btn" href="bronch-manual.html">User manual</a>
+    <a class="btn" href="bronch-anatomy.html">Anatomy</a>
+    <a class="btn" href="bronch-guide.html">Clinical guide</a>
+    <a class="btn go" href="bronch.html">&larr; Back to simulator</a>
+    <button class="btn fx-btn" type="button" title="Sound and vibration (V)">&#128276;</button>
+  </div>
+
+  <main>
+    <h1>Test yourself</h1>
+    <p class="lead">Bronchoscopy navigation and the ventilated patient: orientation, anatomy, the ventilator, lavage and plugs. Not sure?
+      The <a href="bronch-guide.html">clinical guide</a> and the <a href="bronch-anatomy.html">anatomy page</a> cover it all.</p>
+    <div id="quiz"></div>
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Original questions written for this simulator. Follow your local guidelines and training.
+    </div>
+  </main>
+
+  <script src="js/fx.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/bronch/quiz-data.js"></script>
+  <script>QUIZ.start(BR.QUIZ);</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Anatomy — Bronchoscopy Navigation</title>
+  <!-- 8g-3 (2026-12-12): anatomy page of bronch.html. Every picture is DRAWN from the simulator's own tree data
+       (js/bronch/tree.js): the map from NODES[].map, the "down the scope" views of each split from the branch directions
+       (the scope's "up" carried down the tree without twisting, as in airway.js). If tree.js changes, the pictures follow. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+    .gal figure { margin: 0; }
+    .gal canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 12px; background: #07090b; }
+    .gal figcaption { font-size: 14px; margin-top: 6px; line-height: 1.4; }
+    .gal figcaption b { color: #f7e3a8; }
+    #map { width: 100%; max-width: 620px; display: block; margin: 10px auto; background: #12171c; border-radius: 12px; border: 1px solid var(--line); }
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Anatomy</span>
+    <a class="btn" href="bronch-manual.html">User manual</a>
+    <a class="btn" href="bronch-guide.html">Clinical guide</a>
+    <a class="btn" href="bronch-quiz.html">Quiz</a>
+    <a class="btn go" href="bronch.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>The bronchial tree, segment by segment</h1>
+    <p class="lead">Two main bronchi, five lobes, eighteen segments. Below: the whole tree, then every split as it looks down the scope,
+      then the segments one by one. All pictures are drawn from the simulator's own tree.</p>
+
+    <div class="toc">
+      <a href="#orient">Orientation</a>
+      <a href="#map-s">The whole tree</a>
+      <a href="#splits">Each split down the scope</a>
+      <a href="#segs">The 18 segments</a>
+      <a href="#numbers">Numbers used</a>
+    </div>
+
+    <h2 id="orient">Orientation first</h2>
+    <div class="grid2">
+      <div class="card"><b>From the head of the bed</b>, scope held neutral: the top of the screen is <b>anterior</b>, the left of the screen is the
+        patient's <b>right</b>. Rotate the scope and the whole picture turns with it.</div>
+      <div class="card"><b>The wall tells you too.</b> The trachea and main bronchi have C-shaped cartilage rings in front and at the sides and a
+        flat, soft <b>posterior membranous wall</b> (trachealis) at the back. Find the membranous wall and you know where posterior is, whatever the rotation.</div>
+    </div>
+    <p>Naming: <b>B1–B10</b> by segment (Boyden). On the left, apical + posterior share one bronchus (<b>LB1+2</b>) and medial + anterior basal share one (<b>LB7+8</b>),
+      so the left has 8 segments and the right 10.</p>
+
+    <h2 id="map-s">The whole tree (front view)</h2>
+    <canvas id="map" width="620" height="560" aria-label="Map of the bronchial tree"></canvas>
+    <p class="muted" style="text-align:center">Patient's right on the LEFT, as on the scope screen. Lines are not to scale.</p>
+
+    <h2 id="splits">Each split, down the scope</h2>
+    <p>Looking straight down each bronchus at its split, scope neutral and rotation 0°. Top = anterior unless the bronchus itself points forward
+      (then "up" is where the scope's up has been carried to). Schematic: where each opening lies, not exact shapes.</p>
+    <div class="gal" id="splitgal"></div>
+
+    <h2 id="segs">The 18 segments</h2>
+    <div class="tblwrap card" style="padding:4px 10px">
+      <table class="meas">
+        <tr><th>Code</th><th>Segment</th><th>From</th><th>Points</th><th>Worth knowing</th></tr>
+        <tr><td>RB1</td><td>Apical</td><td>RUL</td><td>Up (cephalad)</td><td>Straight on into the upper lobe, toward the apex.</td></tr>
+        <tr><td>RB2</td><td>Posterior</td><td>RUL</td><td>Back, lateral</td><td>Aspiration lying on the right side; classic site with RB6.</td></tr>
+        <tr><td>RB3</td><td>Anterior</td><td>RUL</td><td>Forward</td><td></td></tr>
+        <tr><td>RB4</td><td>Lateral</td><td>RML</td><td>Forward, lateral</td><td>Middle lobe: long, narrow bronchus.</td></tr>
+        <tr><td>RB5</td><td>Medial</td><td>RML</td><td>Forward, medial</td><td>The middle lobe and lingula are well placed for lavage in a supine patient (non-dependent).</td></tr>
+        <tr><td>RB6</td><td>Superior (apical) lower lobe</td><td>RLL</td><td>Straight back</td><td>Opens on the posterior wall about level with the middle lobe opening. Most dependent segment lying supine: aspiration.</td></tr>
+        <tr><td>RB7</td><td>Medial basal</td><td>Basal trunk</td><td>Medial, down</td><td>The first and most medial basal opening (toward the heart).</td></tr>
+        <tr><td>RB8</td><td>Anterior basal</td><td>Basal trunk</td><td>Forward, down</td><td></td></tr>
+        <tr><td>RB9</td><td>Lateral basal</td><td>Basal trunk</td><td>Lateral, down</td><td></td></tr>
+        <tr><td>RB10</td><td>Posterior basal</td><td>Basal trunk</td><td>Back, down</td><td>Aspiration while upright; a common lavage target for lower-lobe pneumonia.</td></tr>
+        <tr><td>LB1+2</td><td>Apicoposterior</td><td>Upper division</td><td>Up and back</td><td>One bronchus on the left.</td></tr>
+        <tr><td>LB3</td><td>Anterior</td><td>Upper division</td><td>Forward</td><td></td></tr>
+        <tr><td>LB4</td><td>Superior lingular</td><td>Lingula</td><td>Forward, lateral</td><td>The lingula is the left counterpart of the middle lobe.</td></tr>
+        <tr><td>LB5</td><td>Inferior lingular</td><td>Lingula</td><td>Forward, down</td><td></td></tr>
+        <tr><td>LB6</td><td>Superior lower lobe</td><td>LLL</td><td>Straight back</td><td>Just below the upper lobe opening, on the posterior wall.</td></tr>
+        <tr><td>LB7+8</td><td>Anteromedial basal</td><td>Basal trunk</td><td>Forward, down</td><td>One bronchus on the left.</td></tr>
+        <tr><td>LB9</td><td>Lateral basal</td><td>Basal trunk</td><td>Lateral, down</td><td></td></tr>
+        <tr><td>LB10</td><td>Posterior basal</td><td>Basal trunk</td><td>Back, down</td><td></td></tr>
+      </table>
+    </div>
+
+    <h2 id="numbers">Numbers used in the simulator</h2>
+    <p class="muted">Textbook averages for an adult man (a woman's tree is drawn at 0.9×). Teaching values — listed so they can be checked.</p>
+    <div class="tblwrap card" style="padding:4px 10px">
+      <table class="meas">
+        <tr><th>Bronchus</th><th>Length</th><th>Diameter</th></tr>
+        <tr><td>Right main</td><td>≈ 2 cm</td><td>15 mm, about 25° off the tracheal axis</td></tr>
+        <tr><td>Left main</td><td>≈ 4.7 cm</td><td>12.5 mm, about 45° off the axis</td></tr>
+        <tr><td>Right upper lobe</td><td>≈ 1 cm</td><td>9 mm</td></tr>
+        <tr><td>Bronchus intermedius</td><td>≈ 2.4 cm</td><td>11.5 mm</td></tr>
+        <tr><td>Middle lobe</td><td>≈ 1.2 cm</td><td>7 mm</td></tr>
+        <tr><td>Lower lobes (to B6)</td><td>≈ 0.8–0.9 cm</td><td>9.5 mm</td></tr>
+        <tr><td>Segmental bronchi</td><td>shown 1.4–1.5 cm</td><td>5–6 mm (never under 5.2 mm here)</td></tr>
+        <tr><td>Scope</td><td colspan="2">3.8 mm outer diameter, through an adult tracheal tube</td></tr>
+      </table>
+    </div>
+
+    <div class="card warn" style="margin-top:30px"><b>For practice only.</b> Schematic. Real bronchial anatomy varies a lot (for example a tracheal bronchus to the right upper lobe in a few people).</div>
+  </main>
+
+  <script src="js/bronch/tree.js"></script>
+  <script>
+    (function () {
+      const T = BR.Tree, all = T.all();
+      // ---- The map (same coordinates as the simulator's panel map, scaled) ----
+      const cv = document.getElementById('map'), g = cv.getContext('2d'), K = 2, OX = 30, OY = 10;
+      const P = (p) => [OX + p[0] * K, OY + p[1] * K], CAR = [140, 70];
+      const end = (id) => (id === 'TR' ? CAR : T.get(id).map);
+      const line = (a, b, col, w) => { a = P(a); b = P(b); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+      const lobeCol = (n) => { const p = T.path(n.id); return p.includes('RUL') ? '#e0a86b' : p.includes('RML') ? '#7fcf8a' : p.includes('RLL') ? '#6fb3e6'
+        : p.includes('LUD') ? '#e0a86b' : p.includes('LING') ? '#7fcf8a' : p.includes('LLL') ? '#6fb3e6' : '#8c98a2'; };
+      line([140, 4], CAR, '#8c98a2', 16);
+      all.forEach((n) => line(end(n.parent), n.map, lobeCol(n), n.seg ? 5 : n.parent === 'TR' ? 13 : 9));
+      g.font = '600 14px system-ui, sans-serif'; g.textAlign = 'center';
+      all.forEach((n) => {
+        const [x, y] = P(n.map);
+        if (n.seg) { g.fillStyle = '#e6e8ea'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.fillText(n.id.replace('LB12', 'LB1+2').replace('LB78', 'LB7+8'), x, y + (n.map[1] < 60 ? -10 : 19)); }
+      });
+      g.font = '13px system-ui, sans-serif'; g.fillStyle = '#c9d2da';
+      [['Right upper lobe', 70, 66], ['Middle lobe', 62, 140], ['Right lower lobe', 120, 150], ['Upper division', 232, 58], ['Lingula', 246, 112], ['Left lower lobe', 168, 132],
+        ['BI', 112, 124], ['Carina', 140, 62]].forEach(([t, x, y]) => { const p = P([x, y]); g.fillText(t, p[0], p[1]); });
+      g.fillStyle = '#737d86'; g.textAlign = 'left'; g.fillText("patient's RIGHT", 10, cv.height - 10); g.textAlign = 'right'; g.fillText('LEFT', cv.width - 10, cv.height - 10);
+
+      // ---- Each split, down the scope ----
+      // Vectors are [patient's left, anterior, caudal]. Frame = { ax (looking along), up, rt (screen right) }, carried down
+      // the tree by the smallest rotation from parent axis to child axis (no twist), starting in the trachea.
+      const N = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return v.map((x) => x / l); };
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const rot = (v, k, ang) => { const c = Math.cos(ang), s = Math.sin(ang), kv = cross(k, v), kd = dot(k, v); return [0, 1, 2].map((i) => v[i] * c + kv[i] * s + k[i] * kd * (1 - c)); };
+      const carry = (f, ax2) => {
+        const k = cross(f.ax, ax2), sl = Math.hypot(k[0], k[1], k[2]);
+        if (sl < 1e-6) return { ax: ax2, up: f.up, rt: f.rt };
+        const kk = k.map((x) => x / sl), ang = Math.atan2(sl, dot(f.ax, ax2));
+        return { ax: ax2, up: N(rot(f.up, kk, ang)), rt: N(rot(f.rt, kk, ang)) };
+      };
+      const dirOf = (n) => (n.side ? N([(n.side === 'left' ? 1 : -1) * Math.sin(n.angleDeg * Math.PI / 180), 0, Math.cos(n.angleDeg * Math.PI / 180)]) : N(n.dir));
+      const frames = { TR: { ax: [0, 0, 1], up: [0, 1, 0], rt: [1, 0, 0] } };
+      all.forEach((n) => { frames[n.id] = carry(frames[n.parent], dirOf(n)); });
+      const VIEWS = [
+        ['TR', 'Main carina', 'Sharp ridge between the two main bronchi. The right (screen left) is wider and more in line with the trachea.'],
+        ['RMB', 'Right main bronchus', 'Upper lobe opening on the lateral wall (screen left), bronchus intermedius straight on.'],
+        ['RUL', 'Right upper lobe', 'Three openings: apical, posterior and anterior. "Three = right upper lobe."'],
+        ['BI', 'End of the bronchus intermedius', 'Middle lobe in front (up), lower lobe straight on.'],
+        ['RML', 'Middle lobe', 'Lateral (RB4) and medial (RB5).'],
+        ['RLL', 'Right lower lobe', 'RB6 straight back (down on the screen), basal trunk on.'],
+        ['RBT', 'Right basal trunk', 'Four openings: medial, anterior, lateral, posterior basal.'],
+        ['LMB', 'Secondary carina (left)', 'Upper lobe in front and to the side, lower lobe behind and down.'],
+        ['LUL', 'Left upper lobe', 'Two openings side by side: the upper division heads for the apex, the lingula forward and down toward the heart border.'],
+        ['LUD', 'Upper division', 'Apicoposterior (LB1+2) and anterior (LB3).'],
+        ['LING', 'Lingula', 'Superior (LB4) and inferior (LB5).'],
+        ['LLL', 'Left lower lobe', 'LB6 straight back, basal trunk on.'],
+        ['LBT', 'Left basal trunk', 'Three openings: anteromedial (LB7+8), lateral, posterior.'],
+      ];
+      const gal = document.getElementById('splitgal');
+      VIEWS.forEach(([id, title, txt]) => {
+        const fig = document.createElement('figure');
+        fig.innerHTML = `<canvas width="300" height="300"></canvas><figcaption><b>${title}.</b> ${txt}</figcaption>`;
+        gal.appendChild(fig);
+        const c = fig.querySelector('canvas'), q = c.getContext('2d'), R = 128, cx = 150, cy = 150;
+        // lumen
+        const grd = q.createRadialGradient(cx, cy, 10, cx, cy, R);
+        grd.addColorStop(0, '#5a2a26'); grd.addColorStop(0.75, '#b86a5e'); grd.addColorStop(1, '#e3a596');
+        q.fillStyle = grd; q.beginPath(); q.arc(cx, cy, R, 0, 7); q.fill();
+        q.strokeStyle = 'rgba(255,230,220,0.18)'; q.lineWidth = 2;
+        for (let r = 50; r < R; r += 22) { q.beginPath(); q.arc(cx, cy, r, 0, 7); q.stroke(); }
+        // openings
+        const f = frames[id], kids = id === 'TR' ? T.NODES : T.get(id).kids, parentD = id === 'TR' ? 18 : T.get(id).d;
+        kids.forEach((k) => {
+          const v = dirOf(k), x = dot(v, f.rt), y = dot(v, f.up), lat = Math.hypot(x, y);
+          const dist = Math.min(1, lat / 0.75) * R * 0.5, ang = Math.atan2(y, x);
+          const ox = cx + Math.cos(ang) * dist, oy = cy - Math.sin(ang) * dist, or = Math.max(14, Math.min(46, (k.d / parentD) * R * 0.42));
+          const og = q.createRadialGradient(ox, oy, 2, ox, oy, or);
+          og.addColorStop(0, '#000'); og.addColorStop(0.8, '#1a0806'); og.addColorStop(1, '#6b2f28');
+          q.fillStyle = og; q.beginPath(); q.ellipse(ox, oy, or, or * (0.75 + 0.25 * (1 - Math.min(1, lat))), ang, 0, 7); q.fill();
+          q.font = '600 13px system-ui, sans-serif'; q.textAlign = 'center'; q.fillStyle = '#fff';
+          q.fillText(k.seg ? k.id.replace('LB12', 'LB1+2').replace('LB78', 'LB7+8') : T.short(k.id), ox, oy + or + 15 > 290 ? oy - or - 6 : oy + or + 15);
+        });
+        q.font = '11px system-ui, sans-serif'; q.fillStyle = '#c9d2da'; q.textAlign = 'center';
+        q.fillText('▲ up on the screen', cx, 14);
+        q.strokeStyle = '#07090b'; q.lineWidth = 6; q.beginPath(); q.arc(cx, cy, R + 3, 0, 7); q.stroke();
+      });
+    })();
+  </script>
+</body>
+</html>

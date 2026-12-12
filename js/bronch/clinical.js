@@ -55,7 +55,7 @@ BR.Clin = {
       v.spo2 = 88; v.paw = 30;
       this.makePlug(id);
       this.M.say(real ? `SpO₂ falling, airway pressure up. Chest X-ray: ${this.PLUG_LOBES[id]}`
-        : `SpO₂ falling. Chest X-ray: ${this.PLUG_LOBES[id]} — a plug in the <b>${BR.Tree.get(id).name.toLowerCase()}</b>.`, 'warn', 10000);
+        : `SpO₂ falling. Chest X-ray: ${this.PLUG_LOBES[id]} Look for a plug in the <b>${BR.Tree.get(id).name.toLowerCase()}</b>.`, 'warn', 10000);
     } else {
       const pool = this.LOST.slice().sort(() => Math.random() - 0.5);
       Object.assign(this.st, { round: 0, rounds: pool.slice(0, 5).map((id) => ({ id, ans: null, t: 0 })) });

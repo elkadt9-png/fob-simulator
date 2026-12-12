@@ -76,6 +76,13 @@ BR.Main = {
     });
     $('d-panel-toggle').addEventListener('click', () => { document.body.classList.toggle('panel-min'); this.onResize(); });
     FX.init();
+    // 8g-3: reading pages in the slide-in panel (js/docs.js); frame() pauses while it is open. Opening it lets go of held buttons.
+    FOB.Docs.init(() => { for (const k in this.padHeld) this.padHeld[k] = false; this.el.pad.querySelectorAll('.down').forEach((b) => b.classList.remove('down')); }, {
+      'br-manual':  { file: 'bronch-manual.html',  title: '&#128214; User manual' },
+      'br-anatomy': { file: 'bronch-anatomy.html', title: '&#129729; Anatomy' },
+      'br-guide':   { file: 'bronch-guide.html',   title: '&#128216; Clinical guide' },
+      'br-quiz':    { file: 'bronch-quiz.html',    title: '&#10067; Quiz' },
+    });
 
     // ---- Scope pad (mouse / touch: hold the buttons) ----
     this.padHeld = {};
