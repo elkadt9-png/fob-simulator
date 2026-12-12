@@ -128,8 +128,14 @@
         if (n.seg) { g.fillStyle = '#e6e8ea'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.fillText(n.id.replace('LB12', 'LB1+2').replace('LB78', 'LB7+8'), x, y + (n.map[1] < 60 ? -10 : 19)); }
       });
       g.font = '13px system-ui, sans-serif'; g.fillStyle = '#c9d2da';
-      [['Right upper lobe', 70, 66], ['Middle lobe', 62, 140], ['Right lower lobe', 120, 150], ['Upper division', 232, 58], ['Lingula', 246, 112], ['Left lower lobe', 168, 132],
-        ['BI', 112, 124], ['Carina', 140, 62]].forEach(([t, x, y]) => { const p = P([x, y]); g.fillText(t, p[0], p[1]); });
+      // Lobe names in a small dark box, placed beside the lines.
+      g.textBaseline = 'middle';
+      [['Right upper lobe', 22, 108], ['Middle lobe', 40, 140], ['Right lower lobe', 150, 212], ['Upper division', 252, 92], ['Lingula', 262, 112], ['Left lower lobe', 160, 196],
+        ['BI', 92, 120], ['Carina', 162, 66]].forEach(([t, x, y]) => {
+        const p = P([x, y]), w = g.measureText(t).width + 10;
+        g.fillStyle = 'rgba(18,23,28,0.85)'; g.fillRect(p[0] - w / 2, p[1] - 9, w, 18); g.fillStyle = '#c9d2da'; g.fillText(t, p[0], p[1]);
+      });
+      g.textBaseline = 'alphabetic';
       g.fillStyle = '#737d86'; g.textAlign = 'left'; g.fillText("patient's RIGHT", 10, cv.height - 10); g.textAlign = 'right'; g.fillText('LEFT', cv.width - 10, cv.height - 10);
 
       // ---- Each split, down the scope ----
@@ -177,16 +183,23 @@
         for (let r = 50; r < R; r += 22) { q.beginPath(); q.arc(cx, cy, r, 0, 7); q.stroke(); }
         // openings
         const f = frames[id], kids = id === 'TR' ? T.NODES : T.get(id).kids, parentD = id === 'TR' ? 18 : T.get(id).d;
-        kids.forEach((k) => {
+        // Openings first, then all the labels on top (a label must never be hidden by another opening).
+        const ops = kids.map((k) => {
           const v = dirOf(k), x = dot(v, f.rt), y = dot(v, f.up), lat = Math.hypot(x, y);
-          const dist = Math.min(1, lat / 0.75) * R * 0.5, ang = Math.atan2(y, x);
-          const ox = cx + Math.cos(ang) * dist, oy = cy - Math.sin(ang) * dist, or = Math.max(14, Math.min(46, (k.d / parentD) * R * 0.42));
+          const dist = Math.max(0.35, Math.min(1, lat / 0.75)) * R * 0.6, ang = Math.atan2(y, x);
+          const ox = cx + Math.cos(ang) * dist, oy = cy - Math.sin(ang) * dist, or = Math.max(13, Math.min(38, (k.d / parentD) * R * 0.34));
           const og = q.createRadialGradient(ox, oy, 2, ox, oy, or);
           og.addColorStop(0, '#000'); og.addColorStop(0.8, '#1a0806'); og.addColorStop(1, '#6b2f28');
           q.fillStyle = og; q.beginPath(); q.ellipse(ox, oy, or, or * (0.75 + 0.25 * (1 - Math.min(1, lat))), ang, 0, 7); q.fill();
-          q.font = '600 13px system-ui, sans-serif'; q.textAlign = 'center'; q.fillStyle = '#fff';
-          q.fillText(k.seg ? k.id.replace('LB12', 'LB1+2').replace('LB78', 'LB7+8') : T.short(k.id), ox, oy + or + 15 > 290 ? oy - or - 6 : oy + or + 15);
+          return { k, ox, oy };
         });
+        q.font = '700 13px system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle';
+        ops.forEach(({ k, ox, oy }) => {
+          const t = k.seg ? k.id.replace('LB12', 'LB1+2').replace('LB78', 'LB7+8') : T.short(k.id), w = q.measureText(t).width + 10;
+          q.fillStyle = 'rgba(10,14,18,0.78)'; q.fillRect(ox - w / 2, oy - 10, w, 20);
+          q.fillStyle = '#fff'; q.fillText(t, ox, oy);
+        });
+        q.textBaseline = 'alphabetic';
         q.font = '11px system-ui, sans-serif'; q.fillStyle = '#c9d2da'; q.textAlign = 'center';
         q.fillText('▲ up on the screen', cx, 14);
         q.strokeStyle = '#07090b'; q.lineWidth = 6; q.beginPath(); q.arc(cx, cy, R + 3, 0, 7); q.stroke();
