@@ -460,8 +460,9 @@ TRACH.Main = {
     const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, metalness: 0, ...o });
     // tracheal tube + cuff (inside the neck: seen with X-ray / cut-away)
     T.ett = new THREE.Group();
-    const tube = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 150, 24, 1, true), mat(0xdfe9ef, { transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
-    tube.position.y = 75; T.ett.add(tube);
+    // Only the part inside the larynx and trachea is drawn (the real tube curves back to the mouth above that).
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 45, 24, 1, true), mat(0xdfe9ef, { transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
+    tube.position.y = 22.5; T.ett.add(tube);
     T.cuff = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), mat(0xbfe0ff, { transparent: true, opacity: 0.45 }));
     T.ett.add(T.cuff);
     T.ett.position.set(0, 0, CRIC.A.airwayZ); sc.add(T.ett);
