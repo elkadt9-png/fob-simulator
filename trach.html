@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tracheostomy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#101418">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/cric.css">
+  <link rel="stylesheet" href="css/blocks.css">
+  <link rel="stylesheet" href="css/dlt.css">
+  <style>
+    /* 8i-1: the bronchoscope picture + monitor, top right over the 3D neck */
+    #t-scopebox { position: fixed; z-index: 3; right: calc(12px + env(safe-area-inset-right)); top: calc(var(--d-top) + 10px);
+      width: min(30vw, 300px); display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; }
+    #t-scopebox .t-cap { font-size: 12px; color: #9aa3ab; background: rgba(16,20,24,0.7); border-radius: 8px; padding: 2px 8px; }
+    #t-scope { width: 100%; aspect-ratio: 1; display: block; }
+    #t-mon { font-size: 13px; color: #c9d2da; background: rgba(16,20,24,0.82); border: 1px solid #2c343c; border-radius: 10px; padding: 4px 10px;
+      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    #t-mon:empty { display: none; }
+    #t-mon .t-sp b { font-size: 19px; color: #7fe3ff; } #t-mon .t-sp.low b { color: #ff8a8a; }
+    #t-mon .t-co2 b { color: #f2d27a; } #t-mon .off { color: #6d767e; } #t-mon .low { color: #ff8a8a; font-weight: 700; }
+    #d-pad { grid-template-columns: repeat(2, 104px); }
+    #t-views button.on, #t-look button.on { background: #2f5a35; border-color: #9fe39f; }
+    body.t-real #t-xray, body.t-real #t-lab, body.t-real [data-view="side"] { opacity: 0.4; }
+    @media (max-width: 700px) { #t-scopebox { width: 42vw; } }
+  </style>
+</head>
+<body>
+  <!-- 8i-1 (2026-12-12): percutaneous dilatational tracheostomy under bronchoscopic guidance (js/trach/*.js).
+       The 3D neck is SHARED with the cricothyrotomy module (js/cric/neck.js + body.js) — not a copy. -->
+  <div id="app"></div>
+  <div id="labels"></div>
+  <div id="d-hud"></div>
+  <div id="d-msg"></div>
+
+  <div id="t-scopebox">
+    <span class="t-cap">Bronchoscope · top = anterior</span>
+    <canvas id="t-scope" width="300" height="300"></canvas>
+    <div id="t-mon" class="alarm-box"></div>
+  </div>
+
+  <!-- Hold buttons for mouse / touch. Keyboard: ↓ in, ↑ back, ← → tilt -->
+  <div id="d-pad">
+    <button data-p="out" title="Pull back / withdraw (&uarr;)">&#9650; Pull back</button>
+    <button data-p="in" title="Push in / advance (&darr;)">&#9660; Push in</button>
+    <button data-p="head" title="Tilt the needle tip toward the head (&larr;)">&#8630; Tip to head</button>
+    <button data-p="feet" title="Tilt the needle tip toward the feet (&rarr;)">Tip to feet &#8631;</button>
+  </div>
+
+  <div id="c-top">
+    <a class="c-btn" href="index.html" title="Home: all airway modules">&#8962; Home</a>
+    <span class="c-title">&#129658; Tracheostomy <small>percutaneous · under the bronchoscope</small></span>
+    <div id="t-views" class="c-group">
+      <button data-view="front" title="Front view">Front</button><button data-view="oblique" title="From the side, at an angle">Oblique</button><button data-view="side" title="Cut in half along the midline (Learning)">Side cut</button>
+    </div>
+    <div id="t-look" class="c-group">
+      <button id="t-xray" title="See-through skin (X)">X-ray</button><button id="t-lab" title="Labels (L)">Labels</button><button id="t-cut" hidden></button>
+      <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
+    </div>
+  </div>
+
+  <div id="c-panel">
+    <button id="d-panel-toggle" title="Hide / show this panel">&#9776;</button>
+    <div class="c-scroll">
+      <div id="d-setup">
+        <div class="d-pick">
+          <div class="c-label">Neck</div>
+          <div id="t-necks" class="c-chips"></div>
+          <div class="c-label">Difficulty</div>
+          <div id="t-levels" class="b-row"></div>
+        </div>
+        <div class="c-card c-brief" id="t-brief"></div>
+      </div>
+      <div id="t-status"></div>
+      <div id="d-result" class="c-card" hidden></div>
+      <div class="c-label">Steps</div>
+      <ol id="t-steps" class="c-steps"></ol>
+    </div>
+    <div id="c-actions"></div>
+  </div>
+
+  <div id="loading">Loading 3D engine…<br><small>(needs an internet connection the first time)</small></div>
+
+  <!-- Ordinary scripts (double-clicking trach.html works) -->
+  <script src="js/fx.js"></script>
+  <script src="js/modmenu.js" data-name="Tracheostomy" data-ns="TRACH"></script>
+  <script src="js/cric/neck.js"></script>
+  <script src="js/cric/body.js"></script>
+  <script src="js/trach/scope.js"></script>
+  <script src="js/trach/main.js"></script>
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+  <script type="module">
+    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
+      .then((THREE) => { window.THREE = THREE; TRACH.Main.start(); })
+      .catch((err) => {
+        console.error(err);
+        document.getElementById('loading').innerHTML = 'Could not load the 3D engine.<br><small>Check your internet connection, then reload the page.</small>';
+      });
+  </script>
+</body>
+</html>
