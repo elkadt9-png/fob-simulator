@@ -21,7 +21,7 @@ BR.Main = {
   TASKS: [
     { id: 'tour', name: 'Guided tour', desc: 'Lobe by lobe through both lungs. At each stop: what you should see and how to get to the next one.' },
     { id: 'find', name: 'Find the segment', desc: 'Five random segments, one after another, against the clock. Each wrong segment you enter and each bump into the wall costs points.' },
-  ],
+  ].concat(BR.Clin ? BR.Clin.TASKS : []),   // 8g-2: BAL, mucus plug, Where am I? (clinical.js)
 
   start() {
     const $ = (id) => document.getElementById(id);
@@ -121,6 +121,7 @@ BR.Main = {
   },
 
   reset() {
+    if (BR.Clin) BR.Clin.clear();
     if (this.airway) this.airway.dispose();
     FOB.Labels.on && FOB.Labels.toggle();
     const pt = this.pt;
@@ -152,6 +153,7 @@ BR.Main = {
   begin() {
     const ch = this.choice;
     this.scope = FOB.Scope.create(this.airway, this.scopeCfg);
+    if (this.clin()) { this.st = { t: 0 }; this.phase = 'run'; BR.Clin.begin(ch.task); this.refresh(); return; }
     let targets;
     if (ch.task === 'tour') targets = BR.Tree.TOUR.slice();
     else {
@@ -179,11 +181,18 @@ BR.Main = {
       case 'carina': this.scope = FOB.Scope.create(this.airway, this.scopeCfg); this.say('Scope pulled back into the trachea, above the carina.', 'info'); FX.click(); return;
       case 'skip': this.next(true); return;
       case 'finish': this.finish(); return;
-      default:
+      default: if (this.clin()) BR.Clin.act(a);
     }
   },
 
   tname(id) { return BR.Tree.get(id).name; },
+  clin() { return !!BR.Clin && BR.Clin.has(this.choice.task); },
+  // The bronchus to head for now (null = none / not to be shown).
+  curTarget() {
+    if (this.phase !== 'run' && this.phase !== 'done') return null;
+    if (this.clin()) return BR.Clin.st ? BR.Clin.target() : null;
+    const st = this.st; return st.targets ? st.targets[Math.min(st.i, st.targets.length - 1)] : null;
+  },
 
   // ==== Frame ============================================================================================
   frame(dt) {
@@ -199,7 +208,7 @@ BR.Main = {
       sc.update(dt, cmd);
       sc.applyToCamera(this.camera);
       FOB.Labels.update(dt, this.camera);
-      if (this.phase === 'run') this.track(dt);
+      if (this.phase === 'run') { if (this.clin()) BR.Clin.update(dt, k.suction || !!p.suc); else this.track(dt); }
       this.hud();
       FOB.ScopeView.render(this.scene, this.camera);
     }
@@ -263,6 +272,16 @@ BR.Main = {
     const st = this.st, ch = this.choice, e = this.el;
     if (this.phase !== 'run') return;
     this.phase = 'done';
+    if (this.clin()) {
+      const r = BR.Clin.finish(), name = this.TASKS.find((k) => k.id === ch.task).name;
+      e.result.innerHTML = `<div class="d-head${r.total < 60 ? ' bad' : ''}">${name}: ${r.total} / 100</div>${r.html}`;
+      let best = {};
+      try { best = JSON.parse(localStorage.getItem('fobBronchBest') || '{}'); } catch (err) { /* ignore */ }
+      const key = `${ch.task}-${ch.level}`;
+      if (best[key] === undefined || r.total > best[key]) { best[key] = r.total; try { localStorage.setItem('fobBronchBest', JSON.stringify(best)); } catch (err) { /* ignore */ } }
+      FX[r.total >= 60 ? 'success' : 'wrong']();
+      e.result.hidden = false; this.refresh(); return;
+    }
     // Targets not reached when Finish was pressed count as skipped.
     while (st.rec.length < st.targets.length) st.rec.push({ id: st.targets[st.rec.length], t: 0, hits: 0, wrong: 0, skipped: true });
     if (ch.task === 'tour') {
@@ -297,18 +316,25 @@ BR.Main = {
   hud() {
     const sc = this.scope, f = Math.round(sc.flexDeg), r = Math.round(sc.rotDeg);
     const w = this.here || this.where();
-    const where = this.choice.level === 'real' && this.phase === 'run' ? '' : `${w.id === 'TR' ? 'Trachea' : this.tname(w.id)}<br>`;
+    const hide = this.phase === 'run' && (this.choice.level === 'real' || (this.choice.task === 'lost' && !BR.Clin.answered()));
+    const where = hide ? '' : `${w.id === 'TR' ? 'Trachea' : this.tname(w.id)}<br>`;
     this.el.hud.innerHTML = `<b>Scope</b><br>${where}`
       + `Tip ${f === 0 ? 'neutral' : Math.abs(f) + '° ' + (f > 0 ? 'up' : 'down')} · rotation ${r === 0 ? '0°' : Math.abs(r) + '° ' + (r > 0 ? 'cw' : 'acw')}`
-      + (this.phase === 'run' && this.st.hold > 0 ? '<br><b style="color:#9fe39f">In the target — hold…</b>' : '');
+      + (this.phase === 'run' && this.st.hold > 0 && !this.clin() ? '<br><b style="color:#9fe39f">In the target — hold…</b>' : '');
   },
 
   // Learning: which way next — "enter X, opening at N o'clock", or "withdraw to X".
   hint() {
     if (this.phase !== 'run' || this.choice.level !== 'learn' || !this.scope) return '';
-    const w = this.here || this.where(), target = this.st.targets[this.st.i];
+    if (this.choice.task === 'lost') return '';
+    const w = this.here || this.where(), target = this.curTarget();
+    if (!target) return '';
     const tp = BR.Tree.path(target), cp = BR.Tree.path(w.id);
-    if (cp.includes(target)) return 'You are there — go a few mm in and hold.';
+    if (cp.includes(target)) {
+      if (this.choice.task === 'bal') return BR.Clin.wedged() ? 'Wedged — instil, then aspirate.' : 'You are in it — advance gently until the tip closes the segment off (wedged).';
+      if (this.choice.task === 'plug') return 'The plug is here — bring the tip close and suction in short bursts.';
+      return 'You are there — go a few mm in and hold.';
+    }
     if (tp.includes(w.id)) {
       const nextId = tp[tp.indexOf(w.id) + 1];
       const br = this.airway.branches.find((b) => b.spec && b.spec.id === nextId);
@@ -339,6 +365,7 @@ BR.Main = {
   status() {
     const e = this.el, st = this.st;
     if (this.phase !== 'run') { e.status.innerHTML = ''; return; }
+    if (this.clin()) { e.status.innerHTML = BR.Clin.status(); return; }
     const target = st.targets[st.i];
     e.status.innerHTML = `<div class="c-card"><b>${this.choice.task === 'tour' ? `Stop ${st.i + 1} of ${st.targets.length}` : `Segment ${st.i + 1} of 5`}:</b> ${this.tname(target)}`
       + `<br><span class="c-muted">${Math.round(st.tT)} s${this.choice.task === 'find' ? ` · par ${this.PAR} s` : ''} · bumps ${st.cur.hits}${this.choice.task === 'find' ? ` · wrong ${st.cur.wrong}` : ''}</span>`
@@ -370,13 +397,15 @@ BR.Main = {
     const st = this.st;
     let s = [];
     if (this.phase === 'setup') s = ['<li>Choose what to practise and the difficulty</li>', '<li>Press Start</li>'];
+    else if (this.clin()) s = BR.Clin.steps();
     else s = st.targets.map((id, i) => `<li class="${i < st.i ? 'done' : i === st.i && this.phase === 'run' ? 'now' : ''}">${ch.task === 'tour' ? BR.Tree.short(id) : BR.Tree.get(id).name}</li>`);
     e.steps.innerHTML = s.join('');
-    e.mapBox.hidden = this.phase === 'setup';
+    e.mapBox.hidden = this.phase === 'setup' || (ch.task === 'lost' && this.phase === 'run' && !BR.Clin.answered());
     // Actions
     const B = (a, label, opt = {}) => `<button data-a="${a}"${opt.dis ? ' disabled' : ''}${opt.cls ? ` class="${opt.cls}"` : ''}>${label}</button>`;
     const row = (...b) => `<div class="b-row">${b.join('')}</div>`;
     if (this.phase === 'setup') e.actions.innerHTML = row(B('start', 'Start &#9654;', { cls: 'c-primary' }));
+    else if (this.phase === 'run' && this.clin()) e.actions.innerHTML = BR.Clin.actions(B, row) + row(B('carina', '&#8617; Back above the carina', { dis: ch.task === 'lost' && !BR.Clin.answered() }), B('finish', 'Finish now'), B('menu', '&#9776; Menu'));
     else if (this.phase === 'run') e.actions.innerHTML = row(B('carina', '&#8617; Back above the carina'), B('skip', 'Skip this one')) + row(B('finish', 'Finish now'), B('menu', '&#9776; Menu'));
     else e.actions.innerHTML = row(B('again', '&#8634; Same tree again', { cls: 'c-primary' }), B('newpt', 'New patient')) + row(B('menu', '&#9776; Back to the menu'));
     e.noview.innerHTML = this.phase === 'setup'
@@ -393,10 +422,12 @@ BR.Main = {
     const g = cv.getContext('2d'), W = cv.width, H = cv.height;
     g.clearRect(0, 0, W, H);
     const st = this.st, run = this.phase === 'run' || this.phase === 'done';
-    const target = run && st.targets ? st.targets[Math.min(st.i, st.targets.length - 1)] : null;
+    const real = this.choice.level === 'real', ch = this.choice;
+    // Real-life mucus plug: the map must not give the lobe away (read the X-ray).
+    const target = run && !(ch.task === 'plug' && real && this.phase === 'run') ? this.curTarget() : null;
     const tPath = target && this.phase === 'run' ? BR.Tree.path(target) : [];
-    const real = this.choice.level === 'real';
-    const here = this.here && (!real || this.phase === 'done') ? BR.Tree.path(this.here.id) : [];
+    const showHere = !real || this.phase === 'done' || (ch.task === 'lost' && BR.Clin.answered());
+    const here = this.here && showHere ? BR.Tree.path(this.here.id) : [];
     const done = new Set((st.rec || []).filter((r) => !r.skipped).map((r) => r.id));
     const CAR = [140, 70];
     const end = (id) => (id === 'TR' ? CAR : BR.Tree.get(id).map);
