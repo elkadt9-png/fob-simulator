@@ -130,7 +130,7 @@
       g.font = '13px system-ui, sans-serif'; g.fillStyle = '#c9d2da';
       // Lobe names in a small dark box, placed beside the lines.
       g.textBaseline = 'middle';
-      [['Right upper lobe', 22, 108], ['Middle lobe', 40, 140], ['Right lower lobe', 150, 212], ['Upper division', 252, 92], ['Lingula', 262, 112], ['Left lower lobe', 160, 196],
+      [['Right upper lobe', 22, 108], ['Middle lobe', 40, 140], ['Right lower lobe', 36, 200], ['Upper division', 252, 92], ['Lingula', 262, 112], ['Left lower lobe', 262, 192],
         ['BI', 92, 120], ['Carina', 162, 66]].forEach(([t, x, y]) => {
         const p = P([x, y]), w = g.measureText(t).width + 10;
         g.fillStyle = 'rgba(18,23,28,0.85)'; g.fillRect(p[0] - w / 2, p[1] - 9, w, 18); g.fillStyle = '#c9d2da'; g.fillText(t, p[0], p[1]);
