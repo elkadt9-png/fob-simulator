@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Quiz — Laryngoscopy Simulator</title>
+  <!-- 8f-3 (2026-12-12): laryngoscopy quiz. Questions in js/laryng/quiz-data.js (id 'laryng'). -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Quiz</span>
+    <a class="btn" href="laryngoscopy-manual.html">User manual</a>
+    <a class="btn" href="laryngoscopy-anatomy.html">Anatomy</a>
+    <a class="btn" href="laryngoscopy-guide.html">Clinical guide</a>
+    <a class="btn go" href="laryngoscopy.html">&larr; Back to simulator</a>
+    <button class="btn fx-btn" type="button" title="Sound and vibration (V)">&#128276;</button>
+  </div>
+
+  <main>
+    <h1>Test yourself</h1>
+    <p class="lead">Laryngoscopy and intubation: mostly real situations, where you decide what is happening and what to do. Not sure?
+      The <a href="laryngoscopy-guide.html">clinical guide</a> and the <a href="laryngoscopy-anatomy.html">anatomy page</a> cover it all.</p>
+    <!-- The quiz engine (js/quiz.js) draws everything in here -->
+    <div id="quiz"></div>
+    <div class="card warn" style="margin-top:30px">
+      <b>For practice only.</b> Original questions written for this simulator. Real patients vary:
+      follow your local guidelines and training.
+    </div>
+  </main>
+
+  <script src="js/fx.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/laryng/quiz-data.js"></script>
+  <script>QUIZ.start(LARYNG.QUIZ);</script>
+</body>
+</html>

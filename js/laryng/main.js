@@ -53,6 +53,13 @@ LARYNG.Main = {
     window.addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (k && this.m && this.m.in) { e.preventDefault(); this.held[k] = true; } });
     window.addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) this.held[k] = false; });
     window.addEventListener('blur', () => { this.held = {}; });
+    // 8f-3: reading pages in the slide-in panel (js/docs.js); the simulator pauses while it is open (frame: dt = 0)
+    if (window.FOB && FOB.Docs && document.getElementById('docs')) FOB.Docs.init(() => { this.held = {}; this.el.pad.querySelectorAll('.down').forEach((b) => b.classList.remove('down')); }, {
+      'lary-manual':  { file: 'laryngoscopy-manual.html',  title: '&#128214; User manual' },
+      'lary-anatomy': { file: 'laryngoscopy-anatomy.html', title: '&#129729; Anatomy' },
+      'lary-guide':   { file: 'laryngoscopy-guide.html',   title: '&#128216; Clinical guide' },
+      'lary-quiz':    { file: 'laryngoscopy-quiz.html',    title: '&#10067; Quiz' },
+    });
     this.reset();
     let last = performance.now();
     const loop = (now) => { const dt = Math.min(0.1, (now - last) / 1000); last = now; this.frame(dt); requestAnimationFrame(loop); };

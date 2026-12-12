@@ -36,6 +36,10 @@
 
   <!-- Top bar -->
   <div id="c-top">
+    <!-- 8f-3: reading pages in the slide-in panel (js/docs.js, as on the other pages) -->
+    <div id="d-docs" class="c-group">
+      <button data-doc="lary-manual" title="User manual">&#128214;<span> Manual</span></button><button data-doc="lary-anatomy" title="Anatomy: the view down the blade, grade by grade">&#129729;<span> Anatomy</span></button><button data-doc="lary-guide" title="Clinical guide">&#128216;<span> Guide</span></button><button data-doc="lary-quiz" title="Test yourself">&#10067;<span> Quiz</span></button>
+    </div>
     <span class="c-title">&#128308; Laryngoscopy <small>direct · video Mac · hyperangulated</small></span>
     <div class="c-group">
       <button class="fx-btn" title="Sound and vibration (V)">&#128276;</button>
@@ -64,7 +68,24 @@
     <div id="c-actions"></div>
   </div>
 
+  <!-- Slide-in panel with a reading page (js/docs.js) -->
+  <div id="docs">
+    <div id="docs-dim"></div>
+    <div id="docs-panel">
+      <div id="docs-head">
+        <button type="button" class="docs-tab" data-doc="lary-manual">&#128214; Manual</button>
+        <button type="button" class="docs-tab" data-doc="lary-anatomy">&#129729; Anatomy</button>
+        <button type="button" class="docs-tab" data-doc="lary-guide">&#128216; Guide</button>
+        <button type="button" class="docs-tab" data-doc="lary-quiz">&#10067; Quiz</button>
+        <button type="button" id="docs-size" title="Full screen / half screen">&#10530; Full screen</button>
+        <button type="button" id="docs-close" title="Back to the simulator (Esc)">&#10005;</button>
+      </div>
+      <iframe id="docs-frame" title="Reading page"></iframe>
+    </div>
+  </div>
+
   <script src="js/fx.js"></script>
+  <script src="js/docs.js"></script>
   <script src="js/laryng/model.js"></script>
   <script src="js/laryng/view.js"></script>
   <script src="js/laryng/side.js"></script>

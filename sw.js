@@ -5,7 +5,7 @@
 // if that fails, use the copy saved last time. Only works when the simulator is on a
 // website (https), not when index.html is double-clicked.
 
-const CACHE = 'fob-sim-v51';
+const CACHE = 'fob-sim-v52';
 
 // Files to save straight away so the app works offline after the first visit.
 const FILES = [
@@ -21,6 +21,7 @@ const FILES = [
   './iso.html', './js/iso/blocker.js', './js/iso/main.js', './js/iso/rtube.js', './js/iso/rdlt.js', './js/iso/slt.js',
   './ilma.html', './css/ilma.css', './js/ilma/model.js', './js/ilma/side.js', './js/ilma/view3d.js', './js/ilma/gel.js', './js/ilma/video.js', './js/ilma/main.js',
   './laryngoscopy.html', './css/laryng.css', './js/laryng/model.js', './js/laryng/view.js', './js/laryng/side.js', './js/laryng/video.js', './js/laryng/main.js',
+  './laryngoscopy-manual.html', './laryngoscopy-anatomy.html', './laryngoscopy-guide.html', './laryngoscopy-quiz.html', './js/laryng/quiz-data.js',
   './ilma-manual.html', './ilma-anatomy.html', './ilma-guide.html', './ilma-quiz.html', './js/ilma/quiz-data.js',
   './img/ilma/s-ant.jpg', './img/ilma/s-epi.jpg', './img/ilma/s-gel.jpg', './img/ilma/s-good.jpg', './img/ilma/s-oeso.jpg', './img/ilma/v-ant.jpg', './img/ilma/v-deep.jpg', './img/ilma/v-epi.jpg', './img/ilma/v-fog.jpg', './img/ilma/v-ideal.jpg', './img/ilma/v-oeso.jpg', './img/ilma/v-post.jpg', './img/ilma/v-shallow.jpg', './img/ilma/v-tube.jpg',
   './js/dlt/challenge.js', './js/dlt/quiz-data.js', './dlt-manual.html', './dlt-guide.html', './dlt-anatomy.html', './blocks-anatomy.html', './dlt-quiz.html', './iso-manual.html', './iso-guide.html', './iso-quiz.html', './js/iso/quiz-data.js',

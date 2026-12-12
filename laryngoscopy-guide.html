@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>Clinical Guide — Laryngoscopy Simulator</title>
+  <!-- 8f-3 (2026-12-12): clinical guide of the laryngoscopy module. Original wording; facts follow current airway
+       guidance (DAS 2015 and 2025 difficult intubation guidelines, ASA 2022 difficult airway practice guidelines).
+       The user (anaesthesiologist) checks every statement. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+  <style>
+    table.meas { width: 100%; border-collapse: collapse; }
+    table.meas td, table.meas th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meas th { color: var(--muted); font-weight: 600; font-size: 14px; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">Clinical guide</span>
+    <a class="btn" href="laryngoscopy-manual.html">User manual</a>
+    <a class="btn" href="laryngoscopy-anatomy.html">Anatomy</a>
+    <a class="btn" href="laryngoscopy-quiz.html">Quiz</a>
+    <a class="btn go" href="laryngoscopy.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Laryngoscopy and tracheal intubation</h1>
+    <p class="lead">Most intubations are easy. The skill is in recognising early the ones that will not be, preparing for them,
+      and keeping the patient oxygenated whatever happens to the tube.</p>
+
+    <div class="toc">
+      <a href="#predict">Predicting difficulty</a>
+      <a href="#prep">Preparation</a>
+      <a href="#mac">Macintosh technique</a>
+      <a href="#improve">Improving a poor view</a>
+      <a href="#bougie">The bougie</a>
+      <a href="#vl">Video laryngoscopy</a>
+      <a href="#rsi">Full stomach</a>
+      <a href="#cspine">Unstable neck</a>
+      <a href="#confirm">Confirming the tube</a>
+      <a href="#fail">When it fails</a>
+      <a href="#traps">Traps</a>
+    </div>
+
+    <h2 id="predict">Predicting difficulty</h2>
+    <p>No single bedside test predicts a difficult laryngoscopy well; several together do better, and a history of previous difficulty is the strongest clue.</p>
+    <div class="tblwrap card" style="padding:4px 10px">
+      <table class="meas">
+        <tr><th>Look at</th><th>Warning sign</th></tr>
+        <tr><td>History</td><td>Previous difficult intubation, airway surgery or radiotherapy, obstructive sleep apnoea, snoring</td></tr>
+        <tr><td>Mouth</td><td>Mouth opening under 3 cm, prominent upper incisors, Mallampati 3–4</td></tr>
+        <tr><td>Jaw</td><td>Receding chin, cannot bring the lower teeth in front of the upper (upper lip bite test), thyromental distance under 6 cm</td></tr>
+        <tr><td>Neck</td><td>Limited extension (ankylosing spondylitis, previous fusion, rheumatoid arthritis), short thick neck, collar for a suspected injury</td></tr>
+        <tr><td>Body</td><td>Obesity (positioning and fast desaturation more than the view itself), pregnancy, swelling (angioedema, burns, infection)</td></tr>
+      </table>
+    </div>
+    <div class="card note">Predicted difficulty changes the plan, not just the effort: an experienced operator, a video laryngoscope, a bougie, a supraglottic airway, and for the worst predictions an awake technique (see the fibreoptic module).</div>
+
+    <h2 id="prep">Preparation</h2>
+    <ul>
+      <li><b>Position</b>: sniffing position for most patients (head raised on a pillow, head extended at the top of the neck). <b>Ramp</b> the obese patient until the external ear canal is level with the sternum.</li>
+      <li><b>Pre-oxygenate</b> for about 3 minutes with a tight-fitting mask, aiming for an end-tidal oxygen of about 90 %. Head-up positioning helps in obesity.</li>
+      <li><b>Apnoeic oxygenation</b>: high-flow nasal oxygen during laryngoscopy prolongs the time before desaturation.</li>
+      <li><b>Kit checked and ready</b>: two laryngoscopes (including a video laryngoscope), a bougie, styletted tubes in two sizes, suction on, capnography, a supraglottic airway, and the front-of-neck kit in the room.</li>
+      <li><b>Share the plan</b>: say out loud what you will do if the first attempt fails (Plan A, B, C, D) so the team knows the next step before it is needed.</li>
+    </ul>
+
+    <h2 id="mac">Macintosh technique</h2>
+    <ol class="steps">
+      <li>Open the mouth (scissor fingers or the head extension), laryngoscope in the left hand.</li>
+      <li>Insert the blade on the <b>right</b> side of the mouth and sweep the tongue to the left, under the flange.</li>
+      <li>Advance along the tongue, identifying the uvula, then the epiglottis. Place the tip in the <b>vallecula</b>.</li>
+      <li><b>Lift along the axis of the handle</b>, up and away toward the junction of the ceiling and the far wall. Do not rotate the handle back on the upper teeth.</li>
+      <li>Identify the glottis, pass the tube from the right corner of the mouth, watching the cuff pass through the cords; stop 1–2 cm beyond.</li>
+      <li>Hold the tube, remove the blade, inflate the cuff, confirm with capnography, then secure.</li>
+    </ol>
+
+    <h2 id="improve">Improving a poor view</h2>
+    <div class="grid2">
+      <div class="card"><b>Optimise the position.</b> Check the head (sniffing, or ramped). A pillow that is too low or a flat obese patient loses a grade or more.</div>
+      <div class="card"><b>Check the blade depth.</b> Short of the vallecula the tongue hides the larynx; too deep, the epiglottis is trapped. Pull back slowly while lifting.</div>
+      <div class="card"><b>External laryngeal manipulation.</b> BURP: Backward, Upward, Rightward Pressure on the thyroid cartilage, or let the operator find the best spot with the right hand and an assistant hold it there.</div>
+      <div class="card"><b>Release cricoid pressure</b> if the view is poor, with suction in hand. Badly applied cricoid pressure distorts the larynx.</div>
+      <div class="card"><b>Change the blade.</b> A larger Macintosh blade, a straight blade, or (often best) a video laryngoscope.</div>
+      <div class="card"><b>Use a bougie</b> for a grade 2b–3a view rather than guessing with the tube.</div>
+    </div>
+
+    <h2 id="bougie">The bougie</h2>
+    <ul>
+      <li>Aim it just <b>anterior to the arytenoids</b> (or under the epiglottis tip when only the epiglottis is seen), with its angled tip pointing up.</li>
+      <li><b>Signs it is in the trachea</b>: clicks as the tip runs over the tracheal rings, and a <b>hold-up</b> when it reaches a small bronchus (roughly 25–40 cm). Some patients rotate the bougie slightly as it enters a main bronchus.</li>
+      <li>In the <b>oesophagus</b> it slides in its full length without clicks or hold-up.</li>
+      <li><b>Never force past a hold-up</b>: the tip can perforate a small airway. Withdraw to about 25 cm before railroading.</li>
+      <li><b>Railroading</b>: keep the laryngoscope in to lift the tongue; an assistant holds the bougie. If the tube catches at the glottis (usually its bevel on the right arytenoid), withdraw 2 cm and <b>rotate it 90° anticlockwise</b>, then advance. A smaller tube catches less.</li>
+    </ul>
+
+    <h2 id="vl">Video laryngoscopy</h2>
+    <p>Recent guidance encourages video laryngoscopy early, and in many settings as the first choice: it improves the view, and with a Macintosh-shaped blade others can see what the operator sees.</p>
+    <div class="tblwrap card" style="padding:4px 10px">
+      <table class="meas">
+        <tr><th></th><th>Video Macintosh</th><th>Hyperangulated</th></tr>
+        <tr><td>View</td><td>Usually better than direct; direct view still possible</td><td>Best view, little head movement needed</td></tr>
+        <tr><td>Tube</td><td>Standard stylet or bougie</td><td>Stylet shaped to the blade's curve (about 60–90°); a dedicated rigid stylet helps</td></tr>
+        <tr><td>Main problem</td><td>Lens soiling, fog</td><td>"Seeing is not intubating": aiming the tube up to the glottis</td></tr>
+      </table>
+    </div>
+    <ul>
+      <li><b>Watch the tube enter the mouth</b> before you look at the screen. A rigid styletted tube pushed blind injures the palate and the tonsillar pillars.</li>
+      <li><b>Do not get too close.</b> With the hyperangulated blade, keep the glottis in the upper half of the screen; fully seated with a big glottis on the screen, the tube aims underneath it.</li>
+      <li>At the cords the tube may catch on the <b>front wall of the trachea</b>: pull the stylet back a few centimetres while advancing the tube off it, or rotate the tube clockwise.</li>
+      <li><b>Fog</b>: warm the blade or use anti-fog. <b>Blood or vomit on the lens</b>: suction first, wipe the blade; a Macintosh-shaped blade still allows a direct look.</li>
+    </ul>
+
+    <h2 id="rsi">Full stomach: rapid sequence induction</h2>
+    <ul>
+      <li>Head-up position, thorough pre-oxygenation, large-bore rigid suction <b>switched on and in reach</b>.</li>
+      <li>Rapid-onset drugs in quick succession; avoid bag-mask ventilation before the tube <b>unless the saturation falls</b>, then use gentle low-pressure breaths.</li>
+      <li><b>Cricoid pressure</b> remains common practice, but release it if it worsens the view or ventilation.</li>
+      <li>Regurgitation: suction first, then the tube. Consider head-down tilt. A tube passed through a pool of fluid carries it into the lungs.</li>
+    </ul>
+
+    <h2 id="cspine">Unstable cervical spine</h2>
+    <ul>
+      <li><b>Manual in-line stabilisation</b> by an assistant, <i>then</i> remove the front of the collar so the mouth can open.</li>
+      <li>Expect a worse view: plan BURP, a bougie, and a video laryngoscope (which needs less neck movement).</li>
+      <li>Never improve the view by extending the neck.</li>
+    </ul>
+
+    <h2 id="confirm">Confirming the tube</h2>
+    <div class="card warn"><b>No trace = wrong place.</b> A sustained capnography trace — the same square wave breath after breath — is the standard for confirming tracheal placement. In the oesophagus the trace may show a few small humps (swallowed or mask-ventilated gas) and then fades to flat. In cardiac arrest the trace is low but present with good chest compressions.</div>
+    <ul>
+      <li>Also: seeing the tube pass the cords, chest movement, breath sounds both sides and none over the stomach. Each alone can mislead.</li>
+      <li><b>Depth</b>: about 21 cm at the teeth in women and 23 cm in men as a starting point. One-sided breath sounds, high airway pressures or a falling saturation suggest a bronchial tube: pull back.</li>
+      <li>If in doubt, take it out — unless you are certain by direct sight and capnography.</li>
+    </ul>
+
+    <h2 id="fail">When it fails</h2>
+    <ol class="steps">
+      <li><b>Limit attempts.</b> No more than 3 laryngoscopy attempts, and a 4th only by a more experienced operator. Each attempt causes swelling and bleeding; the view rarely improves after the third.</li>
+      <li><b>Oxygenate between attempts</b>: blade out, bag-mask ventilation (two hands, airway adjuncts) until the saturation recovers. Keep each attempt short.</li>
+      <li><b>Declare failure</b> out loud and insert a <b>supraglottic airway</b> (preferably second generation).</li>
+      <li>If it ventilates: <b>stop and think</b> — wake the patient, intubate through the supraglottic airway with a fibrescope, or continue with it if the case allows.</li>
+      <li><b>Cannot intubate, cannot oxygenate</b> (bag-mask and supraglottic airway both failing, saturation falling): front-of-neck access — scalpel, bougie, tube (see the cricothyrotomy module).</li>
+    </ol>
+
+    <h2 id="traps">Traps</h2>
+    <div class="grid2">
+      <div class="card tip"><b>Fixation on the tube.</b> The goal is oxygen, not intubation. Watch the saturation and the clock, not just the view.</div>
+      <div class="card tip"><b>Levering on the teeth.</b> Breaks incisors and gives a worse view. Lift along the handle.</div>
+      <div class="card tip"><b>Passing a tube blind on a grade 3 view.</b> A guess. Use a bougie, a video blade, or another plan.</div>
+      <div class="card tip"><b>Ignoring a flat capnogram.</b> The single most dangerous error in intubation. A flat trace means the tube comes out.</div>
+      <div class="card tip"><b>Too many attempts.</b> "Can ventilate" turns into "cannot" after repeated laryngoscopy. Count them.</div>
+      <div class="card tip"><b>Hyperangulated: perfect view, no tube.</b> Too close, or the stylet is the wrong shape. Pull back, reshape.</div>
+    </div>
+
+    <div class="card warn" style="margin-top:30px"><b>For practice only.</b> Written in our own words for this simulator. Follow your local guidelines and training; check the current
+      published guidance (DAS, ASA and your national society) for details.</div>
+  </main>
+</body>
+</html>

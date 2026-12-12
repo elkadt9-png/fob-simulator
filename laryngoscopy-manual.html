@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1215">
+  <title>User Manual — Laryngoscopy Simulator</title>
+  <!-- 8f-3 (2026-12-12): user manual of the laryngoscopy page (laryngoscopy.html): direct (Macintosh), video Macintosh,
+       hyperangulated video. Numbers and scoring copied from js/laryng/model.js, main.js, video.js — keep them in step. -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/pageframe.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="title">User Manual</span>
+    <a class="btn" href="laryngoscopy-anatomy.html">Anatomy</a>
+    <a class="btn" href="laryngoscopy-guide.html">Clinical guide</a>
+    <a class="btn" href="laryngoscopy-quiz.html">Quiz</a>
+    <a class="btn go" href="laryngoscopy.html">&larr; Back to simulator</a>
+  </div>
+
+  <main>
+    <h1>Laryngoscopy Simulator</h1>
+    <p class="lead">Tracheal intubation the way it is done every day: position the patient, oxygenate, lift along the handle, read the view
+      grade by grade, and get the tube into the trachea — then prove it. Three laryngoscopes: a <b>Macintosh blade</b> (direct view),
+      a <b>video Macintosh</b> and a <b>hyperangulated video blade</b>.</p>
+
+    <div class="toc">
+      <a href="#quick">Quick start</a>
+      <a href="#screen">The screen</a>
+      <a href="#controls">Controls</a>
+      <a href="#patients">Patients</a>
+      <a href="#prep">Preparation</a>
+      <a href="#lary">Laryngoscopy</a>
+      <a href="#tube">Tube &amp; bougie</a>
+      <a href="#video">Video blades</a>
+      <a href="#check">Checking the tube</a>
+      <a href="#planb">Plan B</a>
+      <a href="#score">Scoring</a>
+      <a href="#help">Tips &amp; problems</a>
+    </div>
+
+    <h2 id="quick">Quick start</h2>
+    <ol class="steps">
+      <li>Open <b>Laryngoscopy</b> from the home screen.</li>
+      <li>Choose a <b>Patient</b> and <b>Learning</b>. Read the patient card: it tells you what makes this airway hard.</li>
+      <li>Press <b>Start</b> and follow the <b>Steps</b> list in the panel: preparation, drugs, laryngoscopy, tube, check. Each step ticks green when it is done.</li>
+      <li>Press <b>Finish</b> when the tube is confirmed (or when you have stopped and oxygenated with Plan B). Read the score and the tips, then try <b>Real-life</b> and the harder patients.</li>
+    </ol>
+    <div class="card tip"><b>Learning or Real-life?</b><br><b>Learning</b>: the patient is the same every time, the side drawing shows your line of sight,
+      and the mistakes happen the same way (a tube held up on the arytenoids always catches the first time). <b>Real-life</b>: every patient varies a little
+      (the view, the lift needed, the depth of the vallecula), fluid may or may not come up, the video lens may fog — you judge by what you see, feel and the monitor.</div>
+
+    <h2 id="screen">The screen</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Top bar</b></td><td>&#128214; &#129729; &#128216; &#10067; open this manual, the anatomy page, the clinical guide and the quiz beside the simulator (it pauses while they are open).
+        &#128276; sound on / off. <b>&#8962; Home</b> all the modules.</td></tr>
+      <tr><td><b>Panel (left)</b></td><td>Patient and difficulty, the patient card, the <b>Steps</b>, the <b>status</b> and the buttons for the current step. &#9776; folds it away.</td></tr>
+      <tr><td><b>Main picture</b></td><td>Before the blade goes in: the open mouth. Then the <b>view down the blade</b>, front of the patient at the top, exactly as you see it at the head of the bed.
+        With a video blade the picture is the <b>screen</b> of the laryngoscope.</td></tr>
+      <tr><td><b>Side drawing (inset)</b></td><td>The head position, the blade and your <b>line of sight</b>: green when it reaches the glottis, amber when it grazes it, red when the tongue is in the way.
+        On a phone it hides while the blade is in.</td></tr>
+      <tr><td><b>Readout</b></td><td>The <b>lift</b> bar. In Learning it also marks the force this patient needs, says where the blade tip is (short of the vallecula, in it, too deep) and gives the Cormack&ndash;Lehane grade of what you see now. In Real-life only the lift bar: you read the view yourself.</td></tr>
+      <tr><td><b>Monitor (top right)</b></td><td>SpO₂, heart rate, blood pressure, end-tidal CO₂ and the <b>capnogram</b>. Alarms sound and flash as the patient deteriorates; tap the monitor to silence for 1 minute.</td></tr>
+    </table>
+
+    <h2 id="controls">Controls</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><kbd>&uarr;</kbd></td><td>Blade tip <b>deeper</b> (hold) — also the &#9650; Deeper button</td></tr>
+      <tr><td><kbd>&darr;</kbd></td><td>Blade tip <b>back</b> (hold) — also &#9660; Back</td></tr>
+      <tr><td><kbd>Space</kbd></td><td><b>Lift</b> along the handle (hold; the longer you hold, the harder you lift) — also &#11014; Lift</td></tr>
+      <tr><td><kbd>V</kbd></td><td>Sound and vibration on / off</td></tr>
+      <tr><td><b>Buttons</b></td><td>Everything else (position, drugs, BURP, suction, tube, bougie, cuff, listen&hellip;) is a button in the panel, shown only when it makes sense.</td></tr>
+    </table>
+    <div class="card note">On a phone or tablet hold the three buttons at the bottom right with your thumb. Several can be held at once (deeper while lifting).</div>
+
+    <h2 id="patients">Patients</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Routine</b></td><td>Mallampati 1, normal neck. Learn the moves here. Expected view: grade 1.</td></tr>
+      <tr><td><b>Obese</b></td><td>BMI 46, sleep apnoea. Flat, the chest gets in the way: <b>ramp</b> her. Desaturates fast (about a third of the normal safe apnoea time): pre-oxygenate, nasal oxygen.</td></tr>
+      <tr><td><b>Anterior larynx</b></td><td>Receding chin, short thyromental distance. Expect grade 2b–3a: <b>BURP</b> and a <b>bougie</b>.</td></tr>
+      <tr><td><b>Neck injury</b></td><td>Unstable C5 fracture, collar on. Head stays <b>neutral</b>: in-line hold by a colleague, then open the collar front. Grade 2b–3 view.</td></tr>
+      <tr><td><b>Full stomach</b></td><td>Bowel obstruction: <b>rapid sequence induction</b>. Suction ready, no bag-mask breaths unless the saturation falls. Fluid may flood the view (Real-life 60 %).</td></tr>
+      <tr><td><b>Fixed neck</b></td><td>Ankylosing spondylitis: no extension, mouth opening 3 cm. Grade 3b–4 with a direct blade. A case about <b>judgement</b>: limit attempts, oxygenate, consider another device or Plan B.</td></tr>
+    </table>
+
+    <h2 id="prep">Preparation</h2>
+    <p>Before the drugs, the panel offers what a careful anaesthetist does first. Each choice changes the view, the oxygen reserve or the score.</p>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Head position</b></td><td><b>Flat</b>, <b>Sniffing</b> (pillow + head extension), <b>Ramped</b> (ear level with the sternum), <b>Neutral in line</b>. Watch the side drawing: the line of sight changes.</td></tr>
+      <tr><td><b>Laryngoscope</b></td><td>Macintosh, video Macintosh or hyperangulated video; blade size 3 or 4 (the patient card says which fits).
+        Video blades: also the <b>stylet</b> shape and <b>anti-fog</b> — see <a href="#video">Video blades</a>.</td></tr>
+      <tr><td><b>Pre-oxygenate</b></td><td>3 minutes of oxygen through a tight mask. Without it the oxygen reserve is a quarter of the case's value.</td></tr>
+      <tr><td><b>Nasal oxygen</b></td><td>15 L/min through nasal prongs during apnoea: the reserve lasts about 1.7 times longer.</td></tr>
+      <tr><td><b>Suction</b></td><td>Large-bore rigid suction ready (required for the full stomach).</td></tr>
+      <tr><td><b>Collar / in-line hold</b></td><td>Neck injury only: ask for the in-line hold <i>before</i> opening the collar front.</td></tr>
+      <tr><td><b>Cricoid pressure</b></td><td>Toggle on / off at any time. It may worsen the view — release it if you cannot see.</td></tr>
+      <tr><td><b>Induce</b></td><td>Drugs given: the patient stops breathing and the apnoea clock starts.</td></tr>
+    </table>
+
+    <h2 id="lary">Laryngoscopy</h2>
+    <ol class="steps">
+      <li><b>Blade in on the right</b> and sweep the tongue to the left (button <i>Blade in — right side, sweep the tongue</i>). Going in the midline leaves the tongue flopping over the right side of the view.</li>
+      <li><b>Advance</b> (<kbd>&uarr;</kbd>) until the blade tip sits in the <b>vallecula</b> — in Learning the readout says <i>in the vallecula ✔</i>. Too short: the tongue hides everything. Too deep: the tip traps the epiglottis and pushes the larynx out of view; much too deep and you are in the oesophagus.</li>
+      <li><b>Lift</b> (<kbd>Space</kbd>) along the handle, up and away. The harder the patient, the more lift is needed. Heart rate and blood pressure rise with the force.</li>
+      <li>Read the <b>grade</b>. Poor view? <b>BURP</b> (backward, upward, rightward pressure on the thyroid cartilage), release cricoid pressure, check the head position.</li>
+      <li>Fluid welling up? <b>Suction</b> before you pass anything.</li>
+      <li><b>Rock back on the teeth</b> is also a button — because people do it. It gives only 55 % of the lift and can chip an incisor.</li>
+    </ol>
+
+    <h2 id="tube">Tube &amp; bougie</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Tube (with stylet)</b></td><td>Passes into the trachea depending on what you can see: grade 1 98 %, 2a 92 %, 2b 60 %, 3a 30 %, 3b 15 %, 4 5 %.</td></tr>
+      <tr><td><b>Bougie</b></td><td>Much better with a poor view: 99 / 97 / 90 / 75 / 35 / 10 %. Then <b>Advance the bougie — feel</b>: in the trachea it <b>clicks</b> on the rings (85 %) and is <b>held up</b> at 25–35 cm in a small bronchus. In the oesophagus: no clicks, no hold-up. Never push past the hold-up.</td></tr>
+      <tr><td><b>Railroad</b></td><td>Slide the tube over the bougie with the laryngoscope still in. It often catches on the right arytenoid (40 %; 70 % if the laryngoscope was taken out; in Learning always the first time).
+        Fix: pull back 2 cm, <b>turn 90° anticlockwise</b>, advance. Pushing harder is scored as forcing.</td></tr>
+      <tr><td><b>Between attempts</b></td><td>Blade out, <b>bag-mask</b> ventilation until the saturation recovers. Every insertion of the blade counts as an attempt.</td></tr>
+    </table>
+
+    <h2 id="video">Video blades</h2>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Video Macintosh</b></td><td>Better view than direct (about one grade), works with a normal hockey-stick stylet or a bougie. If the lens is soiled you can still <b>look directly</b> past it.</td></tr>
+      <tr><td><b>Hyperangulated</b></td><td>The camera looks round the tongue: grade 1–2 in most patients with little head movement. But <b>seeing is not intubating</b>: the tube must turn sharply up to the glottis.</td></tr>
+      <tr><td><b>Stylet</b></td><td>For the hyperangulated blade bend the stylet <b>to the blade's curve</b>. A hockey-stick stylet aims below the glottis; no stylet cannot make the turn.</td></tr>
+      <tr><td><b>Eyes in the mouth first</b></td><td>Watch the tube go into the mouth, then look at the screen. A rigid tube pushed in blind injures the tonsillar pillar (Real-life 40 %).</td></tr>
+      <tr><td><b>Don't get too close</b></td><td>With the blade fully seated and lifting hard the glottis fills the screen and the tube cannot be aimed up to it. Pull back so the glottis sits in the upper half.</td></tr>
+      <tr><td><b>Steering</b></td><td>Turn the tube left / right to centre the tip on the glottis, then advance. At the cords it may catch on the front wall of the trachea (Real-life 70 %): <b>pull the stylet back 4 cm</b> while advancing, or turn the tube 90° clockwise.</td></tr>
+      <tr><td><b>Fog and soiling</b></td><td>Without anti-fog the lens may fog (Real-life 50 %) and clears in about 8 s. Blood or vomit on the lens is a brown blur that suction does not clear: blade out and wipe, or (video Mac only) look directly.</td></tr>
+    </table>
+
+    <h2 id="check">Checking the tube</h2>
+    <ol class="steps">
+      <li>Press <i>Laryngoscope out, cuff up, ventilate</i>.</li>
+      <li>Watch the <b>capnogram</b>. Trachea: a square wave breath after breath. Oesophagus: two or three small humps, then flat — <b>no trace = wrong place</b>. Take that tube out, oxygenate, try again.</li>
+      <li><b>Listen</b> to both sides. One-sided breath sounds and a high airway pressure = too deep (right main bronchus).</li>
+      <li>Adjust the <b>depth</b> (&plusmn;1 cm): women 20–22 cm, men 22–24 cm at the teeth. Deeper than 24 cm (women) / 26 cm (men) is in the bronchus; shallower than 18 / 20 cm puts the cuff at the cords.</li>
+      <li>Press <b>Finish</b>.</li>
+    </ol>
+
+    <h2 id="planb">Plan B</h2>
+    <p>After failed attempts (or a falling saturation that bag-mask cannot fix) the panel offers a <b>supraglottic airway</b>. Once it ventilates, <b>stop and think</b>:
+      wake the patient, intubate through it with a scope (see the <i>Intubating LMA</i> module), or proceed. Pressing <i>Stop: oxygenating</i> ends the case as a decision, not a failure —
+      unless the view was good and you gave up too early.</p>
+
+    <h2 id="score">Scoring</h2>
+    <p>Out of 100. Some errors also <b>cap</b> the score: no amount of good technique makes up for them.</p>
+    <table class="keys card" style="padding:4px 10px">
+      <tr><td><b>Outcome</b></td><td>Unrecognised oesophageal tube −80 (cap 5) · not intubated, no other airway −60 (cap 20) · severe hypoxia toward arrest −90 (cap 5) · tube in the bronchus −25 (cap 65) · cuff at the cords −15 (cap 75) ·
+        no capnography −25 (cap 60) · oesophageal tube recognised and corrected −10 each · a good tube pulled out −15 · Plan B with an easy view −35 (cap 60).</td></tr>
+      <tr><td><b>Attempts</b></td><td>2 −5 · 3 −10 · more than 3 −25 (cap 50).</td></tr>
+      <tr><td><b>Preparation</b></td><td>Wrong head position −6 (obese −12) · not pre-oxygenated −12 (full stomach / obese −20) · no nasal oxygen for the obese patient −5 · no suction for the full stomach −5 ·
+        bag-mask during RSI with a good saturation −8 · aspiration −25 (cap 60). Neck injury: collar opened without in-line hold −30 · head out of neutral −40 (cap 40) · collar front left closed −10.</td></tr>
+      <tr><td><b>Technique</b></td><td>Chipped incisor −15 (or levered −8) · bougie pushed past the hold-up −10 · tube forced against the glottis −10. Video blades: pharyngeal injury −15, forced tube −10 each (max 20).</td></tr>
+      <tr><td><b>Oxygen</b></td><td>Lowest SpO₂ below 90 % −8 · below 80 % −18 · below 70 % −30 (cap 50).</td></tr>
+      <tr><td><b>Time</b></td><td>More than 6 minutes from the drugs: −1 per 30 s (max −10).</td></tr>
+    </table>
+    <p class="muted">Your best score for each patient and difficulty is kept on this device and shown on the home screen.</p>
+
+    <h2 id="help">Tips &amp; problems</h2>
+    <div class="grid2">
+      <div class="card tip"><b>I lift but see nothing.</b><br>In Learning, check the readout: is the tip <i>in the vallecula</i>? Short of it, the tongue hides the larynx; past it, the epiglottis is trapped. Then position, BURP, cricoid off.</div>
+      <div class="card tip"><b>The tube keeps going to the oesophagus.</b><br>With grade 2b or worse, use the bougie, not the tube. Feel for the clicks and the hold-up before you railroad.</div>
+      <div class="card tip"><b>Hyperangulated: perfect view, tube won't go.</b><br>Stylet bent to the blade? Not too close? Glottis in the upper half of the screen? At the cords, pull the stylet back.</div>
+      <div class="card tip"><b>The saturation is falling.</b><br>Blade out, bag-mask now. Short attempts (about 30 s), oxygenate in between. After 3 attempts: Plan B.</div>
+    </div>
+    <div class="card warn" style="margin-top:24px"><b>For practice only.</b> The numbers in this simulator are teaching values. Real patients vary: follow your local guidelines and training.</div>
+  </main>
+</body>
+</html>
